@@ -1,0 +1,20 @@
+/*
+ * Can be compiled using
+ * C:\Repositories\vcpkg\installed\x64-windows\tools\protobuf\protoc.exe cameras_messages.proto --cpp_out=..\CamerasClient\CamerasClient --cpp_out=..\CamerasServer\CamerasServer
+ */
+
+syntax = "proto3";
+
+service FramerateSetter {
+  rpc SetFramerate (SetFramerateRequest) returns (SetFramerateResponse) {}
+}
+
+message SetFramerateRequest {
+  string desc = 1;
+  double framerate = 2;
+}
+
+message SetFramerateResponse {
+  int32 code = 1;
+  string description = 2;
+}
