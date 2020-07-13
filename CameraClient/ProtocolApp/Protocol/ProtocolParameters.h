@@ -1,0 +1,39 @@
+/*********************************************************************
+*
+* Description:
+*    This class manages the input parameters for the protocol
+*    The input parameters are mapped in the GUI
+*
+*********************************************************************/
+#pragma once
+
+#include <vector>
+#include <string>
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include "Logger.h"
+
+constexpr auto TEXTURE_CSV_FILE = "./configuration/textures.csv";
+
+using namespace std;
+
+class ProtocolParameters
+{
+	public:
+		ProtocolParameters();
+		ProtocolParameters(const ProtocolParameters & protocolParams);
+		virtual ~ProtocolParameters();
+		/**
+		*   Protocol Parameters
+		*/
+		long maxWaitTime;  //msecs
+		double framerate;  //fps
+		double exposure;  //microseconds
+		double gain;
+
+		virtual void init();
+
+	private:
+
+};

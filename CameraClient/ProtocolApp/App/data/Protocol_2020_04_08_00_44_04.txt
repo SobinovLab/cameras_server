@@ -1,0 +1,27 @@
+Log file created 04/08/2020
+
+00:44:04.093[GOOD]: Camera 20050771 initialized.
+00:44:04.300[GOOD]: Camera 19194013 initialized.
+00:44:04.300[GOOD]: Reference camera set.
+00:44:04.301[GOOD]: Base directory ./data already exists.
+00:44:05.292[GOOD]: Arewehere
+00:44:05.299[GOOD]: Filename: |.\data\single_frame_capture_2020_04_08_00_44_05\image_20050771.jpeg|
+00:44:05.341[GOOD]: Arewehere3
+00:44:05.413[GOOD]: Arewehere
+00:44:05.421[GOOD]: Filename: |.\data\single_frame_capture_2020_04_08_00_44_05\image_19194013.jpeg|
+00:44:05.457[GOOD]: Arewehere3
+00:44:05.457[GOOD]: lol6
+00:44:17.329[GOOD]: Arewehere
+00:44:17.330[GOOD]: Filename: |.\data\single_frame_capture_2020_04_08_00_44_17\image_20050771.jpeg|
+00:44:17.363[GOOD]: Arewehere3
+00:44:17.363[GOOD]: Arewehere
+00:44:17.363[GOOD]: Filename: |.\data\single_frame_capture_2020_04_08_00_44_17\image_19194013.jpeg|
+00:44:17.398[GOOD]: Arewehere3
+00:44:17.398[GOOD]: lol6
+00:44:30.387[GOOD]: Arewehere
+00:44:30.387[GOOD]: Filename: |.\data\single_frame_capture_2020_04_08_00_44_30\image_20050771.jpeg|
+00:44:30.420[GOOD]: Arewehere3
+00:44:30.420[GOOD]: Arewehere
+00:44:30.421[GOOD]: Filename: |.\data\single_frame_capture_2020_04_08_00_44_30\image_19194013.jpeg|
+00:44:30.456[GOOD]: Arewehere3
+00:44:30.456[GOOD]: lol6

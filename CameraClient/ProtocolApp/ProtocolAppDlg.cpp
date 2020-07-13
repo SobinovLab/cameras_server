@@ -1,0 +1,372 @@
+// ProtocolAppDlg.cpp : implementation file
+//
+
+#include "ProtocolAppDlg.h"
+
+constexpr auto ENABLED = true;
+constexpr auto DISABLED = false;
+
+// CProtocolAppDlg dialog
+
+CProtocolAppDlg::CProtocolAppDlg(CWnd* pParent /*=nullptr*/) : CDialogEx(IDD_PROTOCOLAPP_DIALOG, pParent), m_stopProtocol(false)
+{
+	m_hIcon = AfxGetApp()->LoadIcon(IDR_MAINFRAME);
+}
+
+void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
+{
+	CDialogEx::DoDataExchange(pDX);
+
+	DDX_Control(pDX, IDC_GAIN_EDT, m_gainEdtCtrl);
+	DDX_Control(pDX, IDC_EXPOSURE_EDT, m_exposureEdtCtrl);
+	DDX_Control(pDX, IDC_OUTPUT_FOLDER_EDT, m_outputFolderEdtCtrl); 
+	
+	DDX_Text(pDX, IDC_MAX_WAIT_EDT_BOX, m_protocol.params.maxWaitTime);
+	DDX_Text(pDX, IDC_FRAME_RATE_EDT, m_protocol.params.framerate);
+	DDX_Text(pDX, IDC_GAIN_EDT, m_protocol.params.gain);
+	DDX_Text(pDX, IDC_EXPOSURE_EDT, m_protocol.params.exposure);
+
+	DDX_Control(pDX, IDC_CAMERAS_LST, m_cameraLstCtrl);
+
+	// set the work path
+	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, CString(m_protocol.getWorkingDirectory().c_str()));
+
+	this->enableFiledsCameraInitialized(false);
+}
+
+BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
+	ON_WM_SYSCOMMAND()
+	ON_WM_PAINT()
+	ON_WM_QUERYDRAGICON()
+	ON_BN_CLICKED(IDC_LOAD_CONFIG_BTN, OnLoadProtBtnClicked)
+	ON_BN_CLICKED(IDC_SAVE_CONFIG_BTN, OnSaveProtBtnClicked)
+	ON_BN_CLICKED(IDC_INIT_SYSTEM_BTN, OnInitSystemBtnClicked)
+	ON_BN_CLICKED(IDC_RELEASE_SYSTEM_BTN, OnReleaseSystemBtnClicked)
+	ON_BN_CLICKED(IDC_SELECT_ALL_BTN, OnSelectAllBtnClicked)
+	ON_BN_CLICKED(IDC_DESELECT_BTN, OnDeselectBtnClicked)
+	ON_BN_CLICKED(IDC_SET_REFERENCE_BTN, OnSetReferenceBtnClicked)
+	ON_BN_CLICKED(IDC_CAPTURE_SINGLE_FRAME_BTN, OnCaptureSingleFrameBtnClicked)
+	ON_BN_CLICKED(IDC_STREAM_BTN, OnStreamBtnClicked)
+END_MESSAGE_MAP()
+
+// CProtocolAppDlg message handlers
+BOOL CProtocolAppDlg::OnInitDialog()
+{
+	CDialogEx::OnInitDialog();
+
+	CMenu* pSysMenu = GetSystemMenu(FALSE);
+	if (pSysMenu != nullptr)
+	{
+		BOOL bNameValid;
+		CString strAboutMenu;
+		bNameValid = strAboutMenu.LoadString(IDS_ABOUTBOX);
+		ASSERT(bNameValid);
+		if (!strAboutMenu.IsEmpty())
+		{
+			pSysMenu->AppendMenu(MF_SEPARATOR);
+			pSysMenu->AppendMenu(MF_STRING, IDM_ABOUTBOX, strAboutMenu);
+		}
+	}
+
+	// Set the icon for this dialog.  The framework does this automatically
+	//  when the application's main window is not a dialog
+	SetIcon(m_hIcon, TRUE);			// Set big icon
+	SetIcon(m_hIcon, FALSE);		// Set small icon
+	
+	return TRUE;  // return TRUE  unless you set the focus to a control
+}
+
+void CProtocolAppDlg::OnSysCommand(UINT nID, LPARAM lParam)
+{
+	UINT command = (nID & 0xFFF0);
+
+	if (command == SC_CLOSE) {
+		//OnStopProtocolBtnClicked();
+	}
+	CDialogEx::OnSysCommand(nID, lParam);
+}
+
+// If you add a minimize button to your dialog, you will need the code below
+//  to draw the icon.  For MFC applications using the document/view model,
+//  this is automatically done for you by the framework.
+
+void CProtocolAppDlg::OnPaint()
+{
+	if (IsIconic())
+	{
+		CPaintDC dc(this); // device context for painting
+
+		SendMessage(WM_ICONERASEBKGND, reinterpret_cast<WPARAM>(dc.GetSafeHdc()), 0);
+
+		// Center icon in client rectangle
+		int cxIcon = GetSystemMetrics(SM_CXICON);
+		int cyIcon = GetSystemMetrics(SM_CYICON);
+		CRect rect;
+		GetClientRect(&rect);
+		int x = (rect.Width() - cxIcon + 1) / 2;
+		int y = (rect.Height() - cyIcon + 1) / 2;
+
+		// Draw the icon
+		dc.DrawIcon(x, y, m_hIcon);
+	}
+	else
+	{
+		CDialogEx::OnPaint();
+	}
+}
+
+// The system calls this function to obtain the cursor to display while the user drags
+//  the minimized window.
+HCURSOR CProtocolAppDlg::OnQueryDragIcon()
+{
+	return static_cast<HCURSOR>(m_hIcon);
+}
+
+void CProtocolAppDlg::trialMonitor()
+{
+	CString buf2;
+	while (!m_stopProtocol.load()) {
+		while (!m_trialTimout.load() && !m_stopProtocol.load())
+			Sleep(10);
+		if (m_stopProtocol.load())
+			break;
+		m_trialTimout.store(false);
+
+		//enableTrialCtrls(ENABLED);
+		GetDlgItem(IDC_START_TRIAL_BTN)->EnableWindow(DISABLED);
+		while (!m_protocol.trialDoneSaving.load() && !m_stopProtocol.load())
+			Sleep(10);
+		m_protocol.trialDoneSaving.store(true);
+		GetDlgItem(IDC_START_TRIAL_BTN)->EnableWindow(ENABLED);
+	}
+}
+
+void CProtocolAppDlg::stopProtocolThread()
+{
+	if (protocolThread) {
+		m_stopProtocol.store(true);
+		protocolThread->join();
+		delete protocolThread; protocolThread = nullptr;
+	}
+
+	if (trialMonitorThread) {
+		trialMonitorThread->join();
+		delete trialMonitorThread; trialMonitorThread = nullptr;
+	}
+}
+
+void CProtocolAppDlg::enableProtocolCtrls(bool enable)
+{
+	GetDlgItem(IDC_START_PROTOCOL_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_LOAD_CONFIG_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_SAVE_CONFIG_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_GAIN_EDT)->EnableWindow(enable);
+	GetDlgItem(IDC_EXPOSURE_EDT)->EnableWindow(enable);
+	GetDlgItem(IDC_STOP_PROTOCOL_BTN)->EnableWindow(!enable);
+}
+
+void CProtocolAppDlg::enableICFields(bool enable)
+{
+	GetDlgItem(IDC_IC_RUN_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_IC_INTERRUPT_BTN)->EnableWindow(enable);
+}
+
+void CProtocolAppDlg::enableECFields(bool enable)
+{
+	GetDlgItem(IDC_EC_RUN_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_EC_INTERRUPT_BTN)->EnableWindow(enable);
+}
+
+void CProtocolAppDlg::enableSystemFields(bool enable)
+{
+	GetDlgItem(IDC_INIT_SYSTEM_BTN)->EnableWindow(!enable);
+	GetDlgItem(IDC_RELEASE_SYSTEM_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_SET_REFERENCE_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_SELECT_ALL_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_DESELECT_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_CAPTURE_SINGLE_FRAME_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_STREAM_BTN)->EnableWindow(enable);
+}
+
+void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
+{
+	this->enableSystemFields(init);
+	this->enableICFields(init);
+	this->enableECFields(init);
+}
+
+void CProtocolAppDlg::OnSaveProtBtnClicked()
+{
+	UpdateData(FromControlsToVariables); // updates the frequency of interest
+	const TCHAR szFilter[] = _T("Protocol Files (*.pro)|*.pro||");
+	CFileDialog dlg(FALSE, _T("Saving a Protocol Config File"), NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT, szFilter, this);
+	if (dlg.DoModal() == IDOK)
+	{
+		CString sFilePath = dlg.GetPathName();
+		std::ofstream os(sFilePath);
+		//os << m_protocol.params.maxWaitTime << " ";
+		//os << m_protocol.params.framerate << " ";
+		//os << m_protocol.params.gain << " ";
+		//os << m_protocol.params.exposure << endl;
+	}
+}
+
+void CProtocolAppDlg::OnLoadProtBtnClicked()
+{
+	const TCHAR szFilter[] = _T("Protocol Files (*.pro)|*.pro||");
+	CFileDialog dlg(TRUE, _T("Opening a Protocol Config File"), NULL, NULL, szFilter, this);
+	if (dlg.DoModal() == IDOK)
+	{
+		CString sFilePath = dlg.GetPathName();
+		std::ifstream is(sFilePath);
+		std::istream_iterator<double> start(is), end;
+		std::vector<double> params(start, end);
+		if (params.size() != 4)
+		{
+			AfxMessageBox("Error loading protocol params. Wrong parameters number!");
+			return;
+		}
+		//m_protocol.params.maxWaitTime = (long)params[0];
+		//m_protocol.params.framerate = (double)params[1];
+		//m_protocol.params.gain = (double)params[2];
+		//m_protocol.params.exposure = (double)params[3];
+		UpdateData(FromVariablesToControls);
+	}
+}
+
+void CProtocolAppDlg::OnInitSystemBtnClicked()
+{
+	if (m_protocol.initCameras()) {
+		// error
+		AfxMessageBox("No cameras detected!");
+		return;
+	}
+
+	m_protocol.setReferenceCamera(0);
+	this->setReferenceCameraText(0);
+
+	this->enableFiledsCameraInitialized(true);
+}
+
+void CProtocolAppDlg::OnReleaseSystemBtnClicked()
+{
+	m_protocol.releaseCameras();
+	this->OnClearAllBtnClicked();
+	this->enableFiledsCameraInitialized(false);
+}
+
+void CProtocolAppDlg::OnClearAllBtnClicked()
+{
+	int nCount = m_cameraLstCtrl.GetCount();
+	for (int i = m_cameraLstCtrl.GetCount() - 1; i >= 0; i--)
+	{
+		m_cameraLstCtrl.DeleteString(i);
+	}
+}
+
+void CProtocolAppDlg::OnDeselectBtnClicked()
+{
+	//int bufsize = m_cameraLstCtrl.GetCount();
+	//int* buf = new int[bufsize];
+	//int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
+	//for (int i = 0; i < nSelected; i++)
+	//{
+	//	m_cameraLstCtrl.SetSel(i, FALSE);
+	//}
+	m_cameraLstCtrl.SelItemRange(FALSE, 0, m_cameraLstCtrl.GetCount() - 1);
+}
+
+void CProtocolAppDlg::OnSelectAllBtnClicked()
+{
+	m_cameraLstCtrl.SelItemRange(TRUE, 0, m_cameraLstCtrl.GetCount() - 1);
+}
+
+void CProtocolAppDlg::OnSetReferenceBtnClicked()
+{
+	int bufsize = m_cameraLstCtrl.GetCount();
+	int* buf = new int[bufsize];
+	int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
+	
+	if (nSelected < 1) {
+		AfxMessageBox("No cameras selected.");
+		return;
+	}
+	if (nSelected > 1) {
+		AfxMessageBox("Too many cameras selected.");
+		return;
+	}
+
+	m_protocol.setReferenceCamera(buf[0]);
+
+	setReferenceCameraText(buf[0]);
+}
+
+void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
+{
+	CString gain;
+	m_gainEdtCtrl.GetWindowText(gain);
+	CString exposure;
+	m_exposureEdtCtrl.GetWindowText(exposure);
+
+	int setansw = m_protocol.setCameraParameters(std::string(gain), std::string(exposure));
+	if (setansw == -1) {
+		AfxMessageBox("Could not set gain. Aborting capturing single frame.");
+		return;
+	}
+	if (setansw == -2) {
+		AfxMessageBox("Could not set exposure. Aborting capturing single frame.");
+		return;
+	}
+
+	// set the directory for output
+	CString outputFolder;
+	m_outputFolderEdtCtrl.GetWindowText(outputFolder);
+	m_protocol.setWorkingDirectory(string(outputFolder));
+
+	// call the capture
+	m_protocol.captureSingleFrame();
+}
+
+void CProtocolAppDlg::OnStreamBtnClicked()
+{
+	int bufsize = m_cameraLstCtrl.GetCount();
+	int* buf = new int[bufsize];
+	int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
+
+	if (nSelected < 1) {
+		AfxMessageBox("No cameras selected.");
+		return;
+	}
+
+	for (int i = 0; i < nSelected; i++)
+	{
+		CStreamDialog streamDialog;
+		if (streamDialog.GetSafeHwnd() == NULL) {
+			streamDialog.Create(IDD_STREAM_DIALOG, this);
+		}
+		streamDialog.ShowWindow(SW_SHOW);
+
+		// tell the window which serial
+		// TODO(AS)
+
+		m_streamDialogues.push_back(&streamDialog);
+		m_streamDialogCameraId.push_back(buf[i]);
+		// disappears
+	}
+}
+
+void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)
+{
+	m_cameraLstCtrl.ResetContent();
+	for (int i = 0; i < cameraNames.size(); i++)
+	{
+		m_cameraLstCtrl.AddString(cameraNames[i].c_str());
+	}
+}
+
+void CProtocolAppDlg::setReferenceCameraText(int ind)
+{
+	vector<string> cameraNames = m_protocol.getCameraNames();
+	cameraNames[ind] += " <-- ref";
+	fillCameraList(cameraNames);
+}

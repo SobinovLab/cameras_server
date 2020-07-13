@@ -1,0 +1,11 @@
+Log file created 04/08/2020
+
+00:36:31.956[GOOD]: .\data
+00:36:33.488[GOOD]: Camera 20050771 initialized.
+00:36:33.695[GOOD]: Camera 19194013 initialized.
+00:36:33.695[GOOD]: Reference camera set.
+00:36:33.695[GOOD]: Base directory ./data already exists.
+00:36:35.001[GOOD]: .\data
+00:36:35.001[GOOD]: .\data\single_frame_capture_2020_04_08_00_36_35
+00:36:35.072[GOOD]: Arewehere
+00:36:35.080[GOOD]: Filename: |.\data\single_frame_capture_2020_04_08_00_36_35\image_20050771.jpeg|

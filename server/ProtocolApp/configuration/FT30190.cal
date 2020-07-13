@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NOTE: To parse this file for your own software, use the "UserAxis" elements     -->
+<!-- to construct the calibration matrix.  The "Axis" elements contain a scaled and  -->
+<!-- transformed version of the matrix used for ATI's internal purposes only.  When  -->
+<!-- you send your sensor back for recalibration, or replace your sensor with a new  -->
+<!-- one, you will receive a new calibration file with a different matrix.  Make     -->
+<!-- sure any custom software you write stays up to date with the latest version of  -->
+<!-- the calibration matrix.                                                         -->
+<FTSensor  Serial="FT30190" BodyStyle="Mini40" Family="DAQ" NumGages="6" CalFileVersion="1.1">
+	<Calibration  PartNumber="SI-20-1" CalDate="2/14/2020" ForceUnits="N" TorqueUnits="N-m" DistUnits="m" OutputMode="Ground Referenced Differential" OutputRange="20" HWTempComp="False" GainMultiplier="1" CableLossDetection="False" OutputBipolar="True">
+		<Axis Name="Fx" values="  0.40127   0.25176  -0.37547  32.83026  -0.08889 -33.37735 " max="20" scale="10.4365218978557"/>
+		<Axis Name="Fy" values="  0.67321 -38.90036  -0.12244  19.09241  -0.22303  18.82216 " max="20" scale="10.4365218978557"/>
+		<Axis Name="Fz" values=" 17.93849  -0.25125  19.44323  -0.31203  18.09318  -0.45329 " max="60" scale="3.54463927320744"/>
+		<Axis Name="Tx" values="  1.05695  -0.09721  33.47141  -0.48701 -32.33915   0.86000 " max="1" scale="435.036051032724"/>
+		<Axis Name="Ty" values="-36.18386   0.61184  19.65324  -0.52773  18.52342  -0.27255 " max="1" scale="435.036051032724"/>
+		<Axis Name="Tz" values=" -0.06164 -19.91505   0.14409 -19.47901   0.44218 -19.08909 " max="1" scale="435.339135601372"/>
+		<BasicTransform Dx="0" Dy="0" Dz="0.0053594" Rx="0" Ry="0" Rz="0"/>
+		<UserAxis Name="Fx" values="  0.03845   0.02412  -0.03598   3.14571  -0.00852  -3.19813 " max="20"/>
+		<UserAxis Name="Fy" values="  0.06451  -3.72733  -0.01173   1.82938  -0.02137   1.80349 " max="20"/>
+		<UserAxis Name="Fz" values="  5.06074  -0.07088   5.48525  -0.08803   5.10438  -0.12788 " max="60"/>
+		<UserAxis Name="Tx" values="  0.00278  -0.02020   0.07688   0.00868  -0.07445   0.01164 " max="1"/>
+		<UserAxis Name="Ty" values=" -0.08338   0.00128   0.04537  -0.01807   0.04262   0.01651 " max="1"/>
+		<UserAxis Name="Tz" values=" -0.00014  -0.04575   0.00033  -0.04474   0.00102  -0.04385 " max="1"/>
+	</Calibration>
+</FTSensor>
+

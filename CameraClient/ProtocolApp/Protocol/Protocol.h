@@ -1,0 +1,66 @@
+/*********************************************************************
+*
+* Description:
+*    This class manages a Protocol:
+*        by generating a sequence of trials 
+*        by managing the data from/to GUI
+*        by managing the electronic devices involved in the protocol
+*
+*********************************************************************/
+//#pragma once
+
+#include <windows.h>
+#include <chrono>
+#include <atomic>
+#include <experimental/filesystem>
+#include "Logger.h"
+#include "ProtocolParameters.h"
+#include "FlirCameras.h"
+
+using namespace std;
+using namespace chrono;
+
+class Protocol
+{
+	public:
+		ProtocolParameters params;
+		Protocol();
+		virtual ~Protocol();
+		virtual void run( atomic<bool>* stopProtocol, atomic<bool>* startTrial, atomic<bool>* stopTrial, atomic<bool>* trialTimout, atomic<int>* trialNumber, CEdit* currentTrialGUICtrl);
+
+		atomic<bool> trialDoneSaving;
+
+		int initCameras();
+		int releaseCameras();
+
+		// camera interface
+		vector<string> getCameraNames();
+		int setReferenceCamera(const int ind);
+		int getReferenceCamera();
+
+		string getWorkingDirectory();
+		void setWorkingDirectory(const experimental::filesystem::path dirname);
+		void setWorkingDirectory(const string dirname);
+
+		int setCameraParameters(const string gain, const string exposure);
+
+		void captureSingleFrame();
+	private:
+		bool bCamerasInit;
+		experimental::filesystem::path workingDirectory;
+
+		void playStartTrialTone();
+		void playErrorTone();
+		void playEndTrialTone();
+
+		bool isTimeout(time_point<std::chrono::steady_clock>& startToneTime);
+		void storeStartTime(time_point<std::chrono::steady_clock>& time);
+
+		long getElapsedMicroSecsBetween(time_point<std::chrono::steady_clock> & startTime, time_point<std::chrono::steady_clock> & endTime);
+		long getElapsedMilliSecsSince(time_point<std::chrono::steady_clock> & startTime);
+		long microToMillisecs(const long & microsecs);
+		long milliToMicrosecs(const long & millisecs);
+
+		FlirCameras _cameras;
+		std::thread* flir_cameras_thread;
+};

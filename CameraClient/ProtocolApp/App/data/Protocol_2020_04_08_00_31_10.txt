@@ -1,0 +1,9 @@
+Log file created 04/08/2020
+
+00:31:10.822[GOOD]: Camera 20050771 initialized.
+00:31:11.029[GOOD]: Camera 19194013 initialized.
+00:31:11.029[GOOD]: Reference camera set.
+00:31:11.029[GOOD]: Base directory ./data already exists.
+00:31:11.967[GOOD]: C:\Repositories\camera_calibration\ProtocolApp\App\.\data/single_frame_capture_2020_04_08_00_31_11
+00:31:12.041[GOOD]: Arewehere
+00:31:12.049[GOOD]: Filename: |C:\Repositories\camera_calibration\ProtocolApp\App\.\data/single_frame_capture_2020_04_08_00_31_11/image_20050771.jpeg|

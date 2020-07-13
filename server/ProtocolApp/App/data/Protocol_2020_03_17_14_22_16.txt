@@ -1,0 +1,8 @@
+Log file created 03/17/2020
+
+14:22:16.304[GOOD]: loaded 21 texture ids, 21 texture names
+
+
+1 good trials
+0 trials aborted
+1 total trials played
