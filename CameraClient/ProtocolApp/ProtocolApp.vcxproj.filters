@@ -54,10 +54,13 @@
     <ClInclude Include="targetver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\spinnaker_api_class\FlirCameras.h">
+    <ClInclude Include="CStreamDialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CStreamDialog.h">
+    <ClInclude Include="..\..\..\spinnaker_api_class\FlirCameras.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraClient.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -83,10 +86,13 @@
     <ClCompile Include="stdafx.cpp">
       <Filter>Header Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\spinnaker_api_class\FlirCameras.cpp">
+    <ClCompile Include="CStreamDialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="CStreamDialog.cpp">
+    <ClCompile Include="..\..\..\spinnaker_api_class\FlirCameras.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraClient.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

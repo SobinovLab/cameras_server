@@ -26,12 +26,17 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_GAIN_EDT, m_protocol.params.gain);
 	DDX_Text(pDX, IDC_EXPOSURE_EDT, m_protocol.params.exposure);
 
+	DDX_Text(pDX, IDC_SERVER_IP_EDT, m_protocol.params.cc_serverIp);
+	DDX_Text(pDX, IDC_SERVER_PORT_EDT, m_protocol.params.cc_port);
+	DDX_Text(pDX, IDC_CLIENT_FRAMERATE_EDT, m_protocol.params.cc_framerate);
+	DDX_Text(pDX, IDC_CLIENT_PERIOD_EDT, m_protocol.params.cc_recordingPeriod);
+
 	DDX_Control(pDX, IDC_CAMERAS_LST, m_cameraLstCtrl);
+	DDX_Control(pDX, IDC_CLIENT_STATUS_EDT, m_clientStatusCtrl);
+	DDX_Control(pDX, IDC_CLIENT_LOG_EDT, m_clentLogCtrl);
 
 	// set the work path
 	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, CString(m_protocol.getWorkingDirectory().c_str()));
-
-	this->enableFiledsCameraInitialized(false);
 }
 
 BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
@@ -47,6 +52,9 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_SET_REFERENCE_BTN, OnSetReferenceBtnClicked)
 	ON_BN_CLICKED(IDC_CAPTURE_SINGLE_FRAME_BTN, OnCaptureSingleFrameBtnClicked)
 	ON_BN_CLICKED(IDC_STREAM_BTN, OnStreamBtnClicked)
+	ON_BN_CLICKED(IDC_CONNECT_BTN, OnConnectBtnClicked)
+	ON_BN_CLICKED(IDC_DISCONNECT_BTN, OnDisconnectBtnClicked)
+	ON_BN_CLICKED(IDC_CLIENT_CAPTURE_BTN, OnCaptureBtnClicked)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
@@ -72,6 +80,10 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	//  when the application's main window is not a dialog
 	SetIcon(m_hIcon, TRUE);			// Set big icon
 	SetIcon(m_hIcon, FALSE);		// Set small icon
+
+	//////// enable/disable fields
+	enableFiledsCameraInitialized(false);
+	enableClientCtrls(true);
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
@@ -127,7 +139,7 @@ void CProtocolAppDlg::trialMonitor()
 	CString buf2;
 	while (!m_stopProtocol.load()) {
 		while (!m_trialTimout.load() && !m_stopProtocol.load())
-			Sleep(10);
+		{}
 		if (m_stopProtocol.load())
 			break;
 		m_trialTimout.store(false);
@@ -135,7 +147,7 @@ void CProtocolAppDlg::trialMonitor()
 		//enableTrialCtrls(ENABLED);
 		GetDlgItem(IDC_START_TRIAL_BTN)->EnableWindow(DISABLED);
 		while (!m_protocol.trialDoneSaving.load() && !m_stopProtocol.load())
-			Sleep(10);
+		{}
 		m_protocol.trialDoneSaving.store(true);
 		GetDlgItem(IDC_START_TRIAL_BTN)->EnableWindow(ENABLED);
 	}
@@ -193,6 +205,14 @@ void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
 	this->enableSystemFields(init);
 	this->enableICFields(init);
 	this->enableECFields(init);
+}
+
+void CProtocolAppDlg::enableClientCtrls(bool enable)
+{
+	GetDlgItem(IDC_CONNECT_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_DISCONNECT_BTN)->EnableWindow(!enable);
+	GetDlgItem(IDC_SERVER_IP_EDT)->EnableWindow(enable);
+	GetDlgItem(IDC_SERVER_PORT_EDT)->EnableWindow(enable);
 }
 
 void CProtocolAppDlg::OnSaveProtBtnClicked()
@@ -353,6 +373,37 @@ void CProtocolAppDlg::OnStreamBtnClicked()
 		m_streamDialogCameraId.push_back(buf[i]);
 		// disappears
 	}
+}
+
+void CProtocolAppDlg::OnConnectBtnClicked()
+{
+	UpdateData(FromControlsToVariables); // updates the ip and port
+
+	m_cameraClient.server_ip = m_protocol.params.cc_serverIp;
+	m_cameraClient.port = m_protocol.params.cc_port;
+	m_cameraClient.clientStatusGuiEdt = &m_clientStatusCtrl;
+	m_cameraClient.clientLogGuiEdt = &m_clentLogCtrl;
+
+	m_cameraClient.disconnect.store(false);
+
+	cameraClientThread = new thread(&CameraClient::run, &m_cameraClient);
+
+	enableClientCtrls(false);
+}
+
+void CProtocolAppDlg::OnDisconnectBtnClicked()
+{
+	if (cameraClientThread) {
+		m_cameraClient.disconnect.store(true);
+		cameraClientThread->join();
+		delete cameraClientThread; cameraClientThread = nullptr;
+	}
+
+	enableClientCtrls(true);
+}
+
+void CProtocolAppDlg::OnCaptureBtnClicked()
+{
 }
 
 void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)

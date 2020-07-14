@@ -32,6 +32,12 @@ class ProtocolParameters
 		double exposure;  //microseconds
 		double gain;
 
+		// client configuration
+		CString cc_serverIp;
+		long cc_port;
+		double cc_framerate;
+		int cc_recordingPeriod;
+
 		virtual void init();
 
 	private:

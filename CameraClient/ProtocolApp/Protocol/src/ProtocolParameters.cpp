@@ -11,6 +11,11 @@ ProtocolParameters::ProtocolParameters(const ProtocolParameters & protocolParams
 	this->framerate = protocolParams.framerate;
 	this->exposure = protocolParams.exposure;
 	this->gain = protocolParams.gain;
+
+	this->cc_serverIp = protocolParams.cc_serverIp;
+	this->cc_port = protocolParams.cc_port;
+	this->cc_framerate = protocolParams.cc_framerate;
+	this->cc_recordingPeriod = protocolParams.cc_recordingPeriod;
 }
 
 ProtocolParameters::~ProtocolParameters()
@@ -24,4 +29,8 @@ void ProtocolParameters::init()
 	exposure = 2500;
 	gain = 20;
 
+	cc_serverIp = "localhost";
+	cc_port = 63874;
+	cc_framerate = 100;
+	cc_recordingPeriod = 25;
 }

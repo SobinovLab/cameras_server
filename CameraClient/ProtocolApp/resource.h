@@ -58,6 +58,18 @@
 #define IDC_EC_RUN_BTN                  1055
 #define IDC_EC_INTERRUPT_BTN            1056
 #define IDC_STREAM_IPICT                1057
+#define IDC_SERVER_IP_EDT               1058
+#define IDC_SERVER_PORT_EDT             1059
+#define IDC_CLIENT_STATUS_EDT           1060
+#define IDC_CONNECT_BTN                 1061
+#define IDC_DISCONNECT_BTN              1062
+#define IDC_CLIENT_LOG_EDT              1063
+#define IDC_CLIENT_FRAMERATE_EDT        1064
+#define IDC_CLIENT_PERIOD_EDT           1065
+#define IDC_CLIENT_TIME_EDT             1066
+#define IDC_SERVER_TIME_EDT             1067
+#define IDC_BUTTON3                     1068
+#define IDC_CLIENT_CAPTURE_BTN          1068
 
 // Next default values for new objects
 // 
@@ -65,7 +77,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        132
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1058
+#define _APS_NEXT_CONTROL_VALUE         1069
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif
