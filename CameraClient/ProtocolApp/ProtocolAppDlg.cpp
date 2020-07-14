@@ -55,6 +55,7 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_CONNECT_BTN, OnConnectBtnClicked)
 	ON_BN_CLICKED(IDC_DISCONNECT_BTN, OnDisconnectBtnClicked)
 	ON_BN_CLICKED(IDC_CLIENT_CAPTURE_BTN, OnCaptureBtnClicked)
+	ON_BN_CLICKED(IDC_PREPARE_CLIENT_CAPTURE_BTN, OnPrepareClientCaptureBtnClicked)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
@@ -84,6 +85,7 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	//////// enable/disable fields
 	enableFiledsCameraInitialized(false);
 	enableClientCtrls(true);
+	enableClientCaptureCtrls(true);
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
@@ -213,6 +215,12 @@ void CProtocolAppDlg::enableClientCtrls(bool enable)
 	GetDlgItem(IDC_DISCONNECT_BTN)->EnableWindow(!enable);
 	GetDlgItem(IDC_SERVER_IP_EDT)->EnableWindow(enable);
 	GetDlgItem(IDC_SERVER_PORT_EDT)->EnableWindow(enable);
+}
+
+void CProtocolAppDlg::enableClientCaptureCtrls(bool enable)
+{
+	GetDlgItem(IDC_PREPARE_CLIENT_CAPTURE_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_CLIENT_CAPTURE_BTN)->EnableWindow(!enable);
 }
 
 void CProtocolAppDlg::OnSaveProtBtnClicked()
@@ -404,6 +412,13 @@ void CProtocolAppDlg::OnDisconnectBtnClicked()
 
 void CProtocolAppDlg::OnCaptureBtnClicked()
 {
+	enableClientCaptureCtrls(true);
+	// If initialized trigger capture
+}
+
+void CProtocolAppDlg::OnPrepareClientCaptureBtnClicked()
+{
+	enableClientCaptureCtrls(false);
 }
 
 void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)

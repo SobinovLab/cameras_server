@@ -83,6 +83,7 @@ protected:
 	void enableSystemFields(bool enable);
 	void enableFiledsCameraInitialized(bool init);
 	void enableClientCtrls(bool enable);
+	void enableClientCaptureCtrls(bool enable);
 
 	/////// Generated message map functions
 	virtual BOOL OnInitDialog();
@@ -108,6 +109,7 @@ protected:
 	afx_msg void OnConnectBtnClicked();
 	afx_msg void OnDisconnectBtnClicked();
 	afx_msg void OnCaptureBtnClicked();
+	afx_msg void OnPrepareClientCaptureBtnClicked();
 
 	void fillCameraList(std::vector<std::string> cameraNames);
 	void setReferenceCameraText(int ind);
