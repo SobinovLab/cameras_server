@@ -15,13 +15,24 @@ CameraServer::~CameraServer()
 void CameraServer::run()
 {
 	setServerStatusGui(_T("Starting..."));
-	appendServerLog(TEXT("Starting server...\n"));
+	appendServerLog(_T("Starting server...\n"));
 
+	CString serverAddress;
+	serverAddress.Format(_T("%s:%d"), ip, port);
 
-	CStringA buf;
-	buf.Format(TEXT("Server is listening at %s:%d\n"), ip, port);
+	//CameraCommunicatorSImpl service;
+
+	//ServerBuilder builder;
+	//builder.AddListeningPort(std::string(serverAddress), grpc::InsecureServerCredentials());
+	//builder.RegisterService(&service);
+	//std::unique_ptr<Server> server(builder.BuildAndStart());
+
+	CString buf;
+	buf.Format(_T("Server is listening at %s\n"), serverAddress);
 	setServerStatusGui(_T("Listening"));
 	appendServerLog(buf);
+
+	//server->Wait();
 
 	// main server loop
 	while (!stopServer.load())
@@ -29,11 +40,13 @@ void CameraServer::run()
 	}
 	OutputDebugString(_T("Out of loop \n"));
 
-	//setServerStatusGui(serverStatusGuiEdt, _T("Stopped"));
+	//setServerStatusGui(_T("Stopped"));
 	OutputDebugString(_T("Sent stopped status\n"));
-	//appendServerLog(serverLogGuiEdt, TEXT("Server stopped.\n"));
+	//appendServerLog(_T("Server stopped.\n"));
 
 	OutputDebugString(_T("Finished line\n"));
+	//server->Shutdown();
+	OutputDebugString(_T("Shutdown server\n"));
 }
 
 void CameraServer::setServerStatusGui(CString status)
@@ -52,3 +65,14 @@ void CameraServer::appendServerLog(CString text)
 	}
 }
 
+//Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SetFramerateResponse* setFramerateResponse)
+//{
+//	// TODO set the framerate in the gui
+//
+//	setFramerateResponse->set_code(0);
+//	setFramerateResponse->set_description("OK");
+//
+//	OutputDebugString(_T("Set framerate\n"));
+//
+//	return Status::OK;
+//}

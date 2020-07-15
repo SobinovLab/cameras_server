@@ -58,6 +58,9 @@
     <OutDir>$(SolutionDir)$(SolutionName)\App\</OutDir>
     <IntDir>$(SolutionDir)$(SolutionName)\TMP\App\</IntDir>
   </PropertyGroup>
+  <PropertyGroup Label="Vcpkg" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <VcpkgUseStatic>false</VcpkgUseStatic>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -117,8 +120,8 @@ del "$(OutDir)$(SolutionName).ilk"</Command>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;HMI_API_DYNAMIC;_WINDOWS;NDEBUG;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>.\;.\Protocol\;$(BL_REPOSITORIES)\spinnaker_api_class;$(NIDAQ_HOME)\NI-DAQ\DAQmx ANSI C Dev\include;$(MCHP_HMI_API_PATH)\include;$(SPINNAKER_HOME)\include</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;HMI_API_DYNAMIC;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>.\;.\Protocol\;$(BL_REPOSITORIES)\spinnaker_api_class;$(NIDAQ_HOME)\NI-DAQ\DAQmx ANSI C Dev\include;$(MCHP_HMI_API_PATH)\include;.\libSpinnaker\include</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>stdafx.h</ForcedIncludeFiles>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <WholeProgramOptimization>false</WholeProgramOptimization>
@@ -126,13 +129,15 @@ del "$(OutDir)$(SolutionName).ilk"</Command>
       <OpenMPSupport>true</OpenMPSupport>
       <ExceptionHandling>Sync</ExceptionHandling>
       <LanguageStandard>stdcpp14</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>false</EnableCOMDATFolding>
       <OptimizeReferences>false</OptimizeReferences>
-      <AdditionalLibraryDirectories>$(SPINNAKER_HOME)\lib64\vs2015;$(SPINNAKER_HOME)\bin64\vs2015;$(NIDAQ_HOME)\Shared\ExternalCompilerSupport\C\lib64\msvc</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>.\libSpinnaker\lib_x64;$(NIDAQ_HOME)\Shared\ExternalCompilerSupport\C\lib64\msvc</AdditionalLibraryDirectories>
       <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
+      <ShowProgress>NotSet</ShowProgress>
     </Link>
     <Midl>
       <MkTypLibCompatible>false</MkTypLibCompatible>
@@ -147,7 +152,8 @@ del "$(OutDir)$(SolutionName).ilk"</Command>
     <PostBuildEvent>
       <Command>mkdir  "$(OutDir)configuration\"
 mkdir  "$(OutDir)data\"
-copy /B /V /Y "$(ProjectDir)configuration\*.*" "$(OutDir)configuration\" &gt; NUL</Command>
+copy /B /V /Y "$(ProjectDir)configuration\*.*" "$(OutDir)configuration\" &gt; NUL
+copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Command>
     </PostBuildEvent>
     <PreBuildEvent>
       <Command>
@@ -157,6 +163,8 @@ copy /B /V /Y "$(ProjectDir)configuration\*.*" "$(OutDir)configuration\" &gt; NU
   <ItemGroup>
     <ClInclude Include="..\..\..\spinnaker_api_class\FlirCameras.h" />
     <ClInclude Include="CameraServer.h" />
+    <ClInclude Include="cameras_messages.grpc.pb.h" />
+    <ClInclude Include="cameras_messages.pb.h" />
     <ClInclude Include="CStreamDialog.h" />
     <ClInclude Include="ProtocolApp.h" />
     <ClInclude Include="ProtocolAppDlg.h" />
@@ -171,6 +179,8 @@ copy /B /V /Y "$(ProjectDir)configuration\*.*" "$(OutDir)configuration\" &gt; NU
   <ItemGroup>
     <ClCompile Include="..\..\..\spinnaker_api_class\FlirCameras.cpp" />
     <ClCompile Include="CameraServer.cpp" />
+    <ClCompile Include="cameras_messages.grpc.pb.cc" />
+    <ClCompile Include="cameras_messages.pb.cc" />
     <ClCompile Include="CStreamDialog.cpp" />
     <ClCompile Include="ProtocolApp.cpp" />
     <ClCompile Include="ProtocolAppDlg.cpp" />

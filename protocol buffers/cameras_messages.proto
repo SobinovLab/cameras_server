@@ -5,7 +5,7 @@
 syntax = "proto3";
 
 service CameraCommunicatorS {
-  rpc SetFramerate (SetFramerateResponse) returns (SetFramerateRequest) {}
+  rpc SetFramerate (SetFramerateRequest) returns (SetFramerateResponse) {}
 }
 
 message SetFramerateRequest {
