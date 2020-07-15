@@ -26,14 +26,14 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_GAIN_EDT, m_protocol.params.gain);
 	DDX_Text(pDX, IDC_EXPOSURE_EDT, m_protocol.params.exposure);
 
-	DDX_Text(pDX, IDC_SERVER_IP_EDT, m_protocol.params.cc_serverIp);
-	DDX_Text(pDX, IDC_SERVER_PORT_EDT, m_protocol.params.cc_port);
-	DDX_Text(pDX, IDC_CLIENT_FRAMERATE_EDT, m_protocol.params.cc_framerate);
-	DDX_Text(pDX, IDC_CLIENT_PERIOD_EDT, m_protocol.params.cc_recordingPeriod);
+	DDX_Text(pDX, IDC_SERVER_IP_EDT, m_protocol.params.cs_serverIp);
+	DDX_Text(pDX, IDC_SERVER_PORT_EDT, m_protocol.params.cs_port);
+	DDX_Text(pDX, IDC_CLIENT_FRAMERATE_EDT, m_protocol.params.cs_framerate);
+	DDX_Text(pDX, IDC_CLIENT_PERIOD_EDT, m_protocol.params.cs_recordingPeriod);
 
 	DDX_Control(pDX, IDC_CAMERAS_LST, m_cameraLstCtrl);
-	DDX_Control(pDX, IDC_CLIENT_STATUS_EDT, m_clientStatusCtrl);
-	DDX_Control(pDX, IDC_CLIENT_LOG_EDT, m_clentLogCtrl);
+	DDX_Control(pDX, IDC_SERVER_STATUS_EDT, m_serverStatusCtrl);
+	DDX_Control(pDX, IDC_SERVER_LOG_EDT, m_serverLogCtrl);
 
 	// set the work path
 	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, CString(m_protocol.getWorkingDirectory().c_str()));
@@ -52,8 +52,8 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_SET_REFERENCE_BTN, OnSetReferenceBtnClicked)
 	ON_BN_CLICKED(IDC_CAPTURE_SINGLE_FRAME_BTN, OnCaptureSingleFrameBtnClicked)
 	ON_BN_CLICKED(IDC_STREAM_BTN, OnStreamBtnClicked)
-	ON_BN_CLICKED(IDC_CONNECT_BTN, OnConnectBtnClicked)
-	ON_BN_CLICKED(IDC_DISCONNECT_BTN, OnDisconnectBtnClicked)
+	ON_BN_CLICKED(IDC_START_SERVER_BTN, OnStartServerBtnClicked)
+	ON_BN_CLICKED(IDC_STOP_SERVER_BTN, OnStopServerBtnClicked)
 	ON_BN_CLICKED(IDC_CLIENT_CAPTURE_BTN, OnCaptureBtnClicked)
 	ON_BN_CLICKED(IDC_PREPARE_CLIENT_CAPTURE_BTN, OnPrepareClientCaptureBtnClicked)
 END_MESSAGE_MAP()
@@ -84,8 +84,8 @@ BOOL CProtocolAppDlg::OnInitDialog()
 
 	//////// enable/disable fields
 	enableFiledsCameraInitialized(false);
-	enableClientCtrls(true);
-	enableClientCaptureCtrls(true);
+	enableServerCtrls(true);
+	enableServerCaptureCtrls(true);
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
@@ -209,18 +209,18 @@ void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
 	this->enableECFields(init);
 }
 
-void CProtocolAppDlg::enableClientCtrls(bool enable)
+void CProtocolAppDlg::enableServerCtrls(bool enable)
 {
-	GetDlgItem(IDC_CONNECT_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_DISCONNECT_BTN)->EnableWindow(!enable);
+	GetDlgItem(IDC_START_SERVER_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_STOP_SERVER_BTN)->EnableWindow(!enable);
 	GetDlgItem(IDC_SERVER_IP_EDT)->EnableWindow(enable);
 	GetDlgItem(IDC_SERVER_PORT_EDT)->EnableWindow(enable);
 }
 
-void CProtocolAppDlg::enableClientCaptureCtrls(bool enable)
+void CProtocolAppDlg::enableServerCaptureCtrls(bool enable)
 {
-	GetDlgItem(IDC_PREPARE_CLIENT_CAPTURE_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_CLIENT_CAPTURE_BTN)->EnableWindow(!enable);
+	GetDlgItem(IDC_PREPARE_SERVER_CAPTURE_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_SERVER_CAPTURE_BTN)->EnableWindow(!enable);
 }
 
 void CProtocolAppDlg::OnSaveProtBtnClicked()
@@ -383,42 +383,42 @@ void CProtocolAppDlg::OnStreamBtnClicked()
 	}
 }
 
-void CProtocolAppDlg::OnConnectBtnClicked()
+void CProtocolAppDlg::OnStartServerBtnClicked()
 {
 	UpdateData(FromControlsToVariables); // updates the ip and port
 
-	m_cameraClient.server_ip = m_protocol.params.cc_serverIp;
-	m_cameraClient.port = m_protocol.params.cc_port;
-	m_cameraClient.clientStatusGuiEdt = &m_clientStatusCtrl;
-	m_cameraClient.clientLogGuiEdt = &m_clentLogCtrl;
+	m_cameraServer.ip = m_protocol.params.cs_serverIp;
+	m_cameraServer.port = m_protocol.params.cs_port;
+	m_cameraServer.serverStatusGuiEdt = &m_serverStatusCtrl;
+	m_cameraServer.serverLogGuiEdt = &m_serverLogCtrl;
 
-	m_cameraClient.disconnect.store(false);
+	m_cameraServer.stopServer.store(false);
 
-	cameraClientThread = new thread(&CameraClient::run, &m_cameraClient);
+	cameraServerThread = new thread(&CameraServer::run, &m_cameraServer);
 
-	enableClientCtrls(false);
+	enableServerCtrls(false);
 }
 
-void CProtocolAppDlg::OnDisconnectBtnClicked()
+void CProtocolAppDlg::OnStopServerBtnClicked()
 {
-	if (cameraClientThread) {
-		m_cameraClient.disconnect.store(true);
-		cameraClientThread->join();
-		delete cameraClientThread; cameraClientThread = nullptr;
+	if (cameraServerThread) {
+		m_cameraServer.stopServer.store(true);
+		cameraServerThread->join();
+		delete cameraServerThread; cameraServerThread = nullptr;
 	}
 
-	enableClientCtrls(true);
+	enableServerCtrls(true);
 }
 
 void CProtocolAppDlg::OnCaptureBtnClicked()
 {
-	enableClientCaptureCtrls(true);
+	enableServerCaptureCtrls(true);
 	// If initialized trigger capture
 }
 
 void CProtocolAppDlg::OnPrepareClientCaptureBtnClicked()
 {
-	enableClientCaptureCtrls(false);
+	enableServerCaptureCtrls(false);
 }
 
 void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)

@@ -15,7 +15,7 @@
 #include "ProtocolApp.h"
 #include "CStaticColor.h"
 #include "CStreamDialog.h"
-#include "CameraClient.h"
+#include "CameraServer.h"
 
 #ifndef NDEBUG
 	#define new DEBUG_NEW
@@ -48,10 +48,10 @@ protected:
 	CEdit m_exposureEdtCtrl;
 	CEdit m_outputFolderEdtCtrl;
 	CListBox m_cameraLstCtrl;
-	CEdit m_clientStatusCtrl;
-	CEdit m_clentLogCtrl;
+	CEdit m_serverStatusCtrl;
+	CEdit m_serverLogCtrl;
 
-	//////// Thread controls
+	//////// Thread control
 	// Protocol 
 	std::thread * protocolThread;
 	Protocol m_protocol;
@@ -69,8 +69,8 @@ protected:
 	virtual void trialMonitor();
 
 	// client
-	std::thread* cameraClientThread;
-	CameraClient m_cameraClient;
+	std::thread* cameraServerThread;
+	CameraServer m_cameraServer;
 
 	/////// Stream from camera to window (does not work yet)
 	vector<CStreamDialog*> m_streamDialogues;
@@ -82,8 +82,8 @@ protected:
 	void enableECFields(bool enable);
 	void enableSystemFields(bool enable);
 	void enableFiledsCameraInitialized(bool init);
-	void enableClientCtrls(bool enable);
-	void enableClientCaptureCtrls(bool enable);
+	void enableServerCtrls(bool enable);
+	void enableServerCaptureCtrls(bool enable);
 
 	/////// Generated message map functions
 	virtual BOOL OnInitDialog();
@@ -106,8 +106,8 @@ protected:
 	afx_msg void OnStreamBtnClicked();
 
 	// Client
-	afx_msg void OnConnectBtnClicked();
-	afx_msg void OnDisconnectBtnClicked();
+	afx_msg void OnStartServerBtnClicked();
+	afx_msg void OnStopServerBtnClicked();
 	afx_msg void OnCaptureBtnClicked();
 	afx_msg void OnPrepareClientCaptureBtnClicked();
 

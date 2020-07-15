@@ -156,7 +156,7 @@ copy /B /V /Y "$(ProjectDir)configuration\*.*" "$(OutDir)configuration\" &gt; NU
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\spinnaker_api_class\FlirCameras.h" />
-    <ClInclude Include="CameraClient.h" />
+    <ClInclude Include="CameraServer.h" />
     <ClInclude Include="CStreamDialog.h" />
     <ClInclude Include="ProtocolApp.h" />
     <ClInclude Include="ProtocolAppDlg.h" />
@@ -170,7 +170,7 @@ copy /B /V /Y "$(ProjectDir)configuration\*.*" "$(OutDir)configuration\" &gt; NU
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\spinnaker_api_class\FlirCameras.cpp" />
-    <ClCompile Include="CameraClient.cpp" />
+    <ClCompile Include="CameraServer.cpp" />
     <ClCompile Include="CStreamDialog.cpp" />
     <ClCompile Include="ProtocolApp.cpp" />
     <ClCompile Include="ProtocolAppDlg.cpp" />

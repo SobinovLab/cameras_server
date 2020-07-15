@@ -61,16 +61,22 @@
 #define IDC_SERVER_IP_EDT               1058
 #define IDC_SERVER_PORT_EDT             1059
 #define IDC_CLIENT_STATUS_EDT           1060
+#define IDC_SERVER_STATUS_EDT           1060
 #define IDC_CONNECT_BTN                 1061
+#define IDC_START_SERVER_BTN            1061
 #define IDC_DISCONNECT_BTN              1062
+#define IDC_STOP_SERVER_BTN             1062
 #define IDC_CLIENT_LOG_EDT              1063
+#define IDC_SERVER_LOG_EDT              1063
 #define IDC_CLIENT_FRAMERATE_EDT        1064
 #define IDC_CLIENT_PERIOD_EDT           1065
 #define IDC_CLIENT_TIME_EDT             1066
 #define IDC_SERVER_TIME_EDT             1067
 #define IDC_CLIENT_CAPTURE_BTN          1068
+#define IDC_SERVER_CAPTURE_BTN          1068
 #define IDC_BUTTON4                     1069
 #define IDC_PREPARE_CLIENT_CAPTURE_BTN  1069
+#define IDC_PREPARE_SERVER_CAPTURE_BTN  1069
 
 // Next default values for new objects
 // 
