@@ -403,6 +403,7 @@ void CProtocolAppDlg::OnStopServerBtnClicked()
 {
 	if (cameraServerThread) {
 		m_cameraServer.stopServer.store(true);
+		m_cameraServer.stop();
 		cameraServerThread->join();
 		delete cameraServerThread; cameraServerThread = nullptr;
 	}

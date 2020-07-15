@@ -20,33 +20,41 @@ void CameraServer::run()
 	CString serverAddress;
 	serverAddress.Format(_T("%s:%d"), ip, port);
 
-	//CameraCommunicatorSImpl service;
+	CameraCommunicatorSImpl service;
 
-	//ServerBuilder builder;
-	//builder.AddListeningPort(std::string(serverAddress), grpc::InsecureServerCredentials());
-	//builder.RegisterService(&service);
+	ServerBuilder builder;
+	builder.AddListeningPort(std::string(serverAddress), grpc::InsecureServerCredentials());
+	builder.RegisterService(&service);
 	//std::unique_ptr<Server> server(builder.BuildAndStart());
+	server = builder.BuildAndStart();
+	//this->server = server;
 
 	CString buf;
 	buf.Format(_T("Server is listening at %s\n"), serverAddress);
 	setServerStatusGui(_T("Listening"));
 	appendServerLog(buf);
 
-	//server->Wait();
+	server->Wait();
 
 	// main server loop
-	while (!stopServer.load())
-	{
-	}
+	//while (!stopServer.load())
+	//{
+	//}
 	OutputDebugString(_T("Out of loop \n"));
 
 	//setServerStatusGui(_T("Stopped"));
-	OutputDebugString(_T("Sent stopped status\n"));
+	//OutputDebugString(_T("Sent stopped status\n"));
 	//appendServerLog(_T("Server stopped.\n"));
 
-	OutputDebugString(_T("Finished line\n"));
-	//server->Shutdown();
-	OutputDebugString(_T("Shutdown server\n"));
+	//OutputDebugString(_T("Finished line\n"));
+	//OutputDebugString(_T("Shutdown server\n"));
+}
+
+void CameraServer::stop()
+{
+	server->Shutdown();
+	setServerStatusGui(_T("Stopped"));
+	appendServerLog(_T("Server stopped.\n"));
 }
 
 void CameraServer::setServerStatusGui(CString status)
@@ -65,14 +73,15 @@ void CameraServer::appendServerLog(CString text)
 	}
 }
 
-//Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SetFramerateResponse* setFramerateResponse)
-//{
-//	// TODO set the framerate in the gui
-//
-//	setFramerateResponse->set_code(0);
-//	setFramerateResponse->set_description("OK");
-//
-//	OutputDebugString(_T("Set framerate\n"));
-//
-//	return Status::OK;
-//}
+Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SetFramerateResponse* setFramerateResponse)
+{
+	// TODO set the framerate in the gui
+
+	setFramerateResponse->set_code(0);
+	setFramerateResponse->set_description("OK");
+
+	OutputDebugString(_T("Set framerate\n"));
+	//appendServerLog(_T("Server stopped.\n"));
+
+	return Status::OK;
+}
