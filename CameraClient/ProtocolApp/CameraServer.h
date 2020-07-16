@@ -19,14 +19,31 @@ using grpc::ServerReaderWriter;
 using grpc::ServerWriter;
 using grpc::Status;
 
+
+class CameraServerUpdates
+{
+public:
+	CameraServerUpdates();
+	~CameraServerUpdates();
+
+	std::atomic<double> framerate;
+	std::atomic<bool> framerateUpdate;
+
+	virtual void reset();
+
+};
+
 class CameraCommunicatorSImpl final : public CameraCommunicatorS::Service
 {
 public:
+	explicit CameraCommunicatorSImpl(CameraServerUpdates* csu_);
 
-	Status SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SetFramerateResponse* setFramerateResponse);
+	Status SetFramerate(ServerContext* context, 
+		const SetFramerateRequest* setFramerateRequest, 
+		SetFramerateResponse* setFramerateResponse);
 
 private:
-
+	CameraServerUpdates* csu;
 };
 
 
@@ -42,6 +59,8 @@ public:
 	std::atomic<bool> stopServer;
 	CEdit* serverStatusGuiEdt;
 	CEdit* serverLogGuiEdt;
+
+	CameraServerUpdates csu;
 
 	CString ip;
 	long port;

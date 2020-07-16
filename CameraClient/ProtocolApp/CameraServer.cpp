@@ -6,6 +6,7 @@ CameraServer::CameraServer()
 	ip = "localhost";
 	port = 60000;
 	stopServer.store(false);
+
 }
 
 CameraServer::~CameraServer()
@@ -20,7 +21,10 @@ void CameraServer::run()
 	CString serverAddress;
 	serverAddress.Format(_T("%s:%d"), ip, port);
 
-	CameraCommunicatorSImpl service;
+	// refresh the update structure
+	this->csu.reset();
+
+	CameraCommunicatorSImpl service(&this->csu);
 
 	ServerBuilder builder;
 	builder.AddListeningPort(std::string(serverAddress), grpc::InsecureServerCredentials());
@@ -73,9 +77,16 @@ void CameraServer::appendServerLog(CString text)
 	}
 }
 
+CameraCommunicatorSImpl::CameraCommunicatorSImpl(CameraServerUpdates* csu_)
+{
+	this->csu = csu_;
+}
+
 Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SetFramerateResponse* setFramerateResponse)
 {
-	// TODO set the framerate in the gui
+	// set the framerate in the gui
+	csu->framerate.store(setFramerateRequest->framerate());
+	csu->framerateUpdate.store(true);
 
 	setFramerateResponse->set_code(0);
 	setFramerateResponse->set_description("OK");
@@ -84,4 +95,19 @@ Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFr
 	//appendServerLog(_T("Server stopped.\n"));
 
 	return Status::OK;
+}
+
+CameraServerUpdates::CameraServerUpdates()
+{
+	this->reset();
+}
+
+CameraServerUpdates::~CameraServerUpdates()
+{
+}
+
+void CameraServerUpdates::reset()
+{
+	framerate.store(0);
+	framerateUpdate.store(false);
 }
