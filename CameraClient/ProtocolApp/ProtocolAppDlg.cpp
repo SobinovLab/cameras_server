@@ -155,6 +155,19 @@ void CProtocolAppDlg::trialMonitor()
 	}
 }
 
+void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
+{
+	while (!this->stopCsm.load())
+	{
+		if (csu->framerateUpdate.load()) {
+			UpdateData(FromControlsToVariables);
+			m_protocol.params.cs_framerate = csu->framerate.load();
+			csu->framerateUpdate.store(false);
+			UpdateData(FromVariablesToControls);
+		}
+	}
+}
+
 void CProtocolAppDlg::stopProtocolThread()
 {
 	if (protocolThread) {
@@ -392,7 +405,9 @@ void CProtocolAppDlg::OnStartServerBtnClicked()
 	m_cameraServer.serverStatusGuiEdt = &m_serverStatusCtrl;
 	m_cameraServer.serverLogGuiEdt = &m_serverLogCtrl;
 
-	m_cameraServer.stopServer.store(false);
+	this->stopCsm.store(false);
+	
+	cameraServerMonitorThread = new thread(&CProtocolAppDlg::cameraServerMonitor, this, &m_cameraServer.csu);
 
 	cameraServerThread = new thread(&CameraServer::run, &m_cameraServer);
 
@@ -401,8 +416,13 @@ void CProtocolAppDlg::OnStartServerBtnClicked()
 
 void CProtocolAppDlg::OnStopServerBtnClicked()
 {
+	if (cameraServerMonitorThread) {
+		stopCsm.store(true);
+		cameraServerMonitorThread->join();
+		delete cameraServerMonitorThread; cameraServerMonitorThread = nullptr;
+	}
+
 	if (cameraServerThread) {
-		m_cameraServer.stopServer.store(true);
 		m_cameraServer.stop();
 		cameraServerThread->join();
 		delete cameraServerThread; cameraServerThread = nullptr;

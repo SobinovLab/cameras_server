@@ -70,6 +70,9 @@ protected:
 
 	// client
 	std::thread* cameraServerThread;
+	std::thread* cameraServerMonitorThread;
+	atomic<bool> stopCsm;
+	virtual void cameraServerMonitor(CameraServerUpdates* csu);
 	CameraServer m_cameraServer;
 
 	/////// Stream from camera to window (does not work yet)

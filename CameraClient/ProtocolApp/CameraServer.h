@@ -56,7 +56,6 @@ public:
 	virtual void run();
 	virtual void stop();
 
-	std::atomic<bool> stopServer;
 	CEdit* serverStatusGuiEdt;
 	CEdit* serverLogGuiEdt;
 

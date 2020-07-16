@@ -5,7 +5,6 @@ CameraServer::CameraServer()
 {
 	ip = "localhost";
 	port = 60000;
-	stopServer.store(false);
 
 }
 
@@ -40,18 +39,6 @@ void CameraServer::run()
 
 	server->Wait();
 
-	// main server loop
-	//while (!stopServer.load())
-	//{
-	//}
-	OutputDebugString(_T("Out of loop \n"));
-
-	//setServerStatusGui(_T("Stopped"));
-	//OutputDebugString(_T("Sent stopped status\n"));
-	//appendServerLog(_T("Server stopped.\n"));
-
-	//OutputDebugString(_T("Finished line\n"));
-	//OutputDebugString(_T("Shutdown server\n"));
 }
 
 void CameraServer::stop()
