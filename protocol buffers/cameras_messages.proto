@@ -5,7 +5,20 @@
 syntax = "proto3";
 
 service CameraCommunicatorS {
-  rpc SetFramerate (SetFramerateRequest) returns (SetFramerateResponse) {}
+  rpc SetFramerate (SetFramerateRequest) returns (SimpleResponse) {}
+  rpc SetRecordingPeriod (SetRecordingPeriodRequest) returns (SimpleResponse) {}
+  rpc SetReferenceCamera (SetReferenceCameraRequest) returns (SimpleResponse) {}
+  rpc PrepareRecording (SimpleRequest) returns (SimpleResponse) {}
+  rpc StartRecording (SimpleRequest) returns (SimpleResponse) {}
+}
+
+message SimpleRequest {
+    int32 code = 1;
+}
+
+message SimpleResponse {
+  int32 code = 1;
+  string description = 2;
 }
 
 message SetFramerateRequest {
@@ -13,7 +26,10 @@ message SetFramerateRequest {
   double framerate = 2;
 }
 
-message SetFramerateResponse {
-  int32 code = 1;
-  string description = 2;
+message SetRecordingPeriodRequest {
+    double time = 1;
+}
+
+message SetReferenceCameraRequest {
+    int32 serial = 1;
 }
