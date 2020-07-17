@@ -165,6 +165,31 @@ void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 			csu->framerateUpdate.store(false);
 			UpdateData(FromVariablesToControls);
 		}
+
+		if (csu->recordingPeriodUpdate.load()) {
+			UpdateData(FromControlsToVariables);
+			m_protocol.params.cs_recordingPeriod = csu->recordingPeriod.load();
+			csu->recordingPeriodUpdate.store(false);
+			UpdateData(FromVariablesToControls);
+		}
+
+		if (csu->referenceCameraUpdate.load()) {
+			//csu->referenceCamera.load();
+			m_protocol.setReferenceCamera(csu->referenceCamera.load());
+			this->setReferenceCameraText(m_protocol.getReferenceCameraIndex());
+			csu->referenceCameraUpdate.store(false);
+		}
+
+		if (csu->prepareRecording.load()) {
+			csu->prepareRecording.store(false);
+			OnPrepareClientCaptureBtnClicked();
+		}
+
+		if (csu->startRecording.load()) {
+			csu->startRecording.store(false);
+			OnCaptureBtnClicked();
+		}
+
 	}
 }
 
@@ -283,8 +308,8 @@ void CProtocolAppDlg::OnInitSystemBtnClicked()
 		return;
 	}
 
-	m_protocol.setReferenceCamera(0);
-	this->setReferenceCameraText(0);
+	m_protocol.setReferenceCameraIndex(-1);
+	this->setReferenceCameraText(-1);
 
 	this->enableFiledsCameraInitialized(true);
 }
@@ -307,13 +332,6 @@ void CProtocolAppDlg::OnClearAllBtnClicked()
 
 void CProtocolAppDlg::OnDeselectBtnClicked()
 {
-	//int bufsize = m_cameraLstCtrl.GetCount();
-	//int* buf = new int[bufsize];
-	//int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
-	//for (int i = 0; i < nSelected; i++)
-	//{
-	//	m_cameraLstCtrl.SetSel(i, FALSE);
-	//}
 	m_cameraLstCtrl.SelItemRange(FALSE, 0, m_cameraLstCtrl.GetCount() - 1);
 }
 
@@ -329,7 +347,9 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 	int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
 	
 	if (nSelected < 1) {
-		AfxMessageBox("No cameras selected.");
+		AfxMessageBox("No cameras selected. Assumed reference camera connected to another program.");
+		m_protocol.setReferenceCameraIndex(-1);
+		setReferenceCameraText(-1);
 		return;
 	}
 	if (nSelected > 1) {
@@ -337,7 +357,7 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 		return;
 	}
 
-	m_protocol.setReferenceCamera(buf[0]);
+	m_protocol.setReferenceCameraIndex(buf[0]);
 
 	setReferenceCameraText(buf[0]);
 }
@@ -433,6 +453,12 @@ void CProtocolAppDlg::OnStopServerBtnClicked()
 
 void CProtocolAppDlg::OnCaptureBtnClicked()
 {
+	GetDlgItem(IDC_SERVER_CAPTURE_BTN)->EnableWindow(false);
+
+	UpdateData(FromControlsToVariables); // updates all experiment params
+
+	m_protocol.runTrial();
+
 	enableServerCaptureCtrls(true);
 	// If initialized trigger capture
 }
@@ -454,6 +480,7 @@ void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)
 void CProtocolAppDlg::setReferenceCameraText(int ind)
 {
 	vector<string> cameraNames = m_protocol.getCameraNames();
-	cameraNames[ind] += " <-- ref";
+	if (ind >= 0)
+		cameraNames[ind] += " <-- ref";
 	fillCameraList(cameraNames);
 }

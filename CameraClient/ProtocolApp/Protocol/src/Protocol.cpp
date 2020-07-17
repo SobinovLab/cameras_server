@@ -24,6 +24,7 @@ Protocol::~Protocol()
 
 void Protocol::run(atomic<bool> * stopProtocol, atomic<bool>* startTrial, atomic<bool>* stopTrial, atomic<bool>* trialTimout, atomic<int>* trialNumber, CEdit * currentTrialGUICtrl)
 {
+	// NOT USED AS OF RIGHT NOW
 	CreateDirectory(DATA_FOLDER, NULL);
 	int nNextTrialNumber = 0;
 	trialNumber->store(-1);
@@ -127,7 +128,7 @@ int Protocol::initCameras()
 	// init cameras
 	_cameras;
 	_cameras.init();
-	std::thread* flir_cameras_thread = nullptr;
+	//std::thread* flir_cameras_thread = nullptr;
 	if (_cameras.get_number_of_cameras() < 1) {
 		logInfo("No cameras detected.");
 		_cameras.release();
@@ -151,12 +152,17 @@ int Protocol::releaseCameras()
 	return 0;
 }
 
+bool Protocol::isCamerasInit()
+{
+	return bCamerasInit;
+}
+
 vector<string> Protocol::getCameraNames()
 {
 	return vector<string>(_cameras.camera_names);
 }
 
-int Protocol::setReferenceCamera(const int ind)
+int Protocol::setReferenceCameraIndex(const int ind)
 {
 	if (!bCamerasInit)
 	{
@@ -169,7 +175,20 @@ int Protocol::setReferenceCamera(const int ind)
 	return 0;
 }
 
-int Protocol::getReferenceCamera()
+int Protocol::setReferenceCamera(const int serial)
+{
+	if (!bCamerasInit)
+	{
+		logInfo("Cannot set reference camera. Cameras not initialized.");
+		return -1;
+	}
+
+	_cameras.set_reference_camera(serial);
+
+	return 0;
+}
+
+int Protocol::getReferenceCameraIndex()
 {
 	if (!bCamerasInit)
 	{
@@ -232,6 +251,14 @@ void Protocol::captureSingleFrame()
 	//logInfo(buf);
 	auto answ = CreateDirectory(buf, NULL);
 	_cameras.capture_images(buf);
+}
+
+void Protocol::runTrial()
+{
+	if (isCamerasInit()) {
+		int numframes = params.cs_recordingPeriod / params.cs_framerate;
+		_cameras.run_trial(numframes, params.cs_framerate, params.gain);
+	}
 }
 
 void Protocol::playStartTrialTone()

@@ -29,6 +29,15 @@ public:
 	std::atomic<double> framerate;
 	std::atomic<bool> framerateUpdate;
 
+	std::atomic<double> recordingPeriod;
+	std::atomic<bool> recordingPeriodUpdate;
+
+	std::atomic<int> referenceCamera;
+	std::atomic<bool> referenceCameraUpdate;
+
+	std::atomic<bool> prepareRecording;
+	std::atomic<bool> startRecording;
+
 	virtual void reset();
 
 };
@@ -36,13 +45,22 @@ public:
 class CameraCommunicatorSImpl final : public CameraCommunicatorS::Service
 {
 public:
-	explicit CameraCommunicatorSImpl(CameraServerUpdates* csu_);
+	explicit CameraCommunicatorSImpl(CameraServerUpdates* csu_, CEdit* serverStatusGuiEdt, CEdit* serverLogGuiEdt);
 
-	Status SetFramerate(ServerContext* context, 
-		const SetFramerateRequest* setFramerateRequest, 
-		SetFramerateResponse* setFramerateResponse);
+	Status SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SimpleResponse* sr);
+	Status SetRecordingPeriod(ServerContext* context, const SetRecordingPeriodRequest* setRecordingPeriodRequest, SimpleResponse* sr);
+	Status SetReferenceCamera(ServerContext* context, const SetReferenceCameraRequest* setReferenceCameraRequest, SimpleResponse* sr);
+
+	Status PrepareRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
+	Status StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 
 private:
+	CEdit* serverStatusGuiEdt;
+	CEdit* serverLogGuiEdt;
+
+	void setServerStatusGui(CString status);
+	void appendServerLog(CString text);
+
 	CameraServerUpdates* csu;
 };
 

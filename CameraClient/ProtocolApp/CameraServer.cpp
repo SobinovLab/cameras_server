@@ -23,7 +23,7 @@ void CameraServer::run()
 	// refresh the update structure
 	this->csu.reset();
 
-	CameraCommunicatorSImpl service(&this->csu);
+	CameraCommunicatorSImpl service(&this->csu, this->serverStatusGuiEdt, this->serverLogGuiEdt);
 
 	ServerBuilder builder;
 	builder.AddListeningPort(std::string(serverAddress), grpc::InsecureServerCredentials());
@@ -64,24 +64,91 @@ void CameraServer::appendServerLog(CString text)
 	}
 }
 
-CameraCommunicatorSImpl::CameraCommunicatorSImpl(CameraServerUpdates* csu_)
+CameraCommunicatorSImpl::CameraCommunicatorSImpl(CameraServerUpdates* csu_, CEdit* serverStatusGuiEdt, CEdit* serverLogGuiEdt)
 {
 	this->csu = csu_;
+	this->serverStatusGuiEdt = serverStatusGuiEdt;
+	this->serverLogGuiEdt = serverLogGuiEdt;
 }
 
-Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SetFramerateResponse* setFramerateResponse)
+Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SimpleResponse* sr)
 {
 	// set the framerate in the gui
 	csu->framerate.store(setFramerateRequest->framerate());
 	csu->framerateUpdate.store(true);
 
-	setFramerateResponse->set_code(0);
-	setFramerateResponse->set_description("OK");
+	sr->set_code(0);
+	sr->set_description("OK");
 
-	OutputDebugString(_T("Set framerate\n"));
-	//appendServerLog(_T("Server stopped.\n"));
+	appendServerLog(_T("Framerate arrived\n"));
 
 	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::SetRecordingPeriod(ServerContext* context, const SetRecordingPeriodRequest* setRecordingPeriodRequest, SimpleResponse* sr)
+{
+	csu->recordingPeriod.store(setRecordingPeriodRequest->time());
+	csu->recordingPeriodUpdate.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Recording period arrived\n"));
+
+	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::SetReferenceCamera(ServerContext* context, const SetReferenceCameraRequest* setReferenceCameraRequest, SimpleResponse* sr)
+{
+	csu->referenceCamera.store(setReferenceCameraRequest->serial());
+	csu->referenceCameraUpdate.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Reference camera serial arrived\n"));
+
+	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::PrepareRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
+{
+	csu->prepareRecording.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Prepare recording command\n"));
+
+	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
+{
+	csu->startRecording.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Start recording command\n"));
+
+	return Status::OK;
+}
+
+void CameraCommunicatorSImpl::setServerStatusGui(CString status)
+{
+	if (serverStatusGuiEdt)
+		serverStatusGuiEdt->SetWindowText(status);
+}
+
+void CameraCommunicatorSImpl::appendServerLog(CString text)
+{
+	if (serverLogGuiEdt) {
+		int idx = GetWindowTextLength(*serverLogGuiEdt);
+		CT2A ascii(text, CP_UTF8);
+		SendMessage(*serverLogGuiEdt, EM_SETSEL, (WPARAM)idx, (LPARAM)idx);
+		SendMessage(*serverLogGuiEdt, EM_REPLACESEL, 0, (LPARAM)ascii.m_psz);
+	}
 }
 
 CameraServerUpdates::CameraServerUpdates()
@@ -97,4 +164,13 @@ void CameraServerUpdates::reset()
 {
 	framerate.store(0);
 	framerateUpdate.store(false);
+
+	recordingPeriod.store(0);
+	recordingPeriodUpdate.store(false);
+
+	referenceCamera.store(0);
+	referenceCameraUpdate.store(false);
+
+	prepareRecording.store(false);
+	startRecording.store(false);
 }

@@ -36,7 +36,7 @@ class ProtocolParameters
 		CString cs_serverIp;
 		long cs_port;
 		double cs_framerate;
-		int cs_recordingPeriod;
+		double cs_recordingPeriod;
 
 		virtual void init();
 

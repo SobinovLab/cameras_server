@@ -35,10 +35,13 @@ class Protocol
 		int initCameras();
 		int releaseCameras();
 
+		bool isCamerasInit();
+
 		// camera interface
 		vector<string> getCameraNames();
-		int setReferenceCamera(const int ind);
-		int getReferenceCamera();
+		int setReferenceCameraIndex(const int ind);
+		int setReferenceCamera(const int serial);
+		int getReferenceCameraIndex();
 
 		string getWorkingDirectory();
 		void setWorkingDirectory(const experimental::filesystem::path dirname);
@@ -47,6 +50,7 @@ class Protocol
 		int setCameraParameters(const string gain, const string exposure);
 
 		void captureSingleFrame();
+		void runTrial();
 	private:
 		bool bCamerasInit;
 		experimental::filesystem::path workingDirectory;
