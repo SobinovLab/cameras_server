@@ -39,6 +39,11 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, CString(m_protocol.getWorkingDirectory().c_str()));
 }
 
+void CProtocolAppDlg::OnOK()
+{
+	UpdateData(FromControlsToVariables);
+}
+
 BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_WM_SYSCOMMAND()
 	ON_WM_PAINT()

@@ -256,8 +256,8 @@ void Protocol::captureSingleFrame()
 void Protocol::runTrial()
 {
 	if (isCamerasInit()) {
-		int numframes = params.cs_recordingPeriod / params.cs_framerate;
-		_cameras.run_trial(numframes, params.cs_framerate, params.gain);
+		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
+		_cameras.run_trial(numframes, (int)params.cs_framerate, params.gain);
 	}
 }
 
