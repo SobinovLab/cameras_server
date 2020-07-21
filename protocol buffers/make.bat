@@ -4,7 +4,7 @@ set grpc_cpp_plugin=C:/Repositories/vcpkg/installed/x64-windows/tools/grpc/grpc_
 
 Rem Where to output
 set output_for_client=../../stereognosis_protocol_main/ProtocolApp
-set output_for_server=../CameraClient/ProtocolApp
+set output_for_server=../ProtocolApp
 
 Rem Builds message definitions
 %protoc% cameras_messages.proto --cpp_out=%output_for_client% --cpp_out=%output_for_server%
