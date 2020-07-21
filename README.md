@@ -4,7 +4,7 @@ Code for controlling FLIR cameras via a gRPC connection.
 
 ## Build on Windows
 
-Required: Visual Studio 2019 with C++ development and MFC libraries for x64.
+Required: Visual Studio 2019 with C++ development, .NET desktop development, Visual++ ATL, Visual++ MFC and MFC libraries for x64.
 
 1. Install [vcpkg](https://github.com/microsoft/vcpkg) package installation system for Windows. Integrate it with Visual Studio:
 
@@ -22,6 +22,8 @@ vcpkg install grpc --triplet x64-windows
 3. Spinnaker [FULL SDK](https://flir.app.boxcn.net/v/SpinnakerSDK/folder/73503062578).
 
 4. Our [API source code](https://github.com/nishbo/spinnaker_api_class). By default, that repo should be downloaded to the same folder as this, e.g.: `C:\Repositories\cameras_server\` and `C:\Repositories\spinnaker_api_class\`.
+
+5. Build x64 RELEASE version. (debug should also work)
 
 ## Notes on making a new project with gRPC
 
