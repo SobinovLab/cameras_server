@@ -1,9 +1,0 @@
-Log file created 03/24/2020
-
-16:18:38.386[GOOD]: loaded 21 texture ids, 21 texture names
-16:18:40.105[GOOD]: No cameras detected.
-
-
-2 good trials
-0 trials aborted
-2 total trials played
