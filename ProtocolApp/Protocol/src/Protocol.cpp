@@ -121,9 +121,9 @@ int Protocol::initCameras()
 
 	////////////////////////////// CHANGE THIS PAR
 	CreateDirectory(DATA_FOLDER, NULL);
-	//char storage_dir[1000];
-	//sprintf_s(storage_dir, "%s/experiment_%s", DATA_FOLDER, Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
-	//CreateDirectory(storage_dir, NULL);
+	char storage_dir[1000];
+	sprintf_s(storage_dir, "%s/experiment_%s", DATA_FOLDER, Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
+	CreateDirectory(storage_dir, NULL);
 
 	// init cameras
 	_cameras;
@@ -137,7 +137,7 @@ int Protocol::initCameras()
 	}
 	else {
 		_cameras.set_reference_camera();
-		_cameras.set_base_directory(DATA_FOLDER);
+		_cameras.set_base_directory(storage_dir);
 	}
 
 	bCamerasInit = true;
