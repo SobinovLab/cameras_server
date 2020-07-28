@@ -25,6 +25,7 @@ Protocol::~Protocol()
 void Protocol::run(atomic<bool> * stopProtocol, atomic<bool>* startTrial, atomic<bool>* stopTrial, atomic<bool>* trialTimout, atomic<int>* trialNumber, CEdit * currentTrialGUICtrl)
 {
 	// NOT USED AS OF RIGHT NOW
+	return;
 	CreateDirectory(DATA_FOLDER, NULL);
 	int nNextTrialNumber = 0;
 	trialNumber->store(-1);
@@ -119,11 +120,8 @@ int Protocol::initCameras()
 
 	int answ = 0;
 
-	////////////////////////////// CHANGE THIS PAR
-	CreateDirectory(DATA_FOLDER, NULL);
-	char storage_dir[1000];
-	sprintf_s(storage_dir, "%s/experiment_%s", DATA_FOLDER, Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
-	CreateDirectory(storage_dir, NULL);
+	// set directory for cameras to work in with timecode
+	timecodedDir.Format("experiment_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
 
 	// init cameras
 	_cameras;
@@ -137,7 +135,6 @@ int Protocol::initCameras()
 	}
 	else {
 		_cameras.set_reference_camera();
-		_cameras.set_base_directory(storage_dir);
 	}
 
 	bCamerasInit = true;
@@ -205,22 +202,10 @@ string Protocol::getWorkingDirectory()
 
 void Protocol::setWorkingDirectory(const experimental::filesystem::path dirname)
 {
-	auto answ = CreateDirectory(dirname.string().c_str(), NULL);
-	//char buf[MY_CHARBUF_SIZE];
-	//if (answ) {
-	//	sprintf(buf, "Made base directory %s.", dirname.string().c_str());
-	//}
-	//else {
-	//	if (GetLastError() == ERROR_ALREADY_EXISTS)
-	//		sprintf(buf, "Base directory %s already exists.", dirname.string().c_str());
-	//	else
-	//		sprintf(buf, "Encountered error %ld when making base directory %s.", GetLastError(), dirname.string().c_str());
-	//}
-	//logInfo(dirname.string().c_str());
-	//logInfo(buf);
-	//this->workingDirectory = experimental::filesystem::absolute(dirname);
 	this->workingDirectory = dirname;
 	this->params.outputFolder = dirname.c_str();
+
+	CreateDirectory(dirname.string().c_str(), NULL);
 }
 
 void Protocol::setWorkingDirectory(const string dirname)
@@ -247,16 +232,25 @@ int Protocol::setCameraParameters(const string gain, const string exposure)
 
 void Protocol::captureSingleFrame()
 {
-	char buf[MY_CHARBUF_SIZE];
-	sprintf_s(buf, "%s\\single_frame_capture_%s", this->workingDirectory.string().c_str(), Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
-	//logInfo(buf);
-	auto answ = CreateDirectory(buf, NULL);
-	_cameras.capture_images(buf);
+	// make storage directory
+	experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
+	_cameras.set_base_directory(d.string().c_str());
+
+	CString buf;
+	buf.Format("single_frame_capture_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
+	d /= std::string(buf);
+	CreateDirectory(d.string().c_str(), NULL);
+
+	_cameras.capture_images(d.string().c_str());
 }
 
 void Protocol::runTrial()
 {
 	if (isCamerasInit()) {
+		// make storage directory
+		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
+		_cameras.set_base_directory(d.string().c_str());
+
 		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
 		_cameras.run_trial(numframes, (int)params.cs_framerate, std::string(params.gain));
 	}

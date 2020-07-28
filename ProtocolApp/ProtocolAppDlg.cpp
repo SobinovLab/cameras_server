@@ -319,6 +319,9 @@ void CProtocolAppDlg::enableServerCaptureCtrls(bool enable)
 
 void CProtocolAppDlg::OnSaveProtBtnClicked()
 {
+	AfxMessageBox("Not implemented.");
+	return;
+
 	UpdateData(FromControlsToVariables); // updates the frequency of interest
 	const TCHAR szFilter[] = _T("Protocol Files (*.pro)|*.pro||");
 	CFileDialog dlg(FALSE, _T("Saving a Protocol Config File"), NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT, szFilter, this);
@@ -335,6 +338,9 @@ void CProtocolAppDlg::OnSaveProtBtnClicked()
 
 void CProtocolAppDlg::OnLoadProtBtnClicked()
 {
+	AfxMessageBox("Not implemented.");
+	return;
+
 	const TCHAR szFilter[] = _T("Protocol Files (*.pro)|*.pro||");
 	CFileDialog dlg(TRUE, _T("Opening a Protocol Config File"), NULL, NULL, szFilter, this);
 	if (dlg.DoModal() == IDOK)
@@ -539,10 +545,15 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 		m_protocol.params.cs_port = 63874;
 	}
 	else if (selectedText == _T("Anton")) {
-		UpdateData(FromControlsToVariables);
 		m_protocol.setWorkingDirectory(std::string("E:/camera_data/"));
 		m_protocol.params.cs_serverIp = "localhost";
 		m_protocol.params.cs_port = 63874;
+		if (m_protocol.isCamerasInit() && m_protocol.getCameraNames().size() < 2) {
+			m_protocol.setReferenceCameraIndex(0);
+			this->setReferenceCameraText(0);
+		}
+		m_protocol.params.cs_framerate = 20;
+		m_protocol.params.cs_recordingPeriod = 5;
 	}
 	else {
 		AfxMessageBox(_T("Unimplemented preset was selected."));

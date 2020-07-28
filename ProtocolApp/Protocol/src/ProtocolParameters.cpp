@@ -34,7 +34,7 @@ void ProtocolParameters::init()
 
 	cs_serverIp = "localhost";
 	cs_port = 63874;  // or 63875
-	cs_framerate = 100;
-	cs_recordingPeriod = 25;
+	cs_framerate = 50;
+	cs_recordingPeriod = 10;
 	cs_presets = {"rig1 (local)", "rig2", "Anton"};
 }

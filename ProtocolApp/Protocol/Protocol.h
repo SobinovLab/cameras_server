@@ -54,6 +54,7 @@ class Protocol
 	private:
 		bool bCamerasInit;
 		experimental::filesystem::path workingDirectory;
+		CString timecodedDir;
 
 		void playStartTrialTone();
 		void playErrorTone();
