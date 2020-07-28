@@ -50,6 +50,7 @@ protected:
 	CListBox m_cameraLstCtrl;
 	CEdit m_serverStatusCtrl;
 	CEdit m_serverLogCtrl;
+	CComboBox m_serverPresetCtrl;
 
 	//////// Thread control
 	// Protocol 
@@ -74,6 +75,7 @@ protected:
 	atomic<bool> stopCsm;
 	virtual void cameraServerMonitor(CameraServerUpdates* csu);
 	CameraServer m_cameraServer;
+	bool isCameraServerRunning();
 
 	/////// Stream from camera to window (does not work yet)
 	vector<CStreamDialog*> m_streamDialogues;
@@ -113,6 +115,7 @@ protected:
 	afx_msg void OnStopServerBtnClicked();
 	afx_msg void OnCaptureBtnClicked();
 	afx_msg void OnPrepareClientCaptureBtnClicked();
+	afx_msg void OnServerPresetSelectionChanged();
 
 	void fillCameraList(std::vector<std::string> cameraNames);
 	void setReferenceCameraText(int ind);

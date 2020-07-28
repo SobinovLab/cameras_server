@@ -40,6 +40,8 @@ class ProtocolParameters
 		double cs_framerate;
 		double cs_recordingPeriod;
 
+		vector<CString> cs_presets;
+
 		virtual void init();
 
 	private:

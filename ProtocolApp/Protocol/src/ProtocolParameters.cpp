@@ -17,6 +17,7 @@ ProtocolParameters::ProtocolParameters(const ProtocolParameters & protocolParams
 	this->cs_port = protocolParams.cs_port;
 	this->cs_framerate = protocolParams.cs_framerate;
 	this->cs_recordingPeriod = protocolParams.cs_recordingPeriod;
+	this->cs_presets = protocolParams.cs_presets;
 }
 
 ProtocolParameters::~ProtocolParameters()
@@ -35,4 +36,5 @@ void ProtocolParameters::init()
 	cs_port = 63874;  // or 63875
 	cs_framerate = 100;
 	cs_recordingPeriod = 25;
+	cs_presets = {"rig1 (local)", "rig2", "Anton"};
 }

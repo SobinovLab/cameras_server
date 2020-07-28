@@ -34,6 +34,7 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CAMERAS_LST, m_cameraLstCtrl);
 	DDX_Control(pDX, IDC_SERVER_STATUS_EDT, m_serverStatusCtrl);
 	DDX_Control(pDX, IDC_SERVER_LOG_EDT, m_serverLogCtrl);
+	DDX_Control(pDX, IDC_SERVER_PRESET_CMB, m_serverPresetCtrl);
 
 	// set the work path
 	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, m_protocol.params.outputFolder);
@@ -61,6 +62,7 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_STOP_SERVER_BTN, OnStopServerBtnClicked)
 	ON_BN_CLICKED(IDC_CLIENT_CAPTURE_BTN, OnCaptureBtnClicked)
 	ON_BN_CLICKED(IDC_PREPARE_CLIENT_CAPTURE_BTN, OnPrepareClientCaptureBtnClicked)
+	ON_CBN_CLOSEUP(IDC_SERVER_PRESET_CMB, OnServerPresetSelectionChanged)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
@@ -91,6 +93,11 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	enableFiledsCameraInitialized(false);
 	enableServerCtrls(true);
 	enableServerCaptureCtrls(true);
+
+	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
+		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
+	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("rig1 (local)")));
+	OnServerPresetSelectionChanged();
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
@@ -236,6 +243,11 @@ void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 	}
 }
 
+bool CProtocolAppDlg::isCameraServerRunning()
+{
+	return !cameraServerMonitorThread || !cameraServerThread;
+}
+
 void CProtocolAppDlg::stopProtocolThread()
 {
 	if (protocolThread) {
@@ -293,6 +305,7 @@ void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
 void CProtocolAppDlg::enableServerCtrls(bool enable)
 {
 	GetDlgItem(IDC_START_SERVER_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_SERVER_PRESET_CMB)->EnableWindow(enable);
 	GetDlgItem(IDC_STOP_SERVER_BTN)->EnableWindow(!enable);
 	GetDlgItem(IDC_SERVER_IP_EDT)->EnableWindow(enable);
 	GetDlgItem(IDC_SERVER_PORT_EDT)->EnableWindow(enable);
@@ -427,6 +440,8 @@ void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 
 void CProtocolAppDlg::OnStreamBtnClicked()
 {
+	AfxMessageBox("Not implemented.");  // Not implemented
+	return;
 	int bufsize = m_cameraLstCtrl.GetCount();
 	int* buf = new int[bufsize];
 	int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
@@ -506,6 +521,33 @@ void CProtocolAppDlg::OnCaptureBtnClicked()
 void CProtocolAppDlg::OnPrepareClientCaptureBtnClicked()
 {
 	enableServerCaptureCtrls(false);
+}
+
+void CProtocolAppDlg::OnServerPresetSelectionChanged()
+{
+	UpdateData(FromControlsToVariables);
+	CString selectedText;
+	m_serverPresetCtrl.GetLBText(m_serverPresetCtrl.GetCurSel(), selectedText);
+	if (selectedText == _T("rig1 (local)")) {
+		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
+		m_protocol.params.cs_serverIp = "localhost";
+		m_protocol.params.cs_port = 63874;
+	}
+	else if (selectedText == _T("rig2")) {
+		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
+		m_protocol.params.cs_serverIp = "205.208.87.188";
+		m_protocol.params.cs_port = 63874;
+	}
+	else if (selectedText == _T("Anton")) {
+		UpdateData(FromControlsToVariables);
+		m_protocol.setWorkingDirectory(std::string("E:/camera_data/"));
+		m_protocol.params.cs_serverIp = "localhost";
+		m_protocol.params.cs_port = 63874;
+	}
+	else {
+		AfxMessageBox(_T("Unimplemented preset was selected."));
+	}
+	UpdateData(FromVariablesToControls);
 }
 
 void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)
