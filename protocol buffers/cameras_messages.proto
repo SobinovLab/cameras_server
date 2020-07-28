@@ -10,6 +10,10 @@ service CameraCommunicatorS {
   rpc SetReferenceCamera (SetReferenceCameraRequest) returns (SimpleResponse) {}
   rpc PrepareRecording (SimpleRequest) returns (SimpleResponse) {}
   rpc StartRecording (SimpleRequest) returns (SimpleResponse) {}
+  rpc CaptureSingleImage (SimpleRequest) returns (SimpleResponse) {}
+  rpc SetDirectory (SetDirectoryRequest) returns (SimpleResponse) {}
+  rpc SetGain (SetGainRequest) returns (SimpleResponse) {}
+  rpc SetExposure (SetExposureRequest) returns (SimpleResponse) {}
 }
 
 message SimpleRequest {
@@ -17,13 +21,13 @@ message SimpleRequest {
 }
 
 message SimpleResponse {
-  int32 code = 1;
-  string description = 2;
+    int32 code = 1;
+    string description = 2;
 }
 
 message SetFramerateRequest {
-  string desc = 1;
-  double framerate = 2;
+    string desc = 1;
+    double framerate = 2;
 }
 
 message SetRecordingPeriodRequest {
@@ -32,4 +36,18 @@ message SetRecordingPeriodRequest {
 
 message SetReferenceCameraRequest {
     int32 serial = 1;
+}
+
+message SetDirectoryRequest {
+    string directory = 1;
+}
+
+message SetGainRequest {
+    double gain = 1;
+    int32 gain_type = 2; // 0 for value-set, 1 for auto
+}
+
+message SetExposureRequest {
+    double exposure = 1;
+    int32 exposure_type = 2; // 0 for value-set, 1 for auto
 }

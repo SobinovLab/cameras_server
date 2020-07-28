@@ -17,9 +17,9 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogEx::DoDataExchange(pDX);
 
-	DDX_Control(pDX, IDC_GAIN_EDT, m_gainEdtCtrl);
-	DDX_Control(pDX, IDC_EXPOSURE_EDT, m_exposureEdtCtrl);
-	DDX_Control(pDX, IDC_OUTPUT_FOLDER_EDT, m_outputFolderEdtCtrl); 
+	//DDX_Control(pDX, IDC_GAIN_EDT, m_gainEdtCtrl);
+	//DDX_Control(pDX, IDC_EXPOSURE_EDT, m_exposureEdtCtrl);
+	//DDX_Control(pDX, IDC_OUTPUT_FOLDER_EDT, m_outputFolderEdtCtrl); 
 	
 	DDX_Text(pDX, IDC_MAX_WAIT_EDT_BOX, m_protocol.params.maxWaitTime);
 	DDX_Text(pDX, IDC_FRAME_RATE_EDT, m_protocol.params.framerate);
@@ -36,7 +36,7 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_SERVER_LOG_EDT, m_serverLogCtrl);
 
 	// set the work path
-	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, CString(m_protocol.getWorkingDirectory().c_str()));
+	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, m_protocol.params.outputFolder);
 }
 
 void CProtocolAppDlg::OnOK()
@@ -179,10 +179,43 @@ void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 		}
 
 		if (csu->referenceCameraUpdate.load()) {
-			//csu->referenceCamera.load();
 			m_protocol.setReferenceCamera(csu->referenceCamera.load());
 			this->setReferenceCameraText(m_protocol.getReferenceCameraIndex());
 			csu->referenceCameraUpdate.store(false);
+		}
+
+		if (csu->outputDirectoryUpdate.load()) {
+			UpdateData(FromControlsToVariables);
+			// NOT IMPLEMENTED
+			//m_protocol.setWorkingDirectory(std::string(csu->outputDirectory.load()));
+			csu->outputDirectoryUpdate.store(false);
+			UpdateData(FromVariablesToControls);
+		}
+
+		if (csu->gainUpdate.load()) {
+			UpdateData(FromControlsToVariables);
+			if (csu->gainType.load() == 1)
+				m_protocol.params.gain = "auto";
+			else {
+				CString buf;
+				buf.Format("%f", csu->gain.load());
+				m_protocol.params.gain = buf;
+			}
+			csu->gainUpdate.store(false);
+			UpdateData(FromVariablesToControls);
+		}
+
+		if (csu->exposureUpdate.load()) {
+			UpdateData(FromControlsToVariables);
+			if (csu->exposureType.load() == 1)
+				m_protocol.params.exposure = "auto";
+			else {
+				CString buf;
+				buf.Format("%f", csu->exposure.load());
+				m_protocol.params.exposure = buf;
+			}
+			csu->exposureUpdate.store(false);
+			UpdateData(FromVariablesToControls);
 		}
 
 		if (csu->prepareRecording.load()) {
@@ -193,6 +226,11 @@ void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 		if (csu->startRecording.load()) {
 			csu->startRecording.store(false);
 			OnCaptureBtnClicked();
+		}
+
+		if (csu->captureSingleImage.load()) {
+			csu->captureSingleImage.store(false);
+			OnCaptureSingleFrameBtnClicked();
 		}
 
 	}
@@ -369,12 +407,9 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 
 void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 {
-	CString gain;
-	m_gainEdtCtrl.GetWindowText(gain);
-	CString exposure;
-	m_exposureEdtCtrl.GetWindowText(exposure);
+	UpdateData(FromControlsToVariables); 
 
-	int setansw = m_protocol.setCameraParameters(std::string(gain), std::string(exposure));
+	int setansw = m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
 	if (setansw == -1) {
 		AfxMessageBox("Could not set gain. Aborting capturing single frame.");
 		return;
@@ -384,10 +419,7 @@ void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 		return;
 	}
 
-	// set the directory for output
-	CString outputFolder;
-	m_outputFolderEdtCtrl.GetWindowText(outputFolder);
-	m_protocol.setWorkingDirectory(string(outputFolder));
+	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
 
 	// call the capture
 	m_protocol.captureSingleFrame();
@@ -461,6 +493,9 @@ void CProtocolAppDlg::OnCaptureBtnClicked()
 	GetDlgItem(IDC_SERVER_CAPTURE_BTN)->EnableWindow(false);
 
 	UpdateData(FromControlsToVariables); // updates all experiment params
+
+	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
+	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
 
 	m_protocol.runTrial();
 

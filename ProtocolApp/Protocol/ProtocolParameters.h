@@ -29,8 +29,10 @@ class ProtocolParameters
 		*/
 		long maxWaitTime;  //msecs
 		double framerate;  //fps
-		double exposure;  //microseconds
-		double gain;
+		CString exposure;  //microseconds
+		CString gain;
+
+		CString outputFolder;
 
 		// server configuration
 		CString cs_serverIp;

@@ -48,7 +48,7 @@ void Protocol::run(atomic<bool> * stopProtocol, atomic<bool>* startTrial, atomic
 		flir_cameras.set_reference_camera();
 		flir_cameras.set_base_directory(storage_dir);
 
-		flir_cameras_thread = new std::thread(&FlirCameras::run, &flir_cameras, params.framerate, params.gain, params.exposure);
+		//flir_cameras_thread = new std::thread(&FlirCameras::run, &flir_cameras, params.framerate, params.gain, params.exposure);
 	}
 
 	while (!stopProtocol->load())
@@ -220,6 +220,7 @@ void Protocol::setWorkingDirectory(const experimental::filesystem::path dirname)
 	//logInfo(buf);
 	//this->workingDirectory = experimental::filesystem::absolute(dirname);
 	this->workingDirectory = dirname;
+	this->params.outputFolder = dirname.c_str();
 }
 
 void Protocol::setWorkingDirectory(const string dirname)
@@ -257,7 +258,7 @@ void Protocol::runTrial()
 {
 	if (isCamerasInit()) {
 		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
-		_cameras.run_trial(numframes, (int)params.cs_framerate, params.gain);
+		_cameras.run_trial(numframes, (int)params.cs_framerate, std::string(params.gain));
 	}
 }
 

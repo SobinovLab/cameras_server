@@ -111,6 +111,47 @@ Status CameraCommunicatorSImpl::SetReferenceCamera(ServerContext* context, const
 	return Status::OK;
 }
 
+Status CameraCommunicatorSImpl::SetDirectory(ServerContext* context, const SetDirectoryRequest* sdirr, SimpleResponse* sr)
+{
+	//csu->outputDirectory.store(sdirr->directory().c_str());
+	csu->outputDirectoryUpdate.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Output directory arrived\n"));
+
+	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::SetGain(ServerContext* context, const SetGainRequest* sgair, SimpleResponse* sr)
+{
+	csu->gain.store(sgair->gain());
+	csu->gainType.store(sgair->gain_type());
+	csu->gainUpdate.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Gain arrived\n"));
+
+	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::SetExposure(ServerContext* context, const SetExposureRequest* sexpr, SimpleResponse* sr)
+{
+	csu->exposure.store(sexpr->exposure());
+	csu->exposureType.store(sexpr->exposure_type());
+	csu->exposureUpdate.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Exposure arrived\n"));
+
+	return Status::OK;
+}
+
 Status CameraCommunicatorSImpl::PrepareRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
 {
 	csu->prepareRecording.store(true);
@@ -131,6 +172,18 @@ Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const Sim
 	sr->set_description("OK");
 
 	appendServerLog(_T("Start recording command\n"));
+
+	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
+{
+	csu->captureSingleImage.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Capture single image command\n"));
 
 	return Status::OK;
 }

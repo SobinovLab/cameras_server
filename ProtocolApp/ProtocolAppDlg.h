@@ -44,9 +44,9 @@ protected:
 	HICON m_hIcon;
 	
 	///////// edit controls
-	CEdit m_gainEdtCtrl;
-	CEdit m_exposureEdtCtrl;
-	CEdit m_outputFolderEdtCtrl;
+	//CEdit m_gainEdtCtrl;
+	//CEdit m_exposureEdtCtrl;
+	//CEdit m_outputFolderEdtCtrl;
 	CListBox m_cameraLstCtrl;
 	CEdit m_serverStatusCtrl;
 	CEdit m_serverLogCtrl;

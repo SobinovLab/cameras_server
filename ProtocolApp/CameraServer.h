@@ -35,8 +35,20 @@ public:
 	std::atomic<int> referenceCamera;
 	std::atomic<bool> referenceCameraUpdate;
 
+	//std::atomic<CString> outputDirectory; standard strings are not available for atomic
+	std::atomic<bool> outputDirectoryUpdate;
+
+	std::atomic<double> gain;
+	std::atomic<int> gainType;
+	std::atomic<bool> gainUpdate;
+
+	std::atomic<double> exposure;
+	std::atomic<int> exposureType;
+	std::atomic<bool> exposureUpdate;
+
 	std::atomic<bool> prepareRecording;
 	std::atomic<bool> startRecording;
+	std::atomic<bool> captureSingleImage;
 
 	virtual void reset();
 
@@ -50,9 +62,13 @@ public:
 	Status SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SimpleResponse* sr);
 	Status SetRecordingPeriod(ServerContext* context, const SetRecordingPeriodRequest* setRecordingPeriodRequest, SimpleResponse* sr);
 	Status SetReferenceCamera(ServerContext* context, const SetReferenceCameraRequest* setReferenceCameraRequest, SimpleResponse* sr);
+	Status SetDirectory(ServerContext* context, const SetDirectoryRequest* sdirr, SimpleResponse* sr);
+	Status SetGain(ServerContext* context, const SetGainRequest* sgair, SimpleResponse* sr);
+	Status SetExposure(ServerContext* context, const SetExposureRequest* sexpr, SimpleResponse* sr);
 
 	Status PrepareRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
+	Status CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 
 private:
 	CEdit* serverStatusGuiEdt;
