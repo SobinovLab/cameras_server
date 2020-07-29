@@ -19,11 +19,11 @@ Required: Visual Studio 2019 with C++ development, .NET desktop development, Vis
 vcpkg install grpc --triplet x64-windows
 ```
 
-3. Spinnaker [FULL SDK](https://flir.app.boxcn.net/v/SpinnakerSDK/folder/73503062578).
+3. Spinnaker [FULL SDK versions 1.29](https://flir.app.boxcn.net/v/SpinnakerSDK/folder/113206835923). Versions 2.? are not compatible and lead to problems with camera initialization (C++) and naming (Python).
 
 4. Our [API source code](https://github.com/nishbo/spinnaker_api_class). By default, that repo should be downloaded to the same folder as this, e.g.: `C:\Repositories\cameras_server\` and `C:\Repositories\spinnaker_api_class\`.
 
-5. Build x64 RELEASE version. (debug should also work)
+5. Build x64 RELEASE version.
 
 ## Notes on making a new project with gRPC
 
