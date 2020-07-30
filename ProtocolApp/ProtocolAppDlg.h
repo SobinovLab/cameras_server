@@ -44,30 +44,13 @@ protected:
 	HICON m_hIcon;
 	
 	///////// edit controls
-	//CEdit m_gainEdtCtrl;
-	//CEdit m_exposureEdtCtrl;
-	//CEdit m_outputFolderEdtCtrl;
 	CListBox m_cameraLstCtrl;
 	CEdit m_serverStatusCtrl;
 	CEdit m_serverLogCtrl;
 	CComboBox m_serverPresetCtrl;
 
 	//////// Thread control
-	// Protocol 
-	std::thread * protocolThread;
 	Protocol m_protocol;
-	atomic<bool> m_stopProtocol;
-
-	void stopProtocolThread();
-
-	// trial
-	std::thread * trialMonitorThread;
-	atomic<bool> m_startTrial;
-	atomic<bool> m_stopTrial;
-	atomic<bool> m_trialTimout;
-	atomic<int> m_trialNumber;
-
-	virtual void trialMonitor();
 
 	// client
 	std::thread* cameraServerThread;
@@ -87,8 +70,6 @@ protected:
 
 	//////// Enable/disable fields
 	void enableProtocolCtrls(bool enable);
-	void enableICFields(bool enable);
-	void enableECFields(bool enable);
 	void enableSystemFields(bool enable);
 	void enableFiledsCameraInitialized(bool init);
 	void enableServerCtrls(bool enable);

@@ -28,9 +28,6 @@ class Protocol
 		ProtocolParameters params;
 		Protocol();
 		virtual ~Protocol();
-		virtual void run( atomic<bool>* stopProtocol, atomic<bool>* startTrial, atomic<bool>* stopTrial, atomic<bool>* trialTimout, atomic<int>* trialNumber, CEdit* currentTrialGUICtrl);
-
-		atomic<bool> trialDoneSaving;
 
 		int initCameras();
 		int releaseCameras();
@@ -60,9 +57,6 @@ class Protocol
 		void playStartTrialTone();
 		void playErrorTone();
 		void playEndTrialTone();
-
-		bool isTimeout(time_point<std::chrono::steady_clock>& startToneTime);
-		void storeStartTime(time_point<std::chrono::steady_clock>& time);
 
 		long getElapsedMicroSecsBetween(time_point<std::chrono::steady_clock> & startTime, time_point<std::chrono::steady_clock> & endTime);
 		long getElapsedMilliSecsSince(time_point<std::chrono::steady_clock> & startTime);

@@ -27,8 +27,8 @@ class ProtocolParameters
 		/**
 		*   Protocol Parameters
 		*/
-		long maxWaitTime;  //msecs
-		double framerate;  //fps
+		//long maxWaitTime;  //msecs
+		//double framerate;  //fps
 		CString exposure;  //microseconds
 		CString gain;
 

@@ -8,7 +8,7 @@ constexpr auto DISABLED = false;
 
 // CProtocolAppDlg dialog
 
-CProtocolAppDlg::CProtocolAppDlg(CWnd* pParent /*=nullptr*/) : CDialogEx(IDD_PROTOCOLAPP_DIALOG, pParent), m_stopProtocol(false)
+CProtocolAppDlg::CProtocolAppDlg(CWnd* pParent /*=nullptr*/) : CDialogEx(IDD_PROTOCOLAPP_DIALOG, pParent)
 {
 	m_hIcon = AfxGetApp()->LoadIcon(IDR_MAINFRAME);
 }
@@ -17,12 +17,6 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogEx::DoDataExchange(pDX);
 
-	//DDX_Control(pDX, IDC_GAIN_EDT, m_gainEdtCtrl);
-	//DDX_Control(pDX, IDC_EXPOSURE_EDT, m_exposureEdtCtrl);
-	//DDX_Control(pDX, IDC_OUTPUT_FOLDER_EDT, m_outputFolderEdtCtrl); 
-	
-	DDX_Text(pDX, IDC_MAX_WAIT_EDT_BOX, m_protocol.params.maxWaitTime);
-	DDX_Text(pDX, IDC_FRAME_RATE_EDT, m_protocol.params.framerate);
 	DDX_Text(pDX, IDC_GAIN_EDT, m_protocol.params.gain);
 	DDX_Text(pDX, IDC_EXPOSURE_EDT, m_protocol.params.exposure);
 
@@ -40,6 +34,9 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, m_protocol.params.outputFolder);
 }
 
+/// <summary>
+/// Overrides the Return button press (close the interface) to update data.
+/// </summary>
 void CProtocolAppDlg::OnOK()
 {
 	UpdateData(FromControlsToVariables);
@@ -67,6 +64,7 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
+// Set the initial status of the interface here
 BOOL CProtocolAppDlg::OnInitDialog()
 {
 	CDialogEx::OnInitDialog();
@@ -151,25 +149,11 @@ HCURSOR CProtocolAppDlg::OnQueryDragIcon()
 	return static_cast<HCURSOR>(m_hIcon);
 }
 
-void CProtocolAppDlg::trialMonitor()
-{
-	CString buf2;
-	while (!m_stopProtocol.load()) {
-		while (!m_trialTimout.load() && !m_stopProtocol.load())
-		{}
-		if (m_stopProtocol.load())
-			break;
-		m_trialTimout.store(false);
-
-		//enableTrialCtrls(ENABLED);
-		GetDlgItem(IDC_START_TRIAL_BTN)->EnableWindow(DISABLED);
-		while (!m_protocol.trialDoneSaving.load() && !m_stopProtocol.load())
-		{}
-		m_protocol.trialDoneSaving.store(true);
-		GetDlgItem(IDC_START_TRIAL_BTN)->EnableWindow(ENABLED);
-	}
-}
-
+/// <summary>
+/// Runs in a thread monitoring the updates of variables by the server.
+/// Opened and closed together with the server.
+/// </summary>
+/// <param name="csu">Holds atomic variables updated by the server</param>
 void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 {
 	while (!this->stopCsm.load())
@@ -256,6 +240,9 @@ bool CProtocolAppDlg::isCameraServerRunning()
 	return !cameraServerMonitorThread || !cameraServerThread;
 }
 
+/// <summary>
+/// Runs in a thread, controls a trial, enables-disables several buttons.
+/// </summary>
 void CProtocolAppDlg::cameraCaptureInParallel()
 {
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
@@ -269,40 +256,13 @@ void CProtocolAppDlg::cameraCaptureInParallel()
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
 }
 
-void CProtocolAppDlg::stopProtocolThread()
-{
-	if (protocolThread) {
-		m_stopProtocol.store(true);
-		protocolThread->join();
-		delete protocolThread; protocolThread = nullptr;
-	}
-
-	if (trialMonitorThread) {
-		trialMonitorThread->join();
-		delete trialMonitorThread; trialMonitorThread = nullptr;
-	}
-}
-
+//////////////// ENABLE and DISABLE parts of interface based on current state
 void CProtocolAppDlg::enableProtocolCtrls(bool enable)
 {
-	GetDlgItem(IDC_START_PROTOCOL_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_LOAD_CONFIG_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_SAVE_CONFIG_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_GAIN_EDT)->EnableWindow(enable);
 	GetDlgItem(IDC_EXPOSURE_EDT)->EnableWindow(enable);
-	GetDlgItem(IDC_STOP_PROTOCOL_BTN)->EnableWindow(!enable);
-}
-
-void CProtocolAppDlg::enableICFields(bool enable)
-{
-	GetDlgItem(IDC_IC_RUN_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_IC_INTERRUPT_BTN)->EnableWindow(enable);
-}
-
-void CProtocolAppDlg::enableECFields(bool enable)
-{
-	GetDlgItem(IDC_EC_RUN_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_EC_INTERRUPT_BTN)->EnableWindow(enable);
 }
 
 void CProtocolAppDlg::enableSystemFields(bool enable)
@@ -319,8 +279,6 @@ void CProtocolAppDlg::enableSystemFields(bool enable)
 void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
 {
 	this->enableSystemFields(init);
-	this->enableICFields(init);
-	this->enableECFields(init);
 }
 
 void CProtocolAppDlg::enableServerCtrls(bool enable)
@@ -539,6 +497,9 @@ void CProtocolAppDlg::OnCaptureBtnClicked()
 	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureInParallel, this);
 }
 
+/// <summary>
+/// Maybe will be needed for future allocation of space or smth for recording
+/// </summary>
 void CProtocolAppDlg::OnPrepareClientCaptureBtnClicked()
 {
 	enableServerCaptureCtrls(false);
