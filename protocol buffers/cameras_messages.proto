@@ -14,6 +14,7 @@ service CameraCommunicatorS {
   rpc SetDirectory (SetDirectoryRequest) returns (SimpleResponse) {}
   rpc SetGain (SetGainRequest) returns (SimpleResponse) {}
   rpc SetExposure (SetExposureRequest) returns (SimpleResponse) {}
+  rpc BreakRecording (SimpleRequest) returns (SimpleResponse) {}
 }
 
 message SimpleRequest {

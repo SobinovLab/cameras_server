@@ -49,6 +49,7 @@ public:
 	std::atomic<bool> prepareRecording;
 	std::atomic<bool> startRecording;
 	std::atomic<bool> captureSingleImage;
+	std::atomic<bool> breakRecording;
 
 	virtual void reset();
 
@@ -69,6 +70,7 @@ public:
 	Status PrepareRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
+	Status BreakRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 
 private:
 	CEdit* serverStatusGuiEdt;

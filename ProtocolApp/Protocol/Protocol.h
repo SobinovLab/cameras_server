@@ -51,6 +51,7 @@ class Protocol
 
 		void captureSingleFrame();
 		void runTrial();
+		virtual void breakTrial();
 	private:
 		bool bCamerasInit;
 		experimental::filesystem::path workingDirectory;

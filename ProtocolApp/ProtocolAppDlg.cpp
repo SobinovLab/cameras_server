@@ -63,6 +63,7 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_CLIENT_CAPTURE_BTN, OnCaptureBtnClicked)
 	ON_BN_CLICKED(IDC_PREPARE_CLIENT_CAPTURE_BTN, OnPrepareClientCaptureBtnClicked)
 	ON_CBN_CLOSEUP(IDC_SERVER_PRESET_CMB, OnServerPresetSelectionChanged)
+	ON_BN_CLICKED(IDC_BREAK_CAPTURE_BTN, OnBreakCaptureBtnClicked)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
@@ -98,6 +99,8 @@ BOOL CProtocolAppDlg::OnInitDialog()
 		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
 	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("rig1 (local)")));
 	OnServerPresetSelectionChanged();
+
+	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
@@ -240,12 +243,30 @@ void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 			OnCaptureSingleFrameBtnClicked();
 		}
 
+		if (csu->breakRecording.load()) {
+			csu->breakRecording.store(false);
+			OnBreakCaptureBtnClicked();
+		}
+
 	}
 }
 
 bool CProtocolAppDlg::isCameraServerRunning()
 {
 	return !cameraServerMonitorThread || !cameraServerThread;
+}
+
+void CProtocolAppDlg::cameraCaptureInParallel()
+{
+	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
+
+	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
+	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
+
+	m_protocol.runTrial();
+
+	enableServerCaptureCtrls(true);
+	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
 }
 
 void CProtocolAppDlg::stopProtocolThread()
@@ -515,13 +536,7 @@ void CProtocolAppDlg::OnCaptureBtnClicked()
 
 	UpdateData(FromControlsToVariables); // updates all experiment params
 
-	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
-	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
-
-	m_protocol.runTrial();
-
-	enableServerCaptureCtrls(true);
-	// If initialized trigger capture
+	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureInParallel, this);
 }
 
 void CProtocolAppDlg::OnPrepareClientCaptureBtnClicked()
@@ -559,6 +574,11 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 		AfxMessageBox(_T("Unimplemented preset was selected."));
 	}
 	UpdateData(FromVariablesToControls);
+}
+
+void CProtocolAppDlg::OnBreakCaptureBtnClicked()
+{
+	m_protocol.breakTrial();
 }
 
 void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)

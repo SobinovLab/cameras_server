@@ -256,6 +256,12 @@ void Protocol::runTrial()
 	}
 }
 
+void Protocol::breakTrial()
+{
+	if (isCamerasInit())
+		_cameras.stop_continuous_capture();
+}
+
 void Protocol::playStartTrialTone()
 {
 	Beep(FREQUENCY_START_TRIAL_TONE, DURATION_TONE);

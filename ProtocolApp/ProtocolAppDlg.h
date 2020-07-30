@@ -77,6 +77,10 @@ protected:
 	CameraServer m_cameraServer;
 	bool isCameraServerRunning();
 
+	// capturing in a separate thread
+	void cameraCaptureInParallel();
+	std::thread* cameraCaptureThread;
+
 	/////// Stream from camera to window (does not work yet)
 	vector<CStreamDialog*> m_streamDialogues;
 	vector<int> m_streamDialogCameraId;
@@ -116,6 +120,7 @@ protected:
 	afx_msg void OnCaptureBtnClicked();
 	afx_msg void OnPrepareClientCaptureBtnClicked();
 	afx_msg void OnServerPresetSelectionChanged();
+	afx_msg void OnBreakCaptureBtnClicked();
 
 	void fillCameraList(std::vector<std::string> cameraNames);
 	void setReferenceCameraText(int ind);

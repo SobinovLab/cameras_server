@@ -188,6 +188,18 @@ Status CameraCommunicatorSImpl::CaptureSingleImage(ServerContext* context, const
 	return Status::OK;
 }
 
+Status CameraCommunicatorSImpl::BreakRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
+{
+	csu->breakRecording.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	appendServerLog(_T("Break recording command\n"));
+
+	return Status::OK;
+}
+
 void CameraCommunicatorSImpl::setServerStatusGui(CString status)
 {
 	if (serverStatusGuiEdt)
