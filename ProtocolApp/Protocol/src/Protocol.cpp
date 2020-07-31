@@ -172,6 +172,20 @@ void Protocol::breakTrial()
 		_cameras.stop_continuous_capture();
 }
 
+void Protocol::captureSingleCamera(const int camnum)
+{
+	if (isCamerasInit()) {
+		// make storage directory
+		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
+		_cameras.set_base_directory(d.string().c_str());
+
+		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
+		this->setCameraParameters(string(params.gain), string(params.exposure));
+
+		_cameras.capture_sequence_one_camera(camnum, numframes, (int)params.cs_framerate);
+	}
+}
+
 void Protocol::playStartTrialTone()
 {
 	Beep(FREQUENCY_START_TRIAL_TONE, DURATION_TONE);

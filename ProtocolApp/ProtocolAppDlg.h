@@ -62,11 +62,8 @@ protected:
 
 	// capturing in a separate thread
 	void cameraCaptureInParallel();
+	void cameraCaptureOneCamera(int camnum);
 	std::thread* cameraCaptureThread;
-
-	/////// Stream from camera to window (does not work yet)
-	vector<CStreamDialog*> m_streamDialogues;
-	vector<int> m_streamDialogCameraId;
 
 	//////// Enable/disable fields
 	void enableProtocolCtrls(bool enable);
@@ -93,7 +90,7 @@ protected:
 	afx_msg void OnSelectAllBtnClicked();
 	afx_msg void OnSetReferenceBtnClicked();
 	afx_msg void OnCaptureSingleFrameBtnClicked();
-	afx_msg void OnStreamBtnClicked();
+	afx_msg void OnCaptureOneCameraBtnClicked();
 
 	// Client
 	afx_msg void OnStartServerBtnClicked();

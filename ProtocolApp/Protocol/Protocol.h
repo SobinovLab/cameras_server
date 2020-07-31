@@ -49,6 +49,7 @@ class Protocol
 		void captureSingleFrame();
 		void runTrial();
 		virtual void breakTrial();
+		void captureSingleCamera(const int camnum);
 	private:
 		bool bCamerasInit;
 		experimental::filesystem::path workingDirectory;

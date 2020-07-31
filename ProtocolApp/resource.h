@@ -78,8 +78,9 @@
 #define IDC_PREPARE_CLIENT_CAPTURE_BTN  1069
 #define IDC_PREPARE_SERVER_CAPTURE_BTN  1069
 #define IDC_SERVER_PRESET_CMB           1071
-#define IDC_BUTTON1                     1072
 #define IDC_BREAK_CAPTURE_BTN           1072
+#define IDC_BUTTON1                     1073
+#define IDC_CAPTURE_ONE_CAMERA_BTN      1073
 
 // Next default values for new objects
 // 
@@ -87,7 +88,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        132
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1073
+#define _APS_NEXT_CONTROL_VALUE         1074
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

@@ -54,13 +54,13 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_DESELECT_BTN, OnDeselectBtnClicked)
 	ON_BN_CLICKED(IDC_SET_REFERENCE_BTN, OnSetReferenceBtnClicked)
 	ON_BN_CLICKED(IDC_CAPTURE_SINGLE_FRAME_BTN, OnCaptureSingleFrameBtnClicked)
-	ON_BN_CLICKED(IDC_STREAM_BTN, OnStreamBtnClicked)
 	ON_BN_CLICKED(IDC_START_SERVER_BTN, OnStartServerBtnClicked)
 	ON_BN_CLICKED(IDC_STOP_SERVER_BTN, OnStopServerBtnClicked)
 	ON_BN_CLICKED(IDC_CLIENT_CAPTURE_BTN, OnCaptureBtnClicked)
 	ON_BN_CLICKED(IDC_PREPARE_CLIENT_CAPTURE_BTN, OnPrepareClientCaptureBtnClicked)
 	ON_CBN_CLOSEUP(IDC_SERVER_PRESET_CMB, OnServerPresetSelectionChanged)
 	ON_BN_CLICKED(IDC_BREAK_CAPTURE_BTN, OnBreakCaptureBtnClicked)
+	ON_BN_CLICKED(IDC_CAPTURE_ONE_CAMERA_BTN, OnCaptureOneCameraBtnClicked)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
@@ -256,6 +256,18 @@ void CProtocolAppDlg::cameraCaptureInParallel()
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
 }
 
+void CProtocolAppDlg::cameraCaptureOneCamera(int camnum)
+{
+	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
+
+	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
+	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
+
+	m_protocol.captureSingleCamera(camnum);
+
+	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
+}
+
 //////////////// ENABLE and DISABLE parts of interface based on current state
 void CProtocolAppDlg::enableProtocolCtrls(bool enable)
 {
@@ -273,7 +285,8 @@ void CProtocolAppDlg::enableSystemFields(bool enable)
 	GetDlgItem(IDC_SELECT_ALL_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_DESELECT_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_CAPTURE_SINGLE_FRAME_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_STREAM_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_CAPTURE_ONE_CAMERA_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_PREPARE_CLIENT_CAPTURE_BTN)->EnableWindow(enable);
 }
 
 void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
@@ -423,34 +436,24 @@ void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 	m_protocol.captureSingleFrame();
 }
 
-void CProtocolAppDlg::OnStreamBtnClicked()
+void CProtocolAppDlg::OnCaptureOneCameraBtnClicked()
 {
-	AfxMessageBox("Not implemented.");  // Not implemented
-	return;
 	int bufsize = m_cameraLstCtrl.GetCount();
 	int* buf = new int[bufsize];
 	int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
 
 	if (nSelected < 1) {
-		AfxMessageBox("No cameras selected.");
+		AfxMessageBox("No cameras selected. Not capturing.");
+		return;
+	}
+	if (nSelected > 1) {
+		AfxMessageBox("Too many cameras selected. Not capturing.");
 		return;
 	}
 
-	for (int i = 0; i < nSelected; i++)
-	{
-		CStreamDialog streamDialog;
-		if (streamDialog.GetSafeHwnd() == NULL) {
-			streamDialog.Create(IDD_STREAM_DIALOG, this);
-		}
-		streamDialog.ShowWindow(SW_SHOW);
+	UpdateData(FromControlsToVariables); 
 
-		// tell the window which serial
-		// TODO(AS)
-
-		m_streamDialogues.push_back(&streamDialog);
-		m_streamDialogCameraId.push_back(buf[i]);
-		// disappears
-	}
+	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureOneCamera, this, buf[0]);
 }
 
 void CProtocolAppDlg::OnStartServerBtnClicked()
