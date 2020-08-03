@@ -68,6 +68,10 @@ class Logger {
 	*  Get current date/time in milliseconds 2012-05-16 13:36:56:396
 	**/
 	static string currentDateTimeInMilliseconds();
+	/**
+	*  Get current time in milliseconds 123124425424523
+	**/
+	static UINT64 currentTimeInMilliseconds();
 	protected:
 	/**
 	*    Destructor for the Logger class.
