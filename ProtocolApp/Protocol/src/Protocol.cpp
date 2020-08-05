@@ -162,7 +162,9 @@ void Protocol::runTrial()
 		_cameras.set_base_directory(d.string().c_str());
 
 		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
-		_cameras.run_trial(numframes, (int)params.cs_framerate, std::string(params.gain));
+		if (numframes < 1)
+			numframes = 1;
+		_cameras.run_trial(numframes, params.cs_framerate, std::string(params.gain));
 	}
 }
 
