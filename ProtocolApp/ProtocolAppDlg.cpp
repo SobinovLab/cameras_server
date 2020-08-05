@@ -245,6 +245,8 @@ bool CProtocolAppDlg::isCameraServerRunning()
 /// </summary>
 void CProtocolAppDlg::cameraCaptureInParallel()
 {
+	UpdateData(FromControlsToVariables); // updates the frequency of interest
+
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
 
 	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
@@ -258,6 +260,8 @@ void CProtocolAppDlg::cameraCaptureInParallel()
 
 void CProtocolAppDlg::cameraCaptureOneCamera(int camnum)
 {
+	UpdateData(FromControlsToVariables); // updates the frequency of interest
+
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
 
 	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
