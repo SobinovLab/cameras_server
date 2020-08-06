@@ -36,5 +36,5 @@ void ProtocolParameters::init()
 	cs_port = 63874;  // or 63875
 	cs_framerate = 50;
 	cs_recordingPeriod = 10;
-	cs_presets = {"rig1 (local)", "rig2", "Anton"};
+	cs_presets = {"PC1 (local)", "PC2", "Anton"};
 }

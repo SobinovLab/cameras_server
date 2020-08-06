@@ -123,7 +123,12 @@ void Protocol::setWorkingDirectory(const string dirname)
 	this->setWorkingDirectory(experimental::filesystem::path(dirname));
 }
 
-int Protocol::setCameraParameters(const string gain, const string exposure)
+void Protocol::setWorkingDirectory()
+{
+	this->setWorkingDirectory(std::string(params.outputFolder));
+}
+
+int Protocol::setCameraParameters()
 {
 	if (!bCamerasInit)
 	{
@@ -131,10 +136,10 @@ int Protocol::setCameraParameters(const string gain, const string exposure)
 		return -1;
 	}
 
-	if (_cameras.set_gain(gain) < 0)
+	if (_cameras.set_gain(std::string(params.gain)) < 0)
 		return -1;  // problems setting gain
 
-	if (_cameras.set_exposure(exposure) < 0)
+	if (_cameras.set_exposure(std::string(params.exposure)) < 0)
 		return -2;  // problems setting exposure
 
 	return 0;
@@ -164,7 +169,8 @@ void Protocol::runTrial()
 		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
 		if (numframes < 1)
 			numframes = 1;
-		_cameras.run_trial(numframes, params.cs_framerate, std::string(params.gain));
+
+		_cameras.run_trial(numframes, params.cs_framerate);
 	}
 }
 
@@ -182,7 +188,6 @@ void Protocol::captureSingleCamera(const int camnum)
 		_cameras.set_base_directory(d.string().c_str());
 
 		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
-		this->setCameraParameters(string(params.gain), string(params.exposure));
 
 		_cameras.capture_sequence_one_camera(camnum, numframes, (int)params.cs_framerate);
 	}

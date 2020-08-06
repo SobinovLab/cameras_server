@@ -95,7 +95,7 @@ BOOL CProtocolAppDlg::OnInitDialog()
 
 	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
 		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
-	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("rig1 (local)")));
+	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("PC1 (local)")));
 	OnServerPresetSelectionChanged();
 
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
@@ -249,8 +249,8 @@ void CProtocolAppDlg::cameraCaptureInParallel()
 
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
 
-	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
-	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
+	m_protocol.setCameraParameters();  // gain and exposure from params
+	m_protocol.setWorkingDirectory();
 
 	m_protocol.runTrial();
 
@@ -264,8 +264,8 @@ void CProtocolAppDlg::cameraCaptureOneCamera(int camnum)
 
 	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
 
-	m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
-	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
+	m_protocol.setCameraParameters();  // gain and exposure from params
+	m_protocol.setWorkingDirectory();
 
 	m_protocol.captureSingleCamera(camnum);
 
@@ -424,7 +424,7 @@ void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 {
 	UpdateData(FromControlsToVariables); 
 
-	int setansw = m_protocol.setCameraParameters(std::string(m_protocol.params.gain), std::string(m_protocol.params.exposure));
+	int setansw = m_protocol.setCameraParameters();
 	if (setansw == -1) {
 		AfxMessageBox("Could not set gain. Aborting capturing single frame.");
 		return;
@@ -434,7 +434,7 @@ void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 		return;
 	}
 
-	m_protocol.setWorkingDirectory(std::string(m_protocol.params.outputFolder));
+	m_protocol.setWorkingDirectory();
 
 	// call the capture
 	m_protocol.captureSingleFrame();
@@ -517,12 +517,12 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 	UpdateData(FromControlsToVariables);
 	CString selectedText;
 	m_serverPresetCtrl.GetLBText(m_serverPresetCtrl.GetCurSel(), selectedText);
-	if (selectedText == _T("rig1 (local)")) {
+	if (selectedText == _T("PC1 (local)")) {
 		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
 		m_protocol.params.cs_serverIp = "localhost";
 		m_protocol.params.cs_port = 63874;
 	}
-	else if (selectedText == _T("rig2")) {
+	else if (selectedText == _T("PC2")) {
 		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
 		m_protocol.params.cs_serverIp = "205.208.87.188";
 		m_protocol.params.cs_port = 63874;

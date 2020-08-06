@@ -43,8 +43,9 @@ class Protocol
 		string getWorkingDirectory();
 		void setWorkingDirectory(const experimental::filesystem::path dirname);
 		void setWorkingDirectory(const string dirname);
+		void setWorkingDirectory();
 
-		int setCameraParameters(const string gain, const string exposure);
+		int setCameraParameters();
 
 		void captureSingleFrame();
 		void runTrial();
