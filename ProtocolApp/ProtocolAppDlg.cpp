@@ -22,8 +22,8 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 
 	DDX_Text(pDX, IDC_SERVER_IP_EDT, m_protocol.params.cs_serverIp);
 	DDX_Text(pDX, IDC_SERVER_PORT_EDT, m_protocol.params.cs_port);
-	DDX_Text(pDX, IDC_CLIENT_FRAMERATE_EDT, m_protocol.params.cs_framerate);
-	DDX_Text(pDX, IDC_CLIENT_PERIOD_EDT, m_protocol.params.cs_recordingPeriod);
+	DDX_Text(pDX, IDC_FRAMERATE_EDT, m_protocol.params.cs_framerate);
+	DDX_Text(pDX, IDC_PERIOD_EDT, m_protocol.params.cs_recordingPeriod);
 
 	DDX_Control(pDX, IDC_CAMERAS_LST, m_cameraLstCtrl);
 	DDX_Control(pDX, IDC_SERVER_STATUS_EDT, m_serverStatusCtrl);
@@ -56,10 +56,9 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_CAPTURE_SINGLE_FRAME_BTN, OnCaptureSingleFrameBtnClicked)
 	ON_BN_CLICKED(IDC_START_SERVER_BTN, OnStartServerBtnClicked)
 	ON_BN_CLICKED(IDC_STOP_SERVER_BTN, OnStopServerBtnClicked)
-	ON_BN_CLICKED(IDC_CLIENT_CAPTURE_BTN, OnCaptureBtnClicked)
-	ON_BN_CLICKED(IDC_PREPARE_CLIENT_CAPTURE_BTN, OnPrepareClientCaptureBtnClicked)
+	ON_BN_CLICKED(IDC_CAPTURE_BTN, OnCaptureBtnClicked)
 	ON_CBN_CLOSEUP(IDC_SERVER_PRESET_CMB, OnServerPresetSelectionChanged)
-	ON_BN_CLICKED(IDC_BREAK_CAPTURE_BTN, OnBreakCaptureBtnClicked)
+	ON_BN_CLICKED(IDC_BREAK_BTN, OnBreakCaptureBtnClicked)
 	ON_BN_CLICKED(IDC_CAPTURE_ONE_CAMERA_BTN, OnCaptureOneCameraBtnClicked)
 END_MESSAGE_MAP()
 
@@ -90,15 +89,18 @@ BOOL CProtocolAppDlg::OnInitDialog()
 
 	//////// enable/disable fields
 	enableFiledsCameraInitialized(false);
-	enableServerCtrls(true);
-	enableServerCaptureCtrls(true);
+	enableServerCtrls(true); 
+	enableCapturingCtrls(false);
+	GetDlgItem(IDC_BREAK_BTN)->EnableWindow(false);
 
+	// Fill the presets and set a default
 	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
 		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
 	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("PC1 (local)")));
 	OnServerPresetSelectionChanged();
 
-	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
+	// Cameras are not capturing
+	bCamerasCapturing.store(false);
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
@@ -147,6 +149,28 @@ void CProtocolAppDlg::OnPaint()
 HCURSOR CProtocolAppDlg::OnQueryDragIcon()
 {
 	return static_cast<HCURSOR>(m_hIcon);
+}
+/// <summary>
+/// Updates protocol variables from GUI, asks Protocol to apply them to cameras
+/// and sets working directory for export
+/// </summary>
+int CProtocolAppDlg::updateProtocolParameters()
+{
+	UpdateData(FromControlsToVariables);
+
+	int setansw = m_protocol.setCameraParameters();
+	if (setansw == -1) {
+		AfxMessageBox("Could not set gain. Aborting.");
+		return -1;
+	}
+	if (setansw == -2) {
+		AfxMessageBox("Could not set exposure. Aborting.");
+		return -2;
+	}
+
+	m_protocol.setWorkingDirectory();
+
+	return 0;
 }
 
 /// <summary>
@@ -214,17 +238,19 @@ void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->prepareRecording.load()) {
 			csu->prepareRecording.store(false);
-			OnPrepareClientCaptureBtnClicked();
+			// TODO(AS) Init system if not initialized 
 		}
 
 		if (csu->startRecording.load()) {
 			csu->startRecording.store(false);
-			OnCaptureBtnClicked();
+			if (!bCamerasCapturing.load() && m_protocol.isCamerasInit())
+				OnCaptureBtnClicked();
 		}
 
 		if (csu->captureSingleImage.load()) {
 			csu->captureSingleImage.store(false);
-			OnCaptureSingleFrameBtnClicked();
+			if (!bCamerasCapturing.load() && m_protocol.isCamerasInit())
+				OnCaptureSingleFrameBtnClicked();
 		}
 
 		if (csu->breakRecording.load()) {
@@ -240,36 +266,44 @@ bool CProtocolAppDlg::isCameraServerRunning()
 	return !cameraServerMonitorThread || !cameraServerThread;
 }
 
+void CProtocolAppDlg::cameraCaptureSingleImage()
+{
+	// DISABLE all capturing buttons and enable break
+	enableCapturingCtrls(false);
+
+	if (!updateProtocolParameters()) {  // no errors during update
+		// call the capture
+		m_protocol.captureSingleFrame();
+	}
+
+	enableCapturingCtrls(true);
+}
+
 /// <summary>
 /// Runs in a thread, controls a trial, enables-disables several buttons.
 /// </summary>
 void CProtocolAppDlg::cameraCaptureInParallel()
 {
-	UpdateData(FromControlsToVariables); // updates the frequency of interest
+	// DISABLE all capturing buttons and enable break
+	enableCapturingCtrls(false);
 
-	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
+	if (!updateProtocolParameters()) {  // no errors during update
+		m_protocol.runTrial();
+	}
 
-	m_protocol.setCameraParameters();  // gain and exposure from params
-	m_protocol.setWorkingDirectory();
-
-	m_protocol.runTrial();
-
-	enableServerCaptureCtrls(true);
-	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
+	enableCapturingCtrls(true);
 }
 
 void CProtocolAppDlg::cameraCaptureOneCamera(int camnum)
 {
-	UpdateData(FromControlsToVariables); // updates the frequency of interest
+	// DISABLE all capturing buttons and enable break
+	enableCapturingCtrls(false);
 
-	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(true);
+	if (!updateProtocolParameters()) {  // no errors during update
+		m_protocol.captureSingleCamera(camnum);
+	}
 
-	m_protocol.setCameraParameters();  // gain and exposure from params
-	m_protocol.setWorkingDirectory();
-
-	m_protocol.captureSingleCamera(camnum);
-
-	GetDlgItem(IDC_BREAK_CAPTURE_BTN)->EnableWindow(false);
+	enableCapturingCtrls(true);
 }
 
 //////////////// ENABLE and DISABLE parts of interface based on current state
@@ -277,40 +311,53 @@ void CProtocolAppDlg::enableProtocolCtrls(bool enable)
 {
 	GetDlgItem(IDC_LOAD_CONFIG_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_SAVE_CONFIG_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_GAIN_EDT)->EnableWindow(enable);
-	GetDlgItem(IDC_EXPOSURE_EDT)->EnableWindow(enable);
 }
 
 void CProtocolAppDlg::enableSystemFields(bool enable)
 {
 	GetDlgItem(IDC_INIT_SYSTEM_BTN)->EnableWindow(!enable);
+
 	GetDlgItem(IDC_RELEASE_SYSTEM_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_SET_REFERENCE_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_SELECT_ALL_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_DESELECT_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_CAPTURE_SINGLE_FRAME_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_CAPTURE_ONE_CAMERA_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_PREPARE_CLIENT_CAPTURE_BTN)->EnableWindow(enable);
 }
 
 void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
 {
-	this->enableSystemFields(init);
+	enableSystemFields(init);
+	enableCapturingCtrls(init);
 }
 
 void CProtocolAppDlg::enableServerCtrls(bool enable)
 {
 	GetDlgItem(IDC_START_SERVER_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_SERVER_PRESET_CMB)->EnableWindow(enable);
+
 	GetDlgItem(IDC_STOP_SERVER_BTN)->EnableWindow(!enable);
+
 	GetDlgItem(IDC_SERVER_IP_EDT)->EnableWindow(enable);
 	GetDlgItem(IDC_SERVER_PORT_EDT)->EnableWindow(enable);
 }
 
-void CProtocolAppDlg::enableServerCaptureCtrls(bool enable)
+void CProtocolAppDlg::enableCapturingCtrls(bool enable)
 {
-	GetDlgItem(IDC_PREPARE_SERVER_CAPTURE_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_SERVER_CAPTURE_BTN)->EnableWindow(!enable);
+	bCamerasCapturing.store(!enable);
+
+	// all capturing buttons
+	GetDlgItem(IDC_CAPTURE_SINGLE_FRAME_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_CAPTURE_ONE_CAMERA_BTN)->EnableWindow(enable);
+	GetDlgItem(IDC_CAPTURE_BTN)->EnableWindow(enable);
+
+	// changing parameters
+	GetDlgItem(IDC_OUTPUT_FOLDER_EDT)->EnableWindow(enable);
+	GetDlgItem(IDC_GAIN_EDT)->EnableWindow(enable);
+	GetDlgItem(IDC_EXPOSURE_EDT)->EnableWindow(enable);
+	GetDlgItem(IDC_FRAMERATE_EDT)->EnableWindow(enable);
+	GetDlgItem(IDC_PERIOD_EDT)->EnableWindow(enable);
+
+	// break button
+	GetDlgItem(IDC_BREAK_BTN)->EnableWindow(!enable);
 }
 
 void CProtocolAppDlg::OnSaveProtBtnClicked()
@@ -395,7 +442,10 @@ void CProtocolAppDlg::OnDeselectBtnClicked()
 
 void CProtocolAppDlg::OnSelectAllBtnClicked()
 {
-	m_cameraLstCtrl.SelItemRange(TRUE, 0, m_cameraLstCtrl.GetCount() - 1);
+	if (m_cameraLstCtrl.GetCount() == 1)
+		m_cameraLstCtrl.SetSel(0, true);
+	else
+		m_cameraLstCtrl.SelItemRange(TRUE, 0, m_cameraLstCtrl.GetCount() - 1);
 }
 
 void CProtocolAppDlg::OnSetReferenceBtnClicked()
@@ -422,22 +472,7 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 
 void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 {
-	UpdateData(FromControlsToVariables); 
-
-	int setansw = m_protocol.setCameraParameters();
-	if (setansw == -1) {
-		AfxMessageBox("Could not set gain. Aborting capturing single frame.");
-		return;
-	}
-	if (setansw == -2) {
-		AfxMessageBox("Could not set exposure. Aborting capturing single frame.");
-		return;
-	}
-
-	m_protocol.setWorkingDirectory();
-
-	// call the capture
-	m_protocol.captureSingleFrame();
+	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureSingleImage, this);
 }
 
 void CProtocolAppDlg::OnCaptureOneCameraBtnClicked()
@@ -454,8 +489,6 @@ void CProtocolAppDlg::OnCaptureOneCameraBtnClicked()
 		AfxMessageBox("Too many cameras selected. Not capturing.");
 		return;
 	}
-
-	UpdateData(FromControlsToVariables); 
 
 	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureOneCamera, this, buf[0]);
 }
@@ -480,16 +513,16 @@ void CProtocolAppDlg::OnStartServerBtnClicked()
 
 void CProtocolAppDlg::OnStopServerBtnClicked()
 {
-	if (cameraServerMonitorThread) {
-		stopCsm.store(true);
-		cameraServerMonitorThread->join();
-		delete cameraServerMonitorThread; cameraServerMonitorThread = nullptr;
-	}
-
 	if (cameraServerThread) {
 		m_cameraServer.stop();
 		cameraServerThread->join();
 		delete cameraServerThread; cameraServerThread = nullptr;
+	}
+
+	if (cameraServerMonitorThread) {
+		stopCsm.store(true);
+		cameraServerMonitorThread->join();
+		delete cameraServerMonitorThread; cameraServerMonitorThread = nullptr;
 	}
 
 	enableServerCtrls(true);
@@ -497,26 +530,16 @@ void CProtocolAppDlg::OnStopServerBtnClicked()
 
 void CProtocolAppDlg::OnCaptureBtnClicked()
 {
-	GetDlgItem(IDC_SERVER_CAPTURE_BTN)->EnableWindow(false);
-
-	UpdateData(FromControlsToVariables); // updates all experiment params
-
 	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureInParallel, this);
-}
-
-/// <summary>
-/// Maybe will be needed for future allocation of space or smth for recording
-/// </summary>
-void CProtocolAppDlg::OnPrepareClientCaptureBtnClicked()
-{
-	enableServerCaptureCtrls(false);
 }
 
 void CProtocolAppDlg::OnServerPresetSelectionChanged()
 {
 	UpdateData(FromControlsToVariables);
+
 	CString selectedText;
 	m_serverPresetCtrl.GetLBText(m_serverPresetCtrl.GetCurSel(), selectedText);
+
 	if (selectedText == _T("PC1 (local)")) {
 		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
 		m_protocol.params.cs_serverIp = "localhost";
@@ -541,6 +564,7 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 	else {
 		AfxMessageBox(_T("Unimplemented preset was selected."));
 	}
+
 	UpdateData(FromVariablesToControls);
 }
 

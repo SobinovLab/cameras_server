@@ -104,14 +104,14 @@ Logger& operator<<(Logger &logger, const LOG_TYPE logType) {
 	//logger.logFile << logger.currentDateTime(ONLY_TIME_FORMAT).c_str();
     switch (logType) {
 		case LOG_TYPE::LOG_ERROR:
-            logger.logFile << "[ABORTED]: ";
+            logger.logFile << "[ERROR]: ";
             ++logger.m_numTrialsAborted;
             break;
 		case LOG_TYPE::LOG_WARNING:
             logger.logFile << "[WARNING]: ";
             break;
 		case LOG_TYPE::LOG_INFO:
-			logger.logFile << "[GOOD]: "; 
+			logger.logFile << "[INFO]: "; 
 			++logger.m_numGoodTrials;
 			break;
         default:

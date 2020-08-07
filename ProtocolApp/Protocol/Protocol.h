@@ -52,18 +52,8 @@ class Protocol
 		virtual void breakTrial();
 		void captureSingleCamera(const int camnum);
 	private:
-		bool bCamerasInit;
 		experimental::filesystem::path workingDirectory;
 		CString timecodedDir;
-
-		void playStartTrialTone();
-		void playErrorTone();
-		void playEndTrialTone();
-
-		long getElapsedMicroSecsBetween(time_point<std::chrono::steady_clock> & startTime, time_point<std::chrono::steady_clock> & endTime);
-		long getElapsedMilliSecsSince(time_point<std::chrono::steady_clock> & startTime);
-		long microToMillisecs(const long & microsecs);
-		long milliToMicrosecs(const long & millisecs);
 
 		FlirCameras _cameras;
 		std::thread* flir_cameras_thread;

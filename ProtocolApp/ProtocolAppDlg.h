@@ -14,7 +14,6 @@
 #include "Protocol.h"
 #include "ProtocolApp.h"
 #include "CStaticColor.h"
-#include "CStreamDialog.h"
 #include "CameraServer.h"
 
 #ifndef NDEBUG
@@ -51,6 +50,7 @@ protected:
 
 	//////// Thread control
 	Protocol m_protocol;
+	int updateProtocolParameters();
 
 	// client
 	std::thread* cameraServerThread;
@@ -61,16 +61,18 @@ protected:
 	bool isCameraServerRunning();
 
 	// capturing in a separate thread
+	void cameraCaptureSingleImage();
 	void cameraCaptureInParallel();
 	void cameraCaptureOneCamera(int camnum);
-	std::thread* cameraCaptureThread;
+	std::thread* cameraCaptureThread;  // contains currently running capture thread
+	atomic<bool> bCamerasCapturing;  // needed to block commands from server if capturing
 
 	//////// Enable/disable fields
 	void enableProtocolCtrls(bool enable);
 	void enableSystemFields(bool enable);
 	void enableFiledsCameraInitialized(bool init);
 	void enableServerCtrls(bool enable);
-	void enableServerCaptureCtrls(bool enable);
+	void enableCapturingCtrls(bool enable);
 
 	/////// Generated message map functions
 	virtual BOOL OnInitDialog();
@@ -96,7 +98,6 @@ protected:
 	afx_msg void OnStartServerBtnClicked();
 	afx_msg void OnStopServerBtnClicked();
 	afx_msg void OnCaptureBtnClicked();
-	afx_msg void OnPrepareClientCaptureBtnClicked();
 	afx_msg void OnServerPresetSelectionChanged();
 	afx_msg void OnBreakCaptureBtnClicked();
 

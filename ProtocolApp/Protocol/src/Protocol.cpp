@@ -14,7 +14,6 @@ constexpr auto DURATION_TONE = 500; //msecs
 
 Protocol::Protocol()
 {
-	bCamerasInit = false;
 	this->setWorkingDirectory(string(DATA_FOLDER));
 }
 
@@ -24,7 +23,7 @@ Protocol::~Protocol()
 
 int Protocol::initCameras()
 {
-	if (bCamerasInit) {
+	if (isCamerasInit()) {  // should not be happening
 		releaseCameras();
 	}
 
@@ -34,20 +33,14 @@ int Protocol::initCameras()
 	timecodedDir.Format("experiment_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
 
 	// init cameras
-	_cameras;
-	_cameras.init();
-	//std::thread* flir_cameras_thread = nullptr;
+	_cameras.init();  // sets no reference camera
+
 	if (_cameras.get_number_of_cameras() < 1) {
 		logInfo("No cameras detected.");
 		_cameras.release();
 
 		answ = -1;
 	}
-	else {
-		_cameras.set_reference_camera();
-	}
-
-	bCamerasInit = true;
 
 	return answ;
 }
@@ -55,13 +48,12 @@ int Protocol::initCameras()
 int Protocol::releaseCameras()
 {
 	_cameras.release();
-	bCamerasInit = false;
 	return 0;
 }
 
 bool Protocol::isCamerasInit()
 {
-	return bCamerasInit;
+	return _cameras.isInitialized();
 }
 
 vector<string> Protocol::getCameraNames()
@@ -71,37 +63,16 @@ vector<string> Protocol::getCameraNames()
 
 int Protocol::setReferenceCameraIndex(const int ind)
 {
-	if (!bCamerasInit)
-	{
-		logInfo("Cannot set reference camera. Cameras not initialized.");
-		return -1;
-	}
-
-	_cameras.set_reference_camera_by_index(ind);
-
-	return 0;
+	return _cameras.set_reference_camera_by_index(ind);
 }
 
 int Protocol::setReferenceCamera(const int serial)
 {
-	if (!bCamerasInit)
-	{
-		logInfo("Cannot set reference camera. Cameras not initialized.");
-		return -1;
-	}
-
-	_cameras.set_reference_camera(serial);
-
-	return 0;
+	return _cameras.set_reference_camera(serial);
 }
 
 int Protocol::getReferenceCameraIndex()
 {
-	if (!bCamerasInit)
-	{
-		logInfo("Cannot return reference camera. Cameras not initialized.");
-		return -1;
-	}
 	return _cameras.get_reference_camera_index();
 }
 
@@ -130,7 +101,7 @@ void Protocol::setWorkingDirectory()
 
 int Protocol::setCameraParameters()
 {
-	if (!bCamerasInit)
+	if (!isCamerasInit())
 	{
 		logInfo("Could not set camera parameters. Cameras not init.");
 		return -1;
@@ -147,16 +118,21 @@ int Protocol::setCameraParameters()
 
 void Protocol::captureSingleFrame()
 {
-	// make storage directory
-	experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
-	_cameras.set_base_directory(d.string().c_str());
+	if (isCamerasInit()) {
+		// make storage directory
+		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
+		_cameras.set_base_directory(d.string().c_str());
 
-	CString buf;
-	buf.Format("single_frame_capture_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
-	d /= std::string(buf);
-	CreateDirectory(d.string().c_str(), NULL);
+		CString buf;
+		buf.Format("single_frame_capture_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
+		d /= std::string(buf);
+		CreateDirectory(d.string().c_str(), NULL);
 
-	_cameras.capture_images(d.string().c_str());
+		_cameras.capture_images(d.string().c_str());
+	}
+	else {
+		logError("Could not capture single frame. Cameras not initialized.");
+	}
 }
 
 void Protocol::runTrial()
@@ -171,6 +147,9 @@ void Protocol::runTrial()
 			numframes = 1;
 
 		_cameras.run_trial(numframes, params.cs_framerate);
+	}
+	else {
+		logError("Could not run trial. Cameras not initialized.");
 	}
 }
 
@@ -191,41 +170,7 @@ void Protocol::captureSingleCamera(const int camnum)
 
 		_cameras.capture_sequence_one_camera(camnum, numframes, (int)params.cs_framerate);
 	}
-}
-
-void Protocol::playStartTrialTone()
-{
-	Beep(FREQUENCY_START_TRIAL_TONE, DURATION_TONE);
-}
-
-void Protocol::playErrorTone()
-{
-	Beep(FREQUENCY_ERROR_TONE, DURATION_TONE);
-}
-
-void Protocol::playEndTrialTone()
-{
-	Beep(FREQUENCY_END_TRIAL_TONE, DURATION_TONE);
-}
-
-long Protocol::microToMillisecs(const long & microsecs)
-{
-	return (long) (microsecs / 1000);
-}
-
-long Protocol::milliToMicrosecs(const long & millisecs)
-{
-	return millisecs * 1000;
-}
-
-long Protocol::getElapsedMilliSecsSince(time_point<std::chrono::steady_clock> & startTime)
-{
-	auto elapsed = duration_cast<chrono::milliseconds>(chrono::steady_clock::now() - startTime);
-	return (long)elapsed.count();
-}
-
-long Protocol::getElapsedMicroSecsBetween(time_point<std::chrono::steady_clock> & startTime, time_point<std::chrono::steady_clock> & endTime)
-{
-	auto elapsed = duration_cast<chrono::microseconds>(endTime - startTime);
-	return (long)elapsed.count();
+	else {
+		logError("Could not capture single camera. Cameras not initialized.");
+	}
 }
