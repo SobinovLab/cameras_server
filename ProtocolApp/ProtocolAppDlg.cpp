@@ -550,6 +550,11 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 		m_protocol.params.cs_serverIp = "205.208.87.188";
 		m_protocol.params.cs_port = 63874;
 	}
+	else if (selectedText == _T("PC3")) {
+		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
+		m_protocol.params.cs_serverIp = "205.208.63.128";
+		m_protocol.params.cs_port = 63874;
+	}
 	else if (selectedText == _T("Anton")) {
 		m_protocol.setWorkingDirectory(std::string("E:/camera_data/"));
 		m_protocol.params.cs_serverIp = "localhost";
