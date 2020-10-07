@@ -166,6 +166,7 @@ Status CameraCommunicatorSImpl::PrepareRecording(ServerContext* context, const S
 
 Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
 {
+	csu->trialNumber.store(srq->code());
 	csu->startRecording.store(true);
 
 	sr->set_code(0);

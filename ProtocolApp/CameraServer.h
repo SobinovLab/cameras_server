@@ -48,6 +48,7 @@ public:
 
 	std::atomic<bool> prepareRecording;
 	std::atomic<bool> startRecording;
+	std::atomic<int> trialNumber;
 	std::atomic<bool> captureSingleImage;
 	std::atomic<bool> breakRecording;
 

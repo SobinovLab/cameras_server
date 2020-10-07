@@ -45,6 +45,8 @@ class Protocol
 		void setWorkingDirectory(const string dirname);
 		void setWorkingDirectory();
 
+		void setCurrentTrial(int currentTrial);
+
 		int setCameraParameters();
 
 		void captureSingleFrame();

@@ -46,6 +46,7 @@ protected:
 	CListBox m_cameraLstCtrl;
 	CEdit m_serverStatusCtrl;
 	CEdit m_serverLogCtrl;
+	CEdit m_currentTrialCtrl;
 	CComboBox m_serverPresetCtrl;
 
 	//////// Thread control
@@ -66,6 +67,8 @@ protected:
 	void cameraCaptureOneCamera(int camnum);
 	std::thread* cameraCaptureThread;  // contains currently running capture thread
 	atomic<bool> bCamerasCapturing;  // needed to block commands from server if capturing
+
+	void setCurrentTrial(int currentTrial);
 
 	//////// Enable/disable fields
 	void enableProtocolCtrls(bool enable);

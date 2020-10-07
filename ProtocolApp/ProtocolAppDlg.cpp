@@ -29,6 +29,7 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_SERVER_STATUS_EDT, m_serverStatusCtrl);
 	DDX_Control(pDX, IDC_SERVER_LOG_EDT, m_serverLogCtrl);
 	DDX_Control(pDX, IDC_SERVER_PRESET_CMB, m_serverPresetCtrl);
+	DDX_Control(pDX, IDC_TRIAL_NUMBER_EDT, m_currentTrialCtrl);
 
 	// set the work path
 	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, m_protocol.params.outputFolder);
@@ -238,11 +239,13 @@ void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->prepareRecording.load()) {
 			csu->prepareRecording.store(false);
-			// TODO(AS) Init system if not initialized 
+			// TODO Init system if not initialized?
 		}
 
 		if (csu->startRecording.load()) {
 			csu->startRecording.store(false);
+			// get the sent trial number and set it here
+			setCurrentTrial(csu->trialNumber.load());
 			if (!bCamerasCapturing.load() && m_protocol.isCamerasInit())
 				OnCaptureBtnClicked();
 		}
@@ -304,6 +307,17 @@ void CProtocolAppDlg::cameraCaptureOneCamera(int camnum)
 	}
 
 	enableCapturingCtrls(true);
+}
+
+void CProtocolAppDlg::setCurrentTrial(int currentTrial)
+{
+	// set on GUI
+	CStringA nTrialsConverted;
+	nTrialsConverted.Format(_T("%03d"), currentTrial);
+	m_currentTrialCtrl.SetWindowText(nTrialsConverted);
+
+	// send to cameras
+	m_protocol.setCurrentTrial(currentTrial);
 }
 
 //////////////// ENABLE and DISABLE parts of interface based on current state

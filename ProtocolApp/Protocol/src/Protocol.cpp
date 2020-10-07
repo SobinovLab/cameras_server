@@ -11,6 +11,7 @@ constexpr auto FREQUENCY_ERROR_TONE = 250;
 constexpr auto DURATION_TONE = 500; //msecs
 
 #define DATE_TIME_FORMAT "%Y_%m_%d_%H_%M_%S"
+#define DATE_FORMAT "%Y_%m_%d"
 
 Protocol::Protocol()
 {
@@ -29,6 +30,7 @@ int Protocol::initCameras()
 
 	int answ = 0;
 
+	// TODO change directory to be smarter and different gui-integration
 	// set directory for cameras to work in with timecode
 	timecodedDir.Format("experiment_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
 
@@ -97,6 +99,11 @@ void Protocol::setWorkingDirectory(const string dirname)
 void Protocol::setWorkingDirectory()
 {
 	this->setWorkingDirectory(std::string(params.outputFolder));
+}
+
+void Protocol::setCurrentTrial(int currentTrial)
+{
+	_cameras.trial_num.store(currentTrial);
 }
 
 int Protocol::setCameraParameters()
