@@ -18,6 +18,7 @@
 #include "Logger.h"
 #include "ProtocolParameters.h"
 #include "FlirCameras.h"
+#include "CameraServer.h"
 
 using namespace std;
 using namespace chrono;
@@ -29,34 +30,54 @@ class Protocol
 		Protocol();
 		virtual ~Protocol();
 
+		//-------- camera interface
+		// init
 		int initCameras();
 		int releaseCameras();
-
 		bool isCamerasInit();
 
-		// camera interface
+		// names
 		vector<string> getCameraNames();
+
+		// reference
 		int setReferenceCameraIndex(const int ind);
 		int setReferenceCamera(const int serial);
 		int getReferenceCameraIndex();
 
+		// working directory - storage location
 		string getWorkingDirectory();
 		void setWorkingDirectory(const experimental::filesystem::path dirname);
 		void setWorkingDirectory(const string dirname);
 		void setWorkingDirectory();
 
+		// TODO trim?
 		void setCurrentTrial(int currentTrial);
 
 		int setCameraParameters();
 
+		// recording control
 		void captureSingleFrame();
 		void runTrial();
 		virtual void breakTrial();
 		void captureSingleCamera(const int camnum);
+
+		//-------- Server
+		void setServerGui(CEdit* statusCtrl, CEdit* logCtrl);
+		void startServer();
+		void stopServer();
 	private:
 		experimental::filesystem::path workingDirectory;
 		CString timecodedDir;
 
+		// cameras API
 		FlirCameras _cameras;
 		std::thread* flir_cameras_thread;
+
+		// server
+		std::thread* cameraServerThread;
+		std::thread* cameraServerMonitorThread;
+		atomic<bool> stopCsm;
+		virtual void cameraServerMonitor(CameraServerUpdates* csu);
+		CameraServer m_cameraServer;
+		bool isCameraServerRunning();
 };

@@ -181,3 +181,124 @@ void Protocol::captureSingleCamera(const int camnum)
 		logError("Could not capture single camera. Cameras not initialized.");
 	}
 }
+
+void Protocol::setServerGui(CEdit* statusCtrl, CEdit* logCtrl)
+{
+	m_cameraServer.serverStatusGuiEdt = statusCtrl;
+	m_cameraServer.serverLogGuiEdt = logCtrl;
+}
+
+void Protocol::startServer()
+{
+	m_cameraServer.ip = params.cs_serverIp;
+	m_cameraServer.port = params.cs_port;
+
+	this->stopCsm.store(false);
+
+	cameraServerMonitorThread = new thread(&Protocol::cameraServerMonitor, this, &m_cameraServer.csu);
+
+	cameraServerThread = new thread(&CameraServer::run, &m_cameraServer);
+}
+
+void Protocol::stopServer()
+{
+	if (cameraServerThread) {
+		m_cameraServer.stop();
+		cameraServerThread->join();
+		delete cameraServerThread; cameraServerThread = nullptr;
+	}
+
+	if (cameraServerMonitorThread) {
+		stopCsm.store(true);
+		cameraServerMonitorThread->join();
+		delete cameraServerMonitorThread; cameraServerMonitorThread = nullptr;
+	}
+}
+
+
+/// <summary>
+/// Runs in a thread monitoring the updates of variables by the server.
+/// Opened and closed together with the server.
+/// 
+/// TODO: make a monitor thread that updates GUI based on a varibale from the server
+/// </summary>
+/// <param name="csu">Holds atomic variables updated by the server</param>
+void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
+{
+	while (!this->stopCsm.load())
+	{
+		if (csu->framerateUpdate.load()) {
+			params.cs_framerate = csu->framerate.load();
+			csu->framerateUpdate.store(false);
+		}
+
+		if (csu->recordingPeriodUpdate.load()) {
+			params.cs_recordingPeriod = csu->recordingPeriod.load();
+			csu->recordingPeriodUpdate.store(false);
+		}
+
+		if (csu->referenceCameraUpdate.load()) {
+			setReferenceCamera(csu->referenceCamera.load());
+			//this->setReferenceCameraText(m_protocol.getReferenceCameraIndex()); // TODO update GUI
+			csu->referenceCameraUpdate.store(false);
+		}
+
+		if (csu->outputDirectoryUpdate.load()) {
+			// NOT IMPLEMENTED
+			//m_protocol.setWorkingDirectory(std::string(csu->outputDirectory.load()));
+			csu->outputDirectoryUpdate.store(false);
+		}
+
+		if (csu->gainUpdate.load()) {
+			if (csu->gainType.load() == 1)
+				params.gain = "auto";
+			else {
+				CString buf;
+				buf.Format("%f", csu->gain.load());
+				params.gain = buf;
+			}
+			csu->gainUpdate.store(false);
+		}
+
+		if (csu->exposureUpdate.load()) {
+			if (csu->exposureType.load() == 1)
+				params.exposure = "auto";
+			else {
+				CString buf;
+				buf.Format("%f", csu->exposure.load());
+				params.exposure = buf;
+			}
+			csu->exposureUpdate.store(false);
+		}
+
+		if (csu->prepareRecording.load()) {
+			csu->prepareRecording.store(false);
+			// TODO Init system if not initialized?
+		}
+
+		if (csu->startRecording.load()) {
+			csu->startRecording.store(false);
+			// get the sent trial number and set it here
+			setCurrentTrial(csu->trialNumber.load());
+			if (!bCamerasCapturing.load() && isCamerasInit())
+				OnCaptureBtnClicked();
+		}
+
+		if (csu->captureSingleImage.load()) {
+			csu->captureSingleImage.store(false);
+			if (!bCamerasCapturing.load() && isCamerasInit())
+				OnCaptureSingleFrameBtnClicked();
+		}
+
+		if (csu->breakRecording.load()) {
+			csu->breakRecording.store(false);
+			OnBreakCaptureBtnClicked();
+		}
+
+	}
+}
+
+bool Protocol::isCameraServerRunning()
+{
+	return !cameraServerMonitorThread || !cameraServerThread;
+}

@@ -14,7 +14,6 @@
 #include "Protocol.h"
 #include "ProtocolApp.h"
 #include "CStaticColor.h"
-#include "CameraServer.h"
 
 #ifndef NDEBUG
 	#define new DEBUG_NEW
@@ -52,14 +51,6 @@ protected:
 	//////// Thread control
 	Protocol m_protocol;
 	int updateProtocolParameters();
-
-	// client
-	std::thread* cameraServerThread;
-	std::thread* cameraServerMonitorThread;
-	atomic<bool> stopCsm;
-	virtual void cameraServerMonitor(CameraServerUpdates* csu);
-	CameraServer m_cameraServer;
-	bool isCameraServerRunning();
 
 	// capturing in a separate thread
 	void cameraCaptureSingleImage();

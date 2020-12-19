@@ -88,6 +88,9 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	SetIcon(m_hIcon, TRUE);			// Set big icon
 	SetIcon(m_hIcon, FALSE);		// Set small icon
 
+	// Connect editeable fields to server
+	m_protocol.setServerGui(&m_serverStatusCtrl, &m_serverLogCtrl);
+
 	//////// enable/disable fields
 	enableFiledsCameraInitialized(false);
 	enableServerCtrls(true); 
@@ -172,101 +175,6 @@ int CProtocolAppDlg::updateProtocolParameters()
 	m_protocol.setWorkingDirectory();
 
 	return 0;
-}
-
-/// <summary>
-/// Runs in a thread monitoring the updates of variables by the server.
-/// Opened and closed together with the server.
-/// </summary>
-/// <param name="csu">Holds atomic variables updated by the server</param>
-void CProtocolAppDlg::cameraServerMonitor(CameraServerUpdates* csu)
-{
-	while (!this->stopCsm.load())
-	{
-		if (csu->framerateUpdate.load()) {
-			UpdateData(FromControlsToVariables);
-			m_protocol.params.cs_framerate = csu->framerate.load();
-			csu->framerateUpdate.store(false);
-			UpdateData(FromVariablesToControls);
-		}
-
-		if (csu->recordingPeriodUpdate.load()) {
-			UpdateData(FromControlsToVariables);
-			m_protocol.params.cs_recordingPeriod = csu->recordingPeriod.load();
-			csu->recordingPeriodUpdate.store(false);
-			UpdateData(FromVariablesToControls);
-		}
-
-		if (csu->referenceCameraUpdate.load()) {
-			m_protocol.setReferenceCamera(csu->referenceCamera.load());
-			this->setReferenceCameraText(m_protocol.getReferenceCameraIndex());
-			csu->referenceCameraUpdate.store(false);
-		}
-
-		if (csu->outputDirectoryUpdate.load()) {
-			UpdateData(FromControlsToVariables);
-			// NOT IMPLEMENTED
-			//m_protocol.setWorkingDirectory(std::string(csu->outputDirectory.load()));
-			csu->outputDirectoryUpdate.store(false);
-			UpdateData(FromVariablesToControls);
-		}
-
-		if (csu->gainUpdate.load()) {
-			UpdateData(FromControlsToVariables);
-			if (csu->gainType.load() == 1)
-				m_protocol.params.gain = "auto";
-			else {
-				CString buf;
-				buf.Format("%f", csu->gain.load());
-				m_protocol.params.gain = buf;
-			}
-			csu->gainUpdate.store(false);
-			UpdateData(FromVariablesToControls);
-		}
-
-		if (csu->exposureUpdate.load()) {
-			UpdateData(FromControlsToVariables);
-			if (csu->exposureType.load() == 1)
-				m_protocol.params.exposure = "auto";
-			else {
-				CString buf;
-				buf.Format("%f", csu->exposure.load());
-				m_protocol.params.exposure = buf;
-			}
-			csu->exposureUpdate.store(false);
-			UpdateData(FromVariablesToControls);
-		}
-
-		if (csu->prepareRecording.load()) {
-			csu->prepareRecording.store(false);
-			// TODO Init system if not initialized?
-		}
-
-		if (csu->startRecording.load()) {
-			csu->startRecording.store(false);
-			// get the sent trial number and set it here
-			setCurrentTrial(csu->trialNumber.load());
-			if (!bCamerasCapturing.load() && m_protocol.isCamerasInit())
-				OnCaptureBtnClicked();
-		}
-
-		if (csu->captureSingleImage.load()) {
-			csu->captureSingleImage.store(false);
-			if (!bCamerasCapturing.load() && m_protocol.isCamerasInit())
-				OnCaptureSingleFrameBtnClicked();
-		}
-
-		if (csu->breakRecording.load()) {
-			csu->breakRecording.store(false);
-			OnBreakCaptureBtnClicked();
-		}
-
-	}
-}
-
-bool CProtocolAppDlg::isCameraServerRunning()
-{
-	return !cameraServerMonitorThread || !cameraServerThread;
 }
 
 void CProtocolAppDlg::cameraCaptureSingleImage()
@@ -511,33 +419,14 @@ void CProtocolAppDlg::OnStartServerBtnClicked()
 {
 	UpdateData(FromControlsToVariables); // updates the ip and port
 
-	m_cameraServer.ip = m_protocol.params.cs_serverIp;
-	m_cameraServer.port = m_protocol.params.cs_port;
-	m_cameraServer.serverStatusGuiEdt = &m_serverStatusCtrl;
-	m_cameraServer.serverLogGuiEdt = &m_serverLogCtrl;
-
-	this->stopCsm.store(false);
-	
-	cameraServerMonitorThread = new thread(&CProtocolAppDlg::cameraServerMonitor, this, &m_cameraServer.csu);
-
-	cameraServerThread = new thread(&CameraServer::run, &m_cameraServer);
+	m_protocol.startServer();
 
 	enableServerCtrls(false);
 }
 
 void CProtocolAppDlg::OnStopServerBtnClicked()
 {
-	if (cameraServerThread) {
-		m_cameraServer.stop();
-		cameraServerThread->join();
-		delete cameraServerThread; cameraServerThread = nullptr;
-	}
-
-	if (cameraServerMonitorThread) {
-		stopCsm.store(true);
-		cameraServerMonitorThread->join();
-		delete cameraServerMonitorThread; cameraServerMonitorThread = nullptr;
-	}
+	m_protocol.stopServer();
 
 	enableServerCtrls(true);
 }

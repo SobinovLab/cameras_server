@@ -25,6 +25,12 @@
       <Extensions>
       </Extensions>
     </Filter>
+    <Filter Include="Header Files\CameraServer">
+      <UniqueIdentifier>{2a8f8255-f105-4711-b76e-644b025ffdac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\CameraServer">
+      <UniqueIdentifier>{12affa71-eeed-4f9e-aa10-6397cd26bf22}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Resource.h">
@@ -54,17 +60,17 @@
     <ClInclude Include="targetver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CameraServer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="cameras_messages.grpc.pb.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="cameras_messages.pb.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="FlirCameras.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraServer\CameraServer.h">
+      <Filter>Header Files\CameraServer</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraServer\cameras_messages.grpc.pb.h">
+      <Filter>Header Files\CameraServer</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraServer\cameras_messages.pb.h">
+      <Filter>Header Files\CameraServer</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -89,17 +95,17 @@
     <ClCompile Include="stdafx.cpp">
       <Filter>Header Files</Filter>
     </ClCompile>
-    <ClCompile Include="CameraServer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="cameras_messages.grpc.pb.cc">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="cameras_messages.pb.cc">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="FlirCameras.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraServer\cameras_messages.grpc.pb.cc">
+      <Filter>Source Files\CameraServer</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraServer\cameras_messages.pb.cc">
+      <Filter>Source Files\CameraServer</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraServer\CameraServer.cpp">
+      <Filter>Source Files\CameraServer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
