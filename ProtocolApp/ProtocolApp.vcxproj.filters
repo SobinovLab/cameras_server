@@ -63,7 +63,7 @@
     <ClInclude Include="cameras_messages.pb.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\spinnaker_api_class\FlirCameras.h">
+    <ClInclude Include="FlirCameras.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -98,7 +98,7 @@
     <ClCompile Include="cameras_messages.pb.cc">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\spinnaker_api_class\FlirCameras.cpp">
+    <ClCompile Include="FlirCameras.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

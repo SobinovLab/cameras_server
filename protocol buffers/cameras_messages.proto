@@ -15,6 +15,7 @@ service CameraCommunicatorS {
   rpc SetGain (SetGainRequest) returns (SimpleResponse) {}
   rpc SetExposure (SetExposureRequest) returns (SimpleResponse) {}
   rpc BreakRecording (SimpleRequest) returns (SimpleResponse) {}
+  rpc AreYouDoneSaving (SimpleRequest) returns (SimpleResponse) {}
 }
 
 message SimpleRequest {
