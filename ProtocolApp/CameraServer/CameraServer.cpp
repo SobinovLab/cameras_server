@@ -261,7 +261,7 @@ Status CameraCommunicatorSImpl::AreYouDoneSaving(ServerContext* context, const S
 		sr->set_description("Main thread not responding.");
 	}
 
-	return Status();
+	return Status::OK;
 }
 
 void CameraCommunicatorSImpl::setServerStatusGui(CString status)
