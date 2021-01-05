@@ -8,6 +8,7 @@
 #include <grpcpp/server_context.h>
 #include <grpcpp/security/server_credentials.h>
 
+#include "Times.h"
 
 #include "cameras_messages.grpc.pb.h"
 #include "cameras_messages.pb.h"
@@ -20,9 +21,6 @@ using grpc::ServerReaderWriter;
 using grpc::ServerWriter;
 using grpc::Status;
 
-// in msec
-#define RESPONSE_WAIT_TIMEOUT 1000
-
 
 class CameraServerUpdates
 {
@@ -32,37 +30,39 @@ public:
 
 	//-------- Settings
 	std::atomic<double> framerate;
-	std::atomic<bool> framerateUpdate;
+	std::atomic<bool> framerateUpdate = false;
 
 	std::atomic<double> recordingPeriod;
-	std::atomic<bool> recordingPeriodUpdate;
+	std::atomic<bool> recordingPeriodUpdate = false;
 
 	std::atomic<int> referenceCamera;
-	std::atomic<bool> referenceCameraUpdate;
+	std::atomic<bool> referenceCameraUpdate = false;
 
 	//std::atomic<CString> outputDirectory; standard strings are not available for atomic
-	std::atomic<bool> outputDirectoryUpdate;
+	std::atomic<bool> outputDirectoryUpdate = false;
 
 	std::atomic<double> gain;
 	std::atomic<int> gainType;
-	std::atomic<bool> gainUpdate;
+	std::atomic<bool> gainUpdate = false;
 
 	std::atomic<double> exposure;
 	std::atomic<int> exposureType;
-	std::atomic<bool> exposureUpdate;
+	std::atomic<bool> exposureUpdate = false;
 
 	//-------- record
-	std::atomic<bool> prepareRecording;
+	std::atomic<bool> prepareRecording = false;
 
-	std::atomic<bool> startRecording;
+	std::atomic<bool> startRecording = false;
 	std::atomic<int> trialNumber;
 
-	std::atomic<bool> captureSingleImage;
-	std::atomic<bool> breakRecording;
+	std::atomic<bool> captureSingleImage = false;
+	std::atomic<bool> breakRecording = false;
+	std::atomic<bool> doneSavingRequest = false;
 
 	//-------- success code returned to client
 	std::atomic<int> success;
-	std::atomic<bool> successUpdate;
+	std::atomic<bool> successUpdate = false;
+	std::atomic<int> responseWaitTimeout = 1;  // in seconds
 
 	virtual void reset();
 
@@ -84,6 +84,7 @@ public:
 	Status StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status BreakRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
+	Status AreYouDoneSaving(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 
 private:
 	CEdit* serverStatusGuiEdt;

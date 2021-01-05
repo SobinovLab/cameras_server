@@ -18,7 +18,7 @@ void CameraServer::run()
 	appendServerLog(_T("Starting server...\n"));
 
 	CString serverAddress;
-	serverAddress.Format(_T("%s:%d"), ip, port);
+	serverAddress.Format(_T("%s:%ld"), ip.GetString(), port);
 
 	// refresh the update structure
 	this->csu.reset();
@@ -28,17 +28,14 @@ void CameraServer::run()
 	ServerBuilder builder;
 	builder.AddListeningPort(std::string(serverAddress), grpc::InsecureServerCredentials());
 	builder.RegisterService(&service);
-	//std::unique_ptr<Server> server(builder.BuildAndStart());
 	server = builder.BuildAndStart();
-	//this->server = server;
 
 	CString buf;
-	buf.Format(_T("Server is listening at %s\n"), serverAddress);
+	buf.Format(_T("Server is listening at %s\n"), serverAddress.GetString());
 	setServerStatusGui(_T("Listening"));
 	appendServerLog(buf);
 
 	server->Wait();
-
 }
 
 void CameraServer::stop()
@@ -166,28 +163,61 @@ Status CameraCommunicatorSImpl::PrepareRecording(ServerContext* context, const S
 
 Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
 {
+	// Request the main thread to process the command
+	csu->successUpdate = false;
 	csu->trialNumber.store(srq->code());
 	csu->startRecording.store(true);
-
-	sr->set_code(0);
-	sr->set_description("OK");
-
 	appendServerLog(_T("Start recording command\n"));
+
+	// wait if it was successfull
+	auto timoutStart = Times::getCurrentTime();
+	while (!csu->successUpdate.load() && !Times::isTimeout(timoutStart, csu->responseWaitTimeout)) {}
+
+	// formulate response to the client
+	if (csu->successUpdate.load()) {
+		if (csu->success == 0) {
+			sr->set_code(0);
+			sr->set_description("OK");
+		}
+		else {
+			sr->set_code(csu->success);
+			sr->set_description("Problems starting recording. Possible still recording.");
+		}
+	}
+	else {
+		sr->set_code(-1);
+		sr->set_description("Main thread not responding.");
+	}
 
 	return Status::OK;
 }
 
 Status CameraCommunicatorSImpl::CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
 {
+	// Request the main thread to process the command
 	csu->successUpdate = false;
 	csu->captureSingleImage.store(true);
-
-	// HEREHRHHEHE
-
-	sr->set_code(0);
-	sr->set_description("OK");
-
 	appendServerLog(_T("Capture single image command\n"));
+
+	// wait if it was successfull
+	auto timoutStart = Times::getCurrentTime();
+	while (!csu->successUpdate.load() && !Times::isTimeout(timoutStart, csu->responseWaitTimeout)) {}
+
+	// formulate response to the client
+	if (csu->successUpdate.load()) {
+		if (csu->success == 0) {
+			sr->set_code(0);
+			sr->set_description("OK");
+		}
+		else {
+			sr->set_code(csu->success);
+			sr->set_description("Problems starting recording. Possible still recording.");
+		}
+	}
+	else {
+		sr->set_code(-1);
+		sr->set_description("Main thread not responding.");
+	}
 
 	return Status::OK;
 }
@@ -202,6 +232,36 @@ Status CameraCommunicatorSImpl::BreakRecording(ServerContext* context, const Sim
 	appendServerLog(_T("Break recording command\n"));
 
 	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::AreYouDoneSaving(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
+{
+	// Request the main thread to process the command
+	csu->successUpdate = false;
+	csu->doneSavingRequest = true;
+	appendServerLog(_T("Done Saving request.\n"));
+
+	// wait if it was successfull
+	auto timoutStart = Times::getCurrentTime();
+	while (!csu->successUpdate.load() && !Times::isTimeout(timoutStart, csu->responseWaitTimeout)) {}
+
+	// formulate response to the client
+	if (csu->successUpdate.load()) {
+		if (csu->success == 0) {
+			sr->set_code(0);
+			sr->set_description("OK");
+		}
+		else {
+			sr->set_code(csu->success);
+			sr->set_description("Saving is not finished.");
+		}
+	}
+	else {
+		sr->set_code(-1);
+		sr->set_description("Main thread not responding.");
+	}
+
+	return Status();
 }
 
 void CameraCommunicatorSImpl::setServerStatusGui(CString status)
@@ -222,7 +282,6 @@ void CameraCommunicatorSImpl::appendServerLog(CString text)
 
 CameraServerUpdates::CameraServerUpdates()
 {
-	this->reset();
 }
 
 CameraServerUpdates::~CameraServerUpdates()
@@ -231,15 +290,16 @@ CameraServerUpdates::~CameraServerUpdates()
 
 void CameraServerUpdates::reset()
 {
-	framerate.store(0);
 	framerateUpdate.store(false);
-
-	recordingPeriod.store(0);
 	recordingPeriodUpdate.store(false);
-
-	referenceCamera.store(0);
 	referenceCameraUpdate.store(false);
+	outputDirectoryUpdate.store(false);
+	gainUpdate.store(false);
+	exposureUpdate.store(false);
 
 	prepareRecording.store(false);
 	startRecording.store(false);
+	captureSingleImage.store(false);
+	breakRecording.store(false);
+	successUpdate.store(false);
 }
