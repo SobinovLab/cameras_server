@@ -31,15 +31,17 @@ class Protocol
 		virtual ~Protocol();
 
 		//-------- camera interface
-		// init
+		// init-release
 		int initCameras();
 		int releaseCameras();
 		bool isCamerasInit();
 
-		// names
+		//-------- GUI
 		vector<string> getCameraNames();
+		void enableStartRecordingButtons(bool enable);  // TODO these will be called from protocol functions when recording starts and stops
+		void enableStopRecordingButtons(bool enable);
 
-		// reference
+		// reference camera
 		int setReferenceCameraIndex(const int ind);
 		int setReferenceCamera(const int serial);
 		int getReferenceCameraIndex();
@@ -66,14 +68,19 @@ class Protocol
 		void startServer();
 		void stopServer();
 	private:
+		// directories
 		experimental::filesystem::path workingDirectory;
 		CString timecodedDir;
 
-		// cameras API
+		//-------- GUI
+		vector<CButton*> _startRecordingButtons;
+		vector<CButton*> _stopRecordingButtons;
+
+		//-------- cameras API
 		FlirCameras _cameras;
 		std::thread* flir_cameras_thread;
 
-		// server
+		//-------- server
 		std::thread* cameraServerThread;
 		std::thread* cameraServerMonitorThread;
 		atomic<bool> stopCsm;

@@ -63,6 +63,22 @@ vector<string> Protocol::getCameraNames()
 	return vector<string>(_cameras.camera_names);
 }
 
+void Protocol::enableStartRecordingButtons(bool enable)
+{
+	for (size_t i = 0; i < _startRecordingButtons.size(); i++)
+	{
+		_startRecordingButtons[i]->EnableWindow(enable);
+	}
+}
+
+void Protocol::enableStopRecordingButtons(bool enable)
+{
+	for (size_t i = 0; i < _stopRecordingButtons.size(); i++)
+	{
+		_stopRecordingButtons[i]->EnableWindow(enable);
+	}
+}
+
 int Protocol::setReferenceCameraIndex(const int ind)
 {
 	return _cameras.set_reference_camera_by_index(ind);
