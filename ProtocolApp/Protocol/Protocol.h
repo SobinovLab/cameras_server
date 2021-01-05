@@ -35,9 +35,11 @@ class Protocol
 		int initCameras();
 		int releaseCameras();
 		bool isCamerasInit();
+		atomic<bool> capturing;
 
 		//-------- GUI
 		vector<string> getCameraNames();
+		void setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop);
 		void enableStartRecordingButtons(bool enable);  // TODO these will be called from protocol functions when recording starts and stops
 		void enableStopRecordingButtons(bool enable);
 
@@ -46,7 +48,7 @@ class Protocol
 		int setReferenceCamera(const int serial);
 		int getReferenceCameraIndex();
 
-		// working directory - storage location
+		// working directory - storage location TODO remanage
 		string getWorkingDirectory();
 		void setWorkingDirectory(const experimental::filesystem::path dirname);
 		void setWorkingDirectory(const string dirname);
@@ -58,10 +60,10 @@ class Protocol
 		int setCameraParameters();
 
 		// recording control
-		void captureSingleFrame();
-		void runTrial();
+		int captureSingleFrame();
+		int runTrial();
 		virtual void breakTrial();
-		void captureSingleCamera(const int camnum);
+		int captureSingleCamera(const int camnum);
 
 		//-------- Server
 		void setServerGui(CEdit* statusCtrl, CEdit* logCtrl);
@@ -73,8 +75,8 @@ class Protocol
 		CString timecodedDir;
 
 		//-------- GUI
-		vector<CButton*> _startRecordingButtons;
-		vector<CButton*> _stopRecordingButtons;
+		vector<CWnd*>* _startRecordingControls;
+		vector<CWnd*>* _stopRecordingControls;
 
 		//-------- cameras API
 		FlirCameras _cameras;

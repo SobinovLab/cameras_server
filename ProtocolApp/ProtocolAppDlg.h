@@ -42,11 +42,34 @@ protected:
 	HICON m_hIcon;
 	
 	///////// edit controls
+	// camera list
 	CListBox m_cameraLstCtrl;
+
+	// server
 	CEdit m_serverStatusCtrl;
 	CEdit m_serverLogCtrl;
-	CEdit m_currentTrialCtrl;
 	CComboBox m_serverPresetCtrl;
+
+	// buttons capture-based enabled or disabled
+	CButton m_captureBtn;
+	CButton m_captureSingleFrameBtn;
+	CButton m_captureOneCameraBtn;
+	CButton m_breakBtn;
+	CButton m_setReferenceBtn;
+
+	// runtime edts
+	CEdit m_outputFolderEdt;
+	CEdit m_currentTrialCtrl;
+
+	// camera settings
+	CEdit m_gainEdt;
+	CEdit m_exposureEdt;
+	CEdit m_framerateEdt;
+	CEdit m_periodEdt;
+
+	// collection for m_protocol
+	vector<CWnd*>* startWnds;
+	vector<CWnd*>* stopWnds;
 
 	//////// Thread control
 	Protocol m_protocol;

@@ -15,6 +15,7 @@ constexpr auto DURATION_TONE = 500; //msecs
 
 Protocol::Protocol()
 {
+	capturing = false;
 	this->setWorkingDirectory(string(DATA_FOLDER));
 }
 
@@ -49,6 +50,10 @@ int Protocol::initCameras()
 
 int Protocol::releaseCameras()
 {
+	if (capturing.load()) {
+		// TODO: stop _any_ capturing or wait until the capturing stops
+		breakTrial();
+	}
 	_cameras.release();
 	return 0;
 }
@@ -63,19 +68,25 @@ vector<string> Protocol::getCameraNames()
 	return vector<string>(_cameras.camera_names);
 }
 
+void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop)
+{
+	_startRecordingControls = start;
+	_stopRecordingControls = stop;
+}
+
 void Protocol::enableStartRecordingButtons(bool enable)
 {
-	for (size_t i = 0; i < _startRecordingButtons.size(); i++)
+	for (size_t i = 0; i < _startRecordingControls->size(); i++)
 	{
-		_startRecordingButtons[i]->EnableWindow(enable);
+		(*_startRecordingControls)[i]->EnableWindow(enable);
 	}
 }
 
 void Protocol::enableStopRecordingButtons(bool enable)
 {
-	for (size_t i = 0; i < _stopRecordingButtons.size(); i++)
+	for (size_t i = 0; i < _stopRecordingControls->size(); i++)
 	{
-		_stopRecordingButtons[i]->EnableWindow(enable);
+		(*_stopRecordingControls)[i]->EnableWindow(enable);
 	}
 }
 
@@ -139,9 +150,17 @@ int Protocol::setCameraParameters()
 	return 0;
 }
 
-void Protocol::captureSingleFrame()
+int Protocol::captureSingleFrame()
 {
 	if (isCamerasInit()) {
+		if (capturing.load()) {
+			logError("Cannot capture single frame. Capturing already in progress.");
+			return -1;
+		}
+
+		capturing = true;
+		enableStartRecordingButtons(false);
+
 		// make storage directory
 		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
 		_cameras.set_base_directory(d.string().c_str());
@@ -151,16 +170,30 @@ void Protocol::captureSingleFrame()
 		d /= std::string(buf);
 		CreateDirectory(d.string().c_str(), NULL);
 
+		enableStopRecordingButtons(true);
 		_cameras.capture_images(d.string().c_str());
+		enableStopRecordingButtons(false);
+		enableStartRecordingButtons(true);
 	}
 	else {
 		logError("Could not capture single frame. Cameras not initialized.");
+		return -2;
 	}
+
+	capturing = false;
+
+	return 0;
 }
 
-void Protocol::runTrial()
+int Protocol::runTrial()
 {
 	if (isCamerasInit()) {
+		if (capturing.load()) {
+			logError("Cannot run trial. Capturing already in progress.");
+			return -1;
+		}
+
+		capturing = true;
 		// make storage directory
 		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
 		_cameras.set_base_directory(d.string().c_str());
@@ -173,7 +206,12 @@ void Protocol::runTrial()
 	}
 	else {
 		logError("Could not run trial. Cameras not initialized.");
+		return -2;
 	}
+
+	capturing = false;
+
+	return 0;
 }
 
 void Protocol::breakTrial()
@@ -182,9 +220,17 @@ void Protocol::breakTrial()
 		_cameras.stop_continuous_capture();
 }
 
-void Protocol::captureSingleCamera(const int camnum)
+int Protocol::captureSingleCamera(const int camnum)
 {
+	// TODO currently breaks
+	return -5;
+
 	if (isCamerasInit()) {
+		if (capturing.load()) {
+			logError("Cannot capture from a single camera. Capturing already in progress.");
+			return -1;
+		}
+
 		// make storage directory
 		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
 		_cameras.set_base_directory(d.string().c_str());
@@ -195,7 +241,9 @@ void Protocol::captureSingleCamera(const int camnum)
 	}
 	else {
 		logError("Could not capture single camera. Cameras not initialized.");
+		return -2;
 	}
+	return 0;
 }
 
 void Protocol::setServerGui(CEdit* statusCtrl, CEdit* logCtrl)
@@ -296,19 +344,19 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 			csu->startRecording.store(false);
 			// get the sent trial number and set it here
 			setCurrentTrial(csu->trialNumber.load());
-			if (!bCamerasCapturing.load() && isCamerasInit())
-				OnCaptureBtnClicked();
+			// TODO: separate thread
+			// TODO: move the test for capturing and init here to return a response.
+			runTrial();
 		}
 
 		if (csu->captureSingleImage.load()) {
 			csu->captureSingleImage.store(false);
-			if (!bCamerasCapturing.load() && isCamerasInit())
-				OnCaptureSingleFrameBtnClicked();
+			captureSingleFrame();
 		}
 
 		if (csu->breakRecording.load()) {
 			csu->breakRecording.store(false);
-			OnBreakCaptureBtnClicked();
+			breakTrial();
 		}
 
 	}

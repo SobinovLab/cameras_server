@@ -25,11 +25,29 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_FRAMERATE_EDT, m_protocol.params.cs_framerate);
 	DDX_Text(pDX, IDC_PERIOD_EDT, m_protocol.params.cs_recordingPeriod);
 
+	// camera list
 	DDX_Control(pDX, IDC_CAMERAS_LST, m_cameraLstCtrl);
+	// server
 	DDX_Control(pDX, IDC_SERVER_STATUS_EDT, m_serverStatusCtrl);
 	DDX_Control(pDX, IDC_SERVER_LOG_EDT, m_serverLogCtrl);
 	DDX_Control(pDX, IDC_SERVER_PRESET_CMB, m_serverPresetCtrl);
+
+	// buttons capture-based enabled or disabled
+	DDX_Control(pDX, IDC_CAPTURE_BTN, m_captureBtn);
+	DDX_Control(pDX, IDC_CAPTURE_SINGLE_FRAME_BTN, m_captureSingleFrameBtn);
+	DDX_Control(pDX, IDC_CAPTURE_ONE_CAMERA_BTN, m_captureOneCameraBtn);
+	DDX_Control(pDX, IDC_BREAK_BTN, m_breakBtn);
+	DDX_Control(pDX, IDC_SET_REFERENCE_BTN, m_setReferenceBtn);
+
+	// runtime edts
+	DDX_Control(pDX, IDC_OUTPUT_FOLDER_EDT, m_outputFolderEdt);
 	DDX_Control(pDX, IDC_TRIAL_NUMBER_EDT, m_currentTrialCtrl);
+
+	// camera settings
+	DDX_Control(pDX, IDC_GAIN_EDT, m_gainEdt);
+	DDX_Control(pDX, IDC_EXPOSURE_EDT, m_exposureEdt);
+	DDX_Control(pDX, IDC_FRAMERATE_EDT, m_framerateEdt);
+	DDX_Control(pDX, IDC_PERIOD_EDT, m_periodEdt);
 
 	// set the work path
 	DDX_Text(pDX, IDC_OUTPUT_FOLDER_EDT, m_protocol.params.outputFolder);
@@ -91,6 +109,17 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	// Connect editeable fields to server
 	m_protocol.setServerGui(&m_serverStatusCtrl, &m_serverLogCtrl);
 
+	// send GUI pointers to the protocol
+	startWnds = new vector<CWnd*> {
+		&m_captureBtn, &m_captureSingleFrameBtn, &m_captureOneCameraBtn, 
+		&m_setReferenceBtn, 
+		&m_gainEdt, &m_exposureEdt, &m_framerateEdt, &m_periodEdt
+	};
+	stopWnds = new vector<CWnd*> {
+		&m_breakBtn
+	};
+	m_protocol.setRecordingControls(startWnds, stopWnds);
+
 	//////// enable/disable fields
 	enableFiledsCameraInitialized(false);
 	enableServerCtrls(true); 
@@ -100,10 +129,11 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	// Fill the presets and set a default
 	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
 		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
+	// TODO: insert Bin Li's search
 	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("PC1 (local)")));
 	OnServerPresetSelectionChanged();
 
-	// Cameras are not capturing
+	// Cameras are not capturing  TODO deprecated
 	bCamerasCapturing.store(false);
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
