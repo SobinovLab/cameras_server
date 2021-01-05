@@ -79,21 +79,6 @@ string Logger::currentDateTimeInMilliseconds()
 	return string(TimeStamp);
 }
 
-UINT64 Logger::currentTimeInMilliseconds()
-{
-	SYSTEMTIME stime;
-	//structure to store system time (in usual time format)
-	FILETIME ltime;
-	//structure to store local time (local time in 64 bits)
-	FILETIME ftTimeStamp;
-	GetSystemTimeAsFileTime(&ftTimeStamp); //Gets the current system time
-
-	FileTimeToLocalFileTime(&ftTimeStamp, &ltime);//convert in local time and store in ltime
-	FileTimeToSystemTime(&ltime, &stime);//convert in system time and store in stime
-
-	return ((stime.wHour*60 + stime.wMinute)*60 + stime.wSecond)*1000 + stime.wMilliseconds;
-}
-
 void Logger::endLine() {
 	logFile << std::endl;
 }
@@ -104,14 +89,14 @@ Logger& operator<<(Logger &logger, const LOG_TYPE logType) {
 	//logger.logFile << logger.currentDateTime(ONLY_TIME_FORMAT).c_str();
     switch (logType) {
 		case LOG_TYPE::LOG_ERROR:
-            logger.logFile << "[ERROR]: ";
+            logger.logFile << "[ABORTED]: ";
             ++logger.m_numTrialsAborted;
             break;
 		case LOG_TYPE::LOG_WARNING:
             logger.logFile << "[WARNING]: ";
             break;
 		case LOG_TYPE::LOG_INFO:
-			logger.logFile << "[INFO]: "; 
+			logger.logFile << "[GOOD]: "; 
 			++logger.m_numGoodTrials;
 			break;
         default:

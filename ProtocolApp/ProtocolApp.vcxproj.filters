@@ -31,6 +31,12 @@
     <Filter Include="Source Files\CameraServer">
       <UniqueIdentifier>{12affa71-eeed-4f9e-aa10-6397cd26bf22}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\utilities">
+      <UniqueIdentifier>{f13d6596-9939-49b8-9584-995c9d91dac1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\utilities">
+      <UniqueIdentifier>{3d5629ce-8436-4d4f-8a61-902eb20e8e71}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Resource.h">
@@ -41,9 +47,6 @@
     </ClInclude>
     <ClInclude Include="ProtocolApp.h">
       <Filter>Header Files\GUI</Filter>
-    </ClInclude>
-    <ClInclude Include="Protocol\Logger.h">
-      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Protocol\Protocol.h">
       <Filter>Header Files</Filter>
@@ -72,6 +75,12 @@
     <ClInclude Include="CameraServer\cameras_messages.pb.h">
       <Filter>Header Files\CameraServer</Filter>
     </ClInclude>
+    <ClInclude Include="utilities\Logger.h">
+      <Filter>Header Files\utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="utilities\Times.h">
+      <Filter>Header Files\utilities</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ProtocolApp.cpp">
@@ -79,9 +88,6 @@
     </ClCompile>
     <ClCompile Include="ProtocolAppDlg.cpp">
       <Filter>Source Files\GUI</Filter>
-    </ClCompile>
-    <ClCompile Include="Protocol\src\Logger.cpp">
-      <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Protocol\src\Protocol.cpp">
       <Filter>Source Files</Filter>
@@ -106,6 +112,12 @@
     </ClCompile>
     <ClCompile Include="CameraServer\CameraServer.cpp">
       <Filter>Source Files\CameraServer</Filter>
+    </ClCompile>
+    <ClCompile Include="utilities\Logger.cpp">
+      <Filter>Source Files\utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="utilities\Times.cpp">
+      <Filter>Source Files\utilities</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

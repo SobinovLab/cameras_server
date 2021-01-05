@@ -17,6 +17,7 @@
 
 #include "Spinnaker.h"
 
+#include "Times.h"
 #include "Logger.h"
 
 #ifdef _DEBUG

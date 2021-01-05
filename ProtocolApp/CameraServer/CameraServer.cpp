@@ -179,7 +179,10 @@ Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const Sim
 
 Status CameraCommunicatorSImpl::CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
 {
+	csu->successUpdate = false;
 	csu->captureSingleImage.store(true);
+
+	// HEREHRHHEHE
 
 	sr->set_code(0);
 	sr->set_description("OK");

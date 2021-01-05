@@ -617,7 +617,7 @@ void FlirCameras::synced_capture_sequence_async(const long int numimages, const 
 				if (make_csv) {
 					time_stamps[camera_i].push_back(image->GetTimeStamp());
 					frame_ids[camera_i].push_back(image->GetFrameID());
-					time_stamps_global[camera_i].push_back(Logger::currentTimeInMilliseconds());
+					time_stamps_global[camera_i].push_back(Times::getCurrentTimeInMilliSecs());
 				}
 
 				saving_threads.push_back(new std::thread(&FlirCameras::_save_image, this, 

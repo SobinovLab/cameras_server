@@ -73,7 +73,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;HMI_API_DYNAMIC;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>.\;.\Protocol\;$(BL_REPOSITORIES)\spinnaker_api_class;$(NIDAQ_HOME)\NI-DAQ\DAQmx ANSI C Dev\include;$(MCHP_HMI_API_PATH)\include;.\libSpinnaker\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Protocol\;.\utilities\;$(NIDAQ_HOME)\NI-DAQ\DAQmx ANSI C Dev\include;$(MCHP_HMI_API_PATH)\include;.\libSpinnaker\include</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>stdafx.h</ForcedIncludeFiles>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <WholeProgramOptimization>false</WholeProgramOptimization>
@@ -121,7 +121,7 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;HMI_API_DYNAMIC;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>.\;.\Protocol\;.\libSpinnaker\include;.\CameraServer</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Protocol\;.\libSpinnaker\include;.\utilities\;.\CameraServer</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>stdafx.h</ForcedIncludeFiles>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <WholeProgramOptimization>false</WholeProgramOptimization>
@@ -168,12 +168,13 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
     <ClInclude Include="ProtocolApp.h" />
     <ClInclude Include="ProtocolAppDlg.h" />
     <ClInclude Include="Protocol\CStaticColor.h" />
-    <ClInclude Include="Protocol\Logger.h" />
     <ClInclude Include="Protocol\Protocol.h" />
     <ClInclude Include="Protocol\ProtocolParameters.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="utilities\Logger.h" />
+    <ClInclude Include="utilities\Times.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CameraServer\CameraServer.cpp" />
@@ -183,10 +184,11 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
     <ClCompile Include="ProtocolApp.cpp" />
     <ClCompile Include="ProtocolAppDlg.cpp" />
     <ClCompile Include="Protocol\src\CStaticColor.cpp" />
-    <ClCompile Include="Protocol\src\Logger.cpp" />
     <ClCompile Include="Protocol\src\Protocol.cpp" />
     <ClCompile Include="Protocol\src\ProtocolParameters.cpp" />
     <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="utilities\Logger.cpp" />
+    <ClCompile Include="utilities\Times.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="ProtocolApp.rc" />

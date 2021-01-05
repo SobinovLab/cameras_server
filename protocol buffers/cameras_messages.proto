@@ -11,7 +11,7 @@ service CameraCommunicatorS {
   rpc PrepareRecording (SimpleRequest) returns (SimpleResponse) {}
   rpc StartRecording (SimpleRequest) returns (SimpleResponse) {}
   rpc CaptureSingleImage (SimpleRequest) returns (SimpleResponse) {}
-  rpc SetDirectory (SetDirectoryRequest) returns (SimpleResponse) {}
+  rpc SetDirectory (SetDirectoryRequest) returns (SimpleResponse) {}  // does not do anything
   rpc SetGain (SetGainRequest) returns (SimpleResponse) {}
   rpc SetExposure (SetExposureRequest) returns (SimpleResponse) {}
   rpc BreakRecording (SimpleRequest) returns (SimpleResponse) {}

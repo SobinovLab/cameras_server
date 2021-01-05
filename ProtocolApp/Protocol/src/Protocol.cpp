@@ -76,17 +76,15 @@ void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop)
 
 void Protocol::enableStartRecordingButtons(bool enable)
 {
-	for (size_t i = 0; i < _startRecordingControls->size(); i++)
-	{
-		(*_startRecordingControls)[i]->EnableWindow(enable);
+	for (auto e : (*_startRecordingControls)) {
+		e->EnableWindow(enable);
 	}
 }
 
 void Protocol::enableStopRecordingButtons(bool enable)
 {
-	for (size_t i = 0; i < _stopRecordingControls->size(); i++)
-	{
-		(*_stopRecordingControls)[i]->EnableWindow(enable);
+	for (auto e : (*_stopRecordingControls)) {
+		e->EnableWindow(enable);
 	}
 }
 
