@@ -1,21 +1,11 @@
 #include "Protocol.h"
 
 constexpr auto DATA_FOLDER = "./data";
-constexpr auto TRIAL_NUM_STR = "Trial n.";
-constexpr auto FONT_TYPE = "Courier New";
-constexpr auto PRECISION = "%03d";
-
-constexpr auto FREQUENCY_START_TRIAL_TONE = 500;
-constexpr auto FREQUENCY_END_TRIAL_TONE = 400;
-constexpr auto FREQUENCY_ERROR_TONE = 250;
-constexpr auto DURATION_TONE = 500; //msecs
-
-#define DATE_TIME_FORMAT "%Y_%m_%d_%H_%M_%S"
-#define DATE_FORMAT "%Y_%m_%d"
 
 Protocol::Protocol()
 {
 	capturing = false;
+	// TODO prob not the best spot? Seprate folder for logger?
 	this->setWorkingDirectory(string(DATA_FOLDER));
 }
 
@@ -183,6 +173,7 @@ int Protocol::captureSingleFrame()
 	return 0;
 }
 
+// HEREERERERE
 int Protocol::runTrial()
 {
 	if (isCamerasInit()) {
@@ -200,7 +191,8 @@ int Protocol::runTrial()
 		if (numframes < 1)
 			numframes = 1;
 
-		_cameras.run_trial(numframes, params.cs_framerate);
+		_cameras.set_sync_settings(params.cs_framerate);
+		_cameras.synced_capture_sequence_async(numframes, params.cs_framerate, true);
 	}
 	else {
 		logError("Could not run trial. Cameras not initialized.");
@@ -362,5 +354,5 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 bool Protocol::isCameraServerRunning()
 {
-	return !cameraServerMonitorThread || !cameraServerThread;
+	return cameraServerMonitorThread && cameraServerThread;
 }

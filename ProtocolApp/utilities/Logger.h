@@ -15,13 +15,11 @@
 #include <iostream>
 #include <cstdio>
 
-using namespace std;
-
 #define LOGGER Logger::getLogger()
 
 enum class LOG_TYPE : int { LOG_ERROR = 0, LOG_WARNING, LOG_INFO };
 
-extern mutex loggerMutex;
+extern std::mutex loggerMutex;
 
 /*********************************************/
 // Logging errors
@@ -63,11 +61,11 @@ class Logger {
 	/**
 	*  Get current date/time with a formatted string
 	**/
-	static string currentDateTime(const char * formatStr);
+	static std::string currentDateTime(const char * formatStr);
 	/**
 	*  Get current date/time in milliseconds 2012-05-16 13:36:56:396
 	**/
-	static string currentDateTimeInMilliseconds();
+	static std::string currentDateTimeInMilliseconds();
 	protected:
 	/**
 	*    Destructor for the Logger class.

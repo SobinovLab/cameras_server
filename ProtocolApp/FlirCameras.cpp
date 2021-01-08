@@ -1,20 +1,16 @@
 #include "FlirCameras.h"
 
+#ifndef MY_DEBUG_VERBOSITY
+#define MY_DEBUG_VERBOSITY 0
+#endif  // MY_DEBUG_VERBOSITY
+
+#define MY_CHARBUF_SIZE 1000
+
 using namespace std;
 
-#define DATE_TIME_FORMAT "%Y_%m_%d_%H_%M_%S"
 
 FlirCameras::FlirCameras()
 {
-	_bIsInitialized.store(false);
-	m_stop.store(false);
-	reference_cam_ind = -1;
-	reference_cam_serial = "";
-	trial_num.store(0);
-	base_directory = "";
-
-	_start_continuous_capture.store(false);
-	_stop_continuous_capture.store(false);
 }
 
 FlirCameras::~FlirCameras()
@@ -22,45 +18,6 @@ FlirCameras::~FlirCameras()
 	stop_continuous_capture();
 	stop();
 	release();
-}
-
-void FlirCameras::run(double framerate, double gain, double exposure_time)
-{
-	if (!isInitialized()) {
-		logError("Cameras not initialized, cannot run.");
-		return;
-	}
-
-	while (!m_stop.load()) {
-		_start_continuous_capture.store(false);
-		// prepare for the trial
-		if (MY_DEBUG_VERBOSITY)
-			logInfo("Setting sync settings");
-		this->set_sync_settings(framerate);
-
-		if (MY_DEBUG_VERBOSITY)
-			logInfo("Setting gain");
-		this->set_gain(gain);
-
-		if (MY_DEBUG_VERBOSITY)
-			logInfo("Setting exposure time");
-		this->set_exposure_time(exposure_time);
-
-		// wait for start signal
-		while (!m_stop.load() && !_start_continuous_capture.load()) {
-		}
-		if (m_stop.load())
-			break;
-		imagesDoneSaving.store(false);
-
-		if (MY_DEBUG_VERBOSITY)
-			logInfo("Preparing dirs for capture");
-		this->_prepare_dirs_for_capture();
-
-		this->synced_capture_sequence_async();
-
-		trial_num++;
-	}
 }
 
 void FlirCameras::stop()
@@ -78,208 +35,159 @@ void FlirCameras::start_continuous_trial()
 	_start_continuous_capture.store(true);
 }
 
-void FlirCameras::set_base_directory(const std::string s)
-{
-	char buf[MY_CHARBUF_SIZE];
-	base_directory = s;
-
-	auto answ = CreateDirectory(base_directory.c_str(), NULL);
-	if (answ) {
-		sprintf(buf, "Made base directory %s.", base_directory.c_str());
-	}
-	else {
-		if (GetLastError() == ERROR_ALREADY_EXISTS)
-			sprintf(buf, "Base directory %s already exists.", base_directory.c_str());
-		else
-			sprintf(buf, "Encountered error %ld when making base directory %s.", GetLastError(), base_directory.c_str());
-	}
-	logInfo(buf);
-}
-
-std::string FlirCameras::_get_trial_name()
-{
-	char buf[MY_CHARBUF_SIZE];
-	sprintf_s(buf, "trial%d", trial_num.load());
-	return std::string(buf);
-}
-
-void FlirCameras::_make_trial_dir()
-{
-	// DEPRECATED folder structure
-	char buf[MY_CHARBUF_SIZE];
-	char dirname[MY_CHARBUF_SIZE];
-
-	sprintf_s(dirname, "%s/%s", base_directory.c_str(), this->_get_trial_name().c_str());
-
-	auto answ = CreateDirectory(dirname, NULL);
-	if (answ) {
-		sprintf(buf, "Made trial directory %s.", dirname);
-	}
-	else {
-		if (GetLastError() == ERROR_ALREADY_EXISTS)
-			sprintf(buf, "Trial directory %s already exists.", dirname);
-		else
-			sprintf(buf, "Encountered error %ld when making trial directory %s.", GetLastError(), dirname);
-	}
-	logInfo(buf);
-}
-
-void FlirCameras::_make_camera_dirs()
-{
-	char dirname[MY_CHARBUF_SIZE];
-	char buf[MY_CHARBUF_SIZE];
-
-	if (MY_DEBUG_VERBOSITY)
-		logInfo("Making camera directories.");
-
-	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++) {
-		// make CAMERA dir
-		sprintf_s(dirname, "%s/%s", base_directory.c_str(), camera_names[i].c_str());
-
-		auto answ = CreateDirectory(dirname, NULL);
-
-		if (answ) {
-			sprintf(buf, "Made camera directory %s.", dirname);
-		}
-		else {
-			if (GetLastError() == ERROR_ALREADY_EXISTS)
-				sprintf(buf, "Camera directory %s already exists.", dirname);
-			else
-				sprintf(buf, "Encountered error %ld when making camera directory %s.", GetLastError(), dirname);
-		}
-		logInfo(buf);
-
-		// make TRIAL dir
-		sprintf_s(dirname, "%s/%s/%s", base_directory.c_str(), camera_names[i].c_str(), this->_get_trial_name().c_str());
-
-		answ = CreateDirectory(dirname, NULL);
-
-		if (answ) {
-			sprintf(buf, "Made trial directory %s.", dirname);
-		}
-		else {
-			if (GetLastError() == ERROR_ALREADY_EXISTS)
-				sprintf(buf, "Trial directory %s already exists.", dirname);
-			else
-				sprintf(buf, "Encountered error %ld when making trial directory %s.", GetLastError(), dirname);
-		}
-		logInfo(buf);
-	}
-}
-
-void FlirCameras::_prepare_dirs_for_capture()
-{
-	//this->_make_trial_dir();
-	this->_make_camera_dirs();
-}
-
-void FlirCameras::_save_timestamps_to_csv(const unsigned int camera_list_size, const std::vector<std::vector<UINT64>> frame_ids, const std::vector<std::vector<UINT64>> time_stamps, const UINT64* time_start, const std::vector<std::vector<UINT64>> time_stamps_global)
+void FlirCameras::_save_timestamps_to_csv(const std::string filename, const std::vector<UINT64> frame_ids, 
+	const std::vector<UINT64> time_stamps, const UINT64 time_start, const std::vector<UINT64> time_stamps_global)
 {
 	double time_from_start;
 	char tfs_c[MY_CHARBUF_SIZE];
-	for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++)
-	{
-		CString buf;
-		buf.Format("%s/%s.csv",
-			get_camera_trial_dirname(camera_names[camera_i].c_str()), camera_names[camera_i].c_str());
 
-		std::ofstream fo(buf);
-		fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
+	// open file
+	std::ofstream fo(filename);
+	fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
 
-		// sometimes the first image has strange values and not saved
-		int frame_start = 0;
-		if (time_stamps[camera_i].size() > 1 && frame_ids[camera_i][0] == frame_ids[camera_i][1])
-			frame_start = 1;
-
-		for (unsigned int frame_i = frame_start; frame_i < time_stamps[camera_i].size(); frame_i++) {
-			if (time_stamps[camera_i][frame_i] >= time_start[camera_i])
-				time_from_start = (time_stamps[camera_i][frame_i] - time_start[camera_i]) / 1.E6;
-			else
-				time_from_start = -1;
-			sprintf(tfs_c, "%.4f", time_from_start);
-			fo << frame_ids[camera_i][frame_i];
-			fo << ", " << tfs_c;
-			fo << ", " << time_stamps_global[camera_i][frame_i];
-			fo << "\n";
-		}
-		fo.close();
-	}
-}
-
-void FlirCameras::_save_timestamps_to_csv(const unsigned int camnum, const char* dirname, const std::vector<UINT64> frame_ids, const std::vector<UINT64> time_stamps, const UINT64 time_start)
-{
-	CString buf;
-	buf.Format("%s/%s/%s.csv",
-		base_directory.c_str(), dirname, camera_names[camnum].c_str());
-
-	std::ofstream fo(buf);
-	fo << "Frame #, Time stamp (msec)\n";
-
-	// sometimes the first image has strange values and not saved
-	int frame_start = 0;
+	// FIX sometimes the first image has strange values and not saved
+	unsigned int frame_start = 0;
 	if (time_stamps.size() > 1 && frame_ids[0] == frame_ids[1])
 		frame_start = 1;
 
-	double time_from_start;
-	char tfs_c[MY_CHARBUF_SIZE];
 	for (unsigned int frame_i = frame_start; frame_i < time_stamps.size(); frame_i++) {
+		// For some reason images in the buffer have later timestamp than the first image
 		if (time_stamps[frame_i] >= time_start)
 			time_from_start = (time_stamps[frame_i] - time_start) / 1.E6;
 		else
 			time_from_start = -1;
+
 		sprintf(tfs_c, "%.4f", time_from_start);
-		fo << frame_ids[frame_i] << ", " << tfs_c << "\n";
+		fo << frame_ids[frame_i];
+		fo << ", " << tfs_c;
+		fo << ", " << time_stamps_global[frame_i];
+		fo << "\n";
 	}
+
 	fo.close();
 }
 
-void FlirCameras::run_trial(const int numframes, const double framerate)
+void FlirCameras::_save_timestamps_to_csv_all_cameras(const string trial_name,
+	const std::vector<std::vector<UINT64>> frame_ids, const std::vector<std::vector<UINT64>> time_stamps, 
+	const UINT64* time_start, const std::vector<std::vector<UINT64>> time_stamps_global)
 {
-	if (!isInitialized()) {
-		logError("Cameras not initialized, cannot run trial.");
-		return;
-	}
-
-	if (MY_DEBUG_VERBOSITY)
-		logInfo("Setting sync settings");
-	this->set_sync_settings(framerate);
-
-	CString buf;
-	if (MY_DEBUG_VERBOSITY) {
-		buf.Format("Preparing dirs for capture of %d frames.", numframes);
-		logInfo(buf);
-	}
-	this->_prepare_dirs_for_capture();
-
-	this->synced_capture_sequence_async(numframes, framerate, true);
-	//trial_num++;
-}
-
-void FlirCameras::_save_image(const UINT64 time_start, const unsigned int camera_i, Spinnaker::ImagePtr image)
-{
-	char buf[MY_CHARBUF_SIZE];
-	sprintf(buf, "%s/%s", camera_names[camera_i].c_str(), this->_get_trial_name().c_str());
-	_save_image_d(time_start, camera_i, image, buf);
-}
-
-void FlirCameras::_save_image_d(const UINT64 time_start, const unsigned int camera_i, Spinnaker::ImagePtr image, const char* dirname)
-{
-	char buf[MY_CHARBUF_SIZE];
-	sprintf_s(buf, "%s/%s/%s_%.4f_image%I64d.jpeg",
-		base_directory.c_str(), dirname,
-		camera_names[camera_i].c_str(), (image->GetTimeStamp() - time_start) / 1.E6, image->GetFrameID());
-
-	try
+	double time_from_start;
+	char tfs_c[MY_CHARBUF_SIZE];
+	for (unsigned int camera_i = 0; camera_i < frame_ids.size(); camera_i++)
 	{
-		//bool iiu = image->IsInUse();
-		//const char* gisd = Spinnaker::Image::GetImageStatusDescription(image->GetImageStatus());
-		image->Save(buf);
+		// where to save
+		vector<string> nested_dirnames = _trialCameraDirectoryOrder(base_directory, camera_names[camera_i], trial_name);
+		string buf = _nestedDirnamesToString(nested_dirnames);
+
+		_save_timestamps_to_csv_one_camera(nested_dirnames, camera_names[camera_i], frame_ids[camera_i], time_stamps[camera_i], time_start[camera_i], time_stamps_global[camera_i]);
+	}
+}
+
+void FlirCameras::_save_timestamps_to_csv_one_camera(const std::vector<std::string> nested_dirnames, const std::string camera_name,
+	const std::vector<UINT64> frame_ids, const std::vector<UINT64> time_stamps,
+	const UINT64 time_start, const std::vector<UINT64> time_stamps_global)
+{
+	string buf = _nestedDirnamesToString(nested_dirnames);
+	int res = 0;
+
+	// check if the tree is empty
+	if (buf.size() == 0) {
+		buf = "./";
+	}
+	else {
+		// make the directory
+		res = _createDirectory(nested_dirnames, false);
+	}
+
+	if (res < 0) {
+		// could not make the directory
+		string reply = "Could not make directory " + buf + ". Aborting saving csv for the camera.";
+		logInfo(reply.c_str());
+	}
+	else {
+		// filename
+		buf += camera_name + ".csv";
+
+		_save_timestamps_to_csv(buf, frame_ids, time_stamps, time_start, time_stamps_global);
+	}
+}
+
+/// <summary>
+/// Evokes the main _save_image function with trial-based filename and directory structure.
+/// Function is static to avoid touching class shared resourses.
+/// </summary>
+/// <param name="time_start"></param>
+/// <param name="base_directory"></param>
+/// <param name="camera_name"></param>
+/// <param name="trial_name"></param>
+/// <param name="image"></param>
+void FlirCameras::_save_image(const UINT64 time_start, const string base_directory, const string camera_name, const string trial_name, Spinnaker::ImagePtr image)
+{
+	// default directories
+	vector<string> nested_dirnames = _trialCameraDirectoryOrder(base_directory, camera_name, trial_name);
+
+	// default filename
+	string filename = _imageFilename(camera_name, (image->GetTimeStamp() - time_start) / 1.E6, image->GetFrameID());
+
+	_save_image(filename, image, nested_dirnames);
+}
+
+void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, const string dirname)
+{
+	vector<string> nested_dirnames = { dirname };
+	_save_image(filename, image, nested_dirnames);
+}
+
+/// <summary>
+/// Saves an image in the desired folder with provided filename and handles exceptions. Thread safe
+/// </summary>
+/// <param name="filename"></param>
+/// <param name="image"></param>
+/// <param name="nested_dirnames">If empty, saves to current directory. Optional argument, defaults to empty.</param>
+void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, const vector<string> nested_dirnames)
+{
+	// make a string representation of directory
+	string buf = _nestedDirnamesToString(nested_dirnames);
+
+	// check if nested_dirnames is empty
+	int res = 0;
+	if (buf.size() == 0) {
+		buf = "./";
+	}
+	else {
+		// make directories and handle errors
+		res = _createDirectory(nested_dirnames, false);
+		if (res < 0) {
+			// could not make the directory
+			string reply = "Could not make directory " + buf + ". Releasing image.";
+			logInfo(reply.c_str());
+		}
+	}
+
+	buf += filename;
+
+	// Save
+	if (res >= 0) {
+		try
+		{
+			image->Save(buf.c_str(), Spinnaker::JPEG);  // TODO: save as higher quality?
+		}
+		catch (const Spinnaker::Exception& me)
+		{
+			buf = "Image saving error. Image " + buf + " Error: " + me.what();
+			logInfo(buf.c_str());
+		}
+	}
+
+	// Release
+	try  // if the camera was reset, the image buffer is wiped
+	{
 		image->Release();
 	}
 	catch (const Spinnaker::Exception& me)
 	{
-		sprintf(buf, "Camera serial %s image error. %s", camera_names[camera_i].c_str(), me.what());
-		logInfo(me.what());
+		buf = "Image releasing error. Image " + buf + " Error: " + me.what();
+		logInfo(buf.c_str());
 	}
 }
 
@@ -320,6 +228,87 @@ void FlirCameras::_stop_acquisition_all_cameras()
 			}
 		}
 	}
+}
+
+std::string FlirCameras::_nestedDirnamesToString(const std::vector<std::string> nested_dirnames)
+{
+	string answ = "";
+	for (auto dirname : nested_dirnames)
+		answ += dirname + "/";
+	return answ;
+}
+
+vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directory, const string camera_name, const string trial_name)
+{
+	return vector<string> {base_directory, camera_name, trial_name};
+}
+
+int FlirCameras::_createDirectory(const string dirname, const bool reportExistsCreation)
+{
+	string buf;
+	int answ = 0;
+	auto suc = CreateDirectory(dirname.c_str(), NULL);
+
+	if (suc) {
+		if (reportExistsCreation) {
+			buf = "Made directory " + dirname + ".";
+			logInfo(buf.c_str());
+		}
+	}
+	else {
+		DWORD gle = GetLastError();
+		switch (gle)
+		{
+		case ERROR_ALREADY_EXISTS:
+			if (reportExistsCreation) {
+				buf = "Directory " + dirname + " already exists.";
+				logInfo(buf.c_str());
+			}
+			answ = 1;
+			break;
+		case ERROR_PATH_NOT_FOUND:
+			buf = "One or more intermediate directories in " + dirname + " do not exist; this function will only create the final directory in the path.";
+			logInfo(buf.c_str());
+			answ = -1;
+			break;
+		default:
+			buf = "Unknown error with code %d during creation of " + dirname + ".";
+			logInfo(buf.c_str());
+			answ = -2;
+			break;
+		}
+	}
+	return answ;
+}
+
+int FlirCameras::_createDirectory(const vector<string> nested_dirnames, const bool reportExistsCreation)
+{
+	int answ = 0;
+	string buf = "";
+	for (auto dirname : nested_dirnames) {
+		buf += "/" + dirname;
+		answ = _createDirectory(dirname, reportExistsCreation);
+		if (answ < 0)
+			break;
+	}
+	return answ;
+}
+
+string FlirCameras::_imageFilename(const string camera_name, const double time, const uint64_t id, const string ext)
+{
+	char time_buf[MY_CHARBUF_SIZE];
+	sprintf(time_buf, "%.4f", time);
+	return camera_name + "_" + time_buf + "_image" + to_string(id) + ext;
+}
+
+UINT64 FlirCameras::estimate_best_next_image_grab_timeout(const double framerate)
+{
+	UINT64 bnigt;
+	if (framerate > 0)
+		bnigt = (UINT64)(2 * 1000 / framerate);
+	if (bnigt <= next_image_grab_timeout)
+		bnigt = next_image_grab_timeout;
+	return bnigt;
 }
 
 void FlirCameras::init()
@@ -455,66 +444,69 @@ void FlirCameras::_set_camera_names()
 	}
 }
 
-CString FlirCameras::get_camera_trial_dirname(const char* camera_name)
-{
-	CString buf;
-	buf.Format("%s/%s/%s",
-		base_directory.c_str(), camera_name, this->_get_trial_name().c_str());
-
-	return buf;
-}
-
+/// <summary>
+/// Captures an image from the specified camera with a default camera-based filename into base_directory.
+/// </summary>
+/// <param name="camnum"></param>
 void FlirCameras::capture_image(const unsigned int camnum)
 {
-	this->capture_image(camnum, "./data/image.png");
+	vector<string> nested_dirnames = { base_directory };
+	string filename = camera_names[camnum] + ".jpeg";
+	this->capture_image(camnum, filename, nested_dirnames);
 }
 
-void FlirCameras::capture_image(const unsigned int camnum, const char* filename)
+void FlirCameras::capture_image(const unsigned int camnum, const string filename, vector<string> nested_dirnames)
 {
 	if (!isInitialized()) {
 		logError("Cameras not initialized, cannot capture an image.");
 		return;
 	}
 
+	// get a hold of camera
 	Spinnaker::CameraPtr camera = spkr_camera_list[camnum];
 
+	// change the acquisition mode
 	if (camera->IsStreaming())
 		camera->EndAcquisition();
-
 	camera->AcquisitionMode.SetValue(Spinnaker::AcquisitionMode_SingleFrame);
 
+	// capture image
 	camera->BeginAcquisition();
+	Spinnaker::ImagePtr image = camera->GetNextImage(next_image_grab_timeout);
 
-	Spinnaker::ImagePtr image;
-	image = camera->GetNextImage(SPINNAKER_NEXT_IMAGE_WAIT);
-
-	image->Save(filename);
-	image->Release();
+	// save image
+	_save_image(filename, image, nested_dirnames);
 
 	camera->EndAcquisition();
 }
 
 void FlirCameras::capture_images()
 {
-	this->capture_images(".\\data");
+	capture_images(base_directory);
 }
 
-void FlirCameras::capture_images(std::string dirname)
+void FlirCameras::capture_images(string dirname)
+{
+	vector<string> nested_dirnames = { dirname };
+	capture_images(nested_dirnames);
+}
+
+void FlirCameras::capture_images(std::vector<std::string> nested_dirnames)
 {
 	if (!isInitialized()) {
 		logError("Cameras not initialized, cannot capture images.");
 		return;
 	}
 
-	char buf[MY_CHARBUF_SIZE];
+	string filename;
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
-		sprintf_s(buf, "%s\\image_%s.jpeg", dirname.c_str(), camera_names[i].c_str());
-		capture_image(i, buf);
+		filename = camera_names[i] + ".jpeg";
+		capture_image(i, filename, nested_dirnames);
 	}
 }
 
-void FlirCameras::synced_capture_sequence(const long int numimages)
+void FlirCameras::synced_capture_sequence(const unsigned long long numimages, const double framerate, const string trial_name)
 {
 	if (!isInitialized()) {
 		logError("Cameras not initialized, cannot capture synchronized sequence.");
@@ -524,44 +516,66 @@ void FlirCameras::synced_capture_sequence(const long int numimages)
 	if (MY_DEBUG_VERBOSITY)
 		logInfo("Starting synced capture sequence");
 
+	// atomic state variables
+	imagesDoneSaving = false;
+	_stop_continuous_capture = false;
+
+	// variables for running
 	char buf[MY_CHARBUF_SIZE];
 	unsigned int camera_list_size = spkr_camera_list.GetSize();
-	UINT64* time_start = new UINT64[camera_list_size];
+	bool* first_image_captured = new bool(camera_list_size);  // used to capture the first image timepoint
+	for (size_t camera_i = 0; camera_i < camera_list_size; camera_i++)
+		first_image_captured[camera_i] = false;
+	UINT64* time_start = new UINT64[camera_list_size];  // time of the first image
 	Spinnaker::ImagePtr image;
+	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
 
 	logInfo("Starting acquisition.");
 
 	if (reference_cam_ind >= 0)
 		spkr_camera_list[reference_cam_ind]->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
-	for (long int i = 0; i < numimages; i++)
-	{
+	for (unsigned long long frame_num = 0; frame_num < numimages; frame_num++) {
 		if (MY_DEBUG_VERBOSITY > 1) {
-			sprintf_s(buf, "Capturing image %d", i);
+			sprintf_s(buf, "Capturing image %llu", frame_num);
 			logInfo(buf);
 		}
-		for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++)
-		{
-			image = spkr_camera_list[camera_i]->GetNextImage(SPINNAKER_NEXT_IMAGE_WAIT);
-			if (i == 0)
-				time_start[camera_i] = image->GetTimeStamp();
+		for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++) {
+			try {
+				image = spkr_camera_list[camera_i]->GetNextImage(bnigt);
+			}
+			catch (const Spinnaker::Exception& me) {
+				logInfo(me.what());
+				continue;
+			}
 
-			this->_save_image(time_start[camera_i], camera_i, image);
+			if (image.IsValid() && !image->IsIncomplete()) {
+				if (!first_image_captured[camera_i]) {
+					time_start[camera_i] = image->GetTimeStamp();
+					first_image_captured[camera_i] = true;
+				}
+
+				this->_save_image(time_start[camera_i], this->base_directory, camera_names[camera_i], trial_name, image);
+
+				if (MY_DEBUG_VERBOSITY > 1) {
+					sprintf_s(buf, "Image %llu captured", frame_num);
+					logInfo(buf);
+				}
+			}
 		}
-		if (MY_DEBUG_VERBOSITY > 1) {
-			sprintf_s(buf, "Image %d captured", i);
-			logInfo(buf);
-		}
+		if (_stop_continuous_capture.load())
+			break;
 	}
 	this->_stop_acquisition_all_cameras();
+	imagesDoneSaving = true;
 }
 
 /// <summary>
-/// Captures 'numimages' images or until stopped by _stop_continuous_capture. 
+/// Attempts to capture 'numimages' images or until stopped by _stop_continuous_capture. Saves images in threads.
 /// </summary>
 /// <param name="numimages">Number of images to capture</param>
 /// <param name="framerate">Framerate</param>
 /// <param name="make_csv">If true, make a CSV for each camera with framenumbers and global and local timestamps</param>
-void FlirCameras::synced_capture_sequence_async(const long int numimages, const double framerate, const bool make_csv)
+void FlirCameras::synced_capture_sequence_async(const unsigned long long numimages, const double framerate, const string trial_name, const bool make_csv)
 {
 	if (!isInitialized()) {
 		logError("Cameras not initialized, cannot capture sequence.");
@@ -570,39 +584,49 @@ void FlirCameras::synced_capture_sequence_async(const long int numimages, const 
 
 	if (MY_DEBUG_VERBOSITY)
 		logInfo("Starting continuous synced capture sequence");
+	
+	// atomic state variables
 	_stop_continuous_capture.store(false);
 	imagesDoneSaving.store(false);
 
+	// local variables
 	char buf[MY_CHARBUF_SIZE];
-	unsigned long int frame_num = 0;
 	unsigned int camera_list_size = spkr_camera_list.GetSize();
-	UINT64* time_start = new UINT64[camera_list_size];
-	//Spinnaker::ImagePtr image;
-	UINT64 spinnaker_next_image_wait = (UINT64)(2 * 1000 / framerate);
-	if (spinnaker_next_image_wait <= SPINNAKER_NEXT_IMAGE_WAIT)
-		spinnaker_next_image_wait = SPINNAKER_NEXT_IMAGE_WAIT;
+	bool* first_image_captured = new bool(camera_list_size);  // used to capture the first image timepoint
+	for (size_t camera_i = 0; camera_i < camera_list_size; camera_i++)
+		first_image_captured[camera_i] = false;
+	UINT64* time_start = new UINT64[camera_list_size];  // time of the first image
+	Spinnaker::ImagePtr image;
+	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
 
-	sprintf_s(buf, "Cameras starting continuous recording trial %d", trial_num.load());
+	std::vector<std::thread*> saving_threads;  // threads that keep images
+	// local variables for CSV saving - no need to allocate if not exporting
+	std::vector<std::vector<UINT64>>* time_stamps;
+	std::vector<std::vector<UINT64>>* frame_ids;
+	std::vector<std::vector<UINT64>>* time_stamps_global;
+	if (make_csv) {
+		time_stamps = new std::vector<std::vector<UINT64>>(camera_list_size);
+		frame_ids = new std::vector<std::vector<UINT64>>(camera_list_size);
+		time_stamps_global = new std::vector<std::vector<UINT64>>(camera_list_size);
+	}
+
+	sprintf_s(buf, "Cameras starting continuous recording trial %d", trial_name);
 	logInfo(buf);
-	std::vector<std::thread*> saving_threads;
-	std::vector<std::vector<UINT64>> time_stamps(camera_list_size);
-	std::vector<std::vector<UINT64>> frame_ids(camera_list_size);
-	std::vector<std::vector<UINT64>> time_stamps_global(camera_list_size);
 
+	// trigger
 	if (reference_cam_ind >= 0)
 		spkr_camera_list[reference_cam_ind]->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
-	for (size_t i = 0; i < numimages; i++)
+	for (unsigned long long frame_num = 0; frame_num < numimages; frame_num++)
 	{
 		if (MY_DEBUG_VERBOSITY > 1) {
-			sprintf_s(buf, "Capturing image %d", frame_num);
+			sprintf_s(buf, "Capturing image %llu", frame_num);
 			logInfo(buf);
 		}
 		for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++)
 		{
-			Spinnaker::ImagePtr image;
 			try
 			{
-				image = spkr_camera_list[camera_i]->GetNextImage(spinnaker_next_image_wait);
+				image = spkr_camera_list[camera_i]->GetNextImage(bnigt);
 			}
 			catch (const Spinnaker::Exception& me)
 			{
@@ -611,35 +635,42 @@ void FlirCameras::synced_capture_sequence_async(const long int numimages, const 
 			}
 
 			if (image.IsValid() && !image->IsIncomplete()) {
-				if (frame_num == 0)
+				if (!first_image_captured[camera_i]) {
 					time_start[camera_i] = image->GetTimeStamp();
+					first_image_captured[camera_i] = true;
+				}
 
 				if (make_csv) {
-					time_stamps[camera_i].push_back(image->GetTimeStamp());
-					frame_ids[camera_i].push_back(image->GetFrameID());
-					time_stamps_global[camera_i].push_back(Times::getCurrentTimeInMilliSecs());
+					(*time_stamps)[camera_i].push_back(image->GetTimeStamp());
+					(*frame_ids)[camera_i].push_back(image->GetFrameID());
+					(*time_stamps_global)[camera_i].push_back(Times::getCurrentTimeInMilliSecs());
 				}
 
-				saving_threads.push_back(new std::thread(&FlirCameras::_save_image, this, 
-					time_start[camera_i], camera_i, image));
+				// requesting a specific overload of _save_image
+				const auto& threadfunc = static_cast<void(*)(const UINT64, const string, const string, const string, Spinnaker::ImagePtr)>(FlirCameras::_save_image);
 
-				if (MY_DEBUG_VERBOSITY > 1) {
-					sprintf_s(buf, "Image %ld captured", frame_num);
-					logInfo(buf);
-				}
-				frame_num++;
+				// starting a saving thread
+				saving_threads.push_back(new std::thread(threadfunc, this,
+					time_start[camera_i], this->base_directory, camera_names[camera_i], trial_name, image));
+
 			}
-			else
+			else 
 				image->Release();
 		}
 
-		if (_stop_continuous_capture.load())
+		if (MY_DEBUG_VERBOSITY > 1) {
+			sprintf_s(buf, "Image %llu capture attempt finished", frame_num);
+			logInfo(buf);
+		}
+
+		if (_stop_continuous_capture)
 			break;
+
 	}
 
 	// export CSVs with time and frame numbers
 	if (make_csv)
-		_save_timestamps_to_csv(camera_list_size, frame_ids, time_stamps, time_start, time_stamps_global);
+		_save_timestamps_to_csv_all_cameras(trial_name, *frame_ids, *time_stamps, time_start, *time_stamps_global);
 
 	// close saving threads
 	for (size_t i = saving_threads.size(); i > 0; i--)
@@ -662,78 +693,16 @@ void FlirCameras::synced_capture_sequence_async(const long int numimages, const 
 }
 
 /// <summary>
-/// Captures until interrupted by _stop_continuous_capture or m_stop. 
-///	Same as synced_capture_sequence(const long int numimages), but saves images in threads.
+/// Attempts to capture images until stopped by _stop_continuous_capture. Saves images in threads.
 /// </summary>
-void FlirCameras::synced_capture_sequence_async()
+/// <param name="framerate">Framerate</param>
+/// <param name="make_csv">If true, make a CSV for each camera with framenumbers and global and local timestamps</param>
+void FlirCameras::synced_capture_sequence_async(const double framerate, const std::string trial_name, const bool make_csv)
 {
-	if (!isInitialized()) {
-		logError("Cameras not initialized, cannot capture sequence.");
-		return;
-	}
-
-	if (MY_DEBUG_VERBOSITY)
-		logInfo("Starting continuous synced capture sequence");
-	_stop_continuous_capture.store(false);
-
-	char buf[MY_CHARBUF_SIZE];
-	unsigned long int frame_num = 0;
-	unsigned int camera_list_size = spkr_camera_list.GetSize();
-	UINT64* time_start = new UINT64[camera_list_size];
-	Spinnaker::ImagePtr image;
-
-	sprintf_s(buf, "Cameras starting continuous recording trial %d", trial_num.load());
-	logInfo(buf);
-	std::vector<std::thread*> saving_threads;
-
-	if (reference_cam_ind>=0)
-		spkr_camera_list[reference_cam_ind]->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
-	while (!_stop_continuous_capture.load() && !m_stop.load())
-	{
-		if (MY_DEBUG_VERBOSITY) {
-			sprintf_s(buf, "Capturing image %d", frame_num);
-			logInfo(buf);
-		}
-		for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++)
-		{
-			image = spkr_camera_list[camera_i]->GetNextImage(SPINNAKER_NEXT_IMAGE_WAIT);
-			if (frame_num == 0)
-				time_start[camera_i] = image->GetTimeStamp();
-
-			if (!image->IsIncomplete()) {
-				saving_threads.push_back(new std::thread(&FlirCameras::_save_image, this, 
-					time_start[camera_i], camera_i, image));
-			}
-			else
-				image->Release();
-		}
-		if (MY_DEBUG_VERBOSITY) {
-			sprintf_s(buf, "Image %ld captured", frame_num);
-			logInfo(buf);
-		}
-		frame_num++;
-	}
-
-	this->_stop_acquisition_all_cameras();
-
-	for (size_t i = saving_threads.size(); i > 0; i--)
-	{
-		if (MY_DEBUG_VERBOSITY) {
-			sprintf_s(buf, "Closing %zu thread", i-1);
-			logInfo(buf);
-		}
-		saving_threads[i-1]->join();
-		delete saving_threads[i-1];
-		if (MY_DEBUG_VERBOSITY) {
-			sprintf_s(buf, "Closed %zu thread", i-1);
-			logInfo(buf);
-		}
-	}
-
-	imagesDoneSaving.store(true);
-
+	synced_capture_sequence_async(ULLONG_MAX, framerate, trial_name, make_csv);
 }
 
+// TODO fix
 void FlirCameras::capture_sequence_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate)
 {
 	if (!isInitialized()) {
@@ -769,7 +738,7 @@ void FlirCameras::capture_sequence_one_camera(const unsigned int camnum, const u
 	// init
 	UINT64 spinnaker_next_image_wait;
 	if (framerate <= 0)
-		spinnaker_next_image_wait = SPINNAKER_NEXT_IMAGE_WAIT;
+		spinnaker_next_image_wait = next_image_grab_timeout;
 	else
 		spinnaker_next_image_wait = (UINT64)(2 * 1000 / framerate);
 	this->_stop_acquisition_all_cameras();
@@ -850,26 +819,42 @@ void FlirCameras::capture_sequence_one_camera(const unsigned int camnum, const u
 	imagesDoneSaving.store(true);
 }
 
-void FlirCameras::set_framerate(const double fr)
+/// <summary>
+/// Sets framerate to each camera.
+/// Individualized return because can fail at setting a single camera
+/// </summary>
+/// <param name="fr"></param>
+/// <returns>Returns a list of cameras that could not set the framerate. If returned first element is negative, not initialized.</returns>
+vector<int> FlirCameras::set_framerate(const double fr)
 {
+	vector<int> answ;
 	if (!isInitialized()) {
 		logError("Cameras not initialized, cannot set framerate.");
-		return;
+		answ.push_back(-1);
+		return answ;
 	}
 
 	double buf;
 	char bufs[MY_CHARBUF_SIZE];
-	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
-	{
+	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++) {
+		// check against the max
 		buf = spkr_camera_list[i]->AcquisitionFrameRate.GetMax();
-		if (fr <= buf) {
+		if (fr > buf) {
+			answ.push_back(i);
+		}
+		else {
 			buf = fr;
 		}
+
+		// set
 		spkr_camera_list[i]->AcquisitionFrameRateEnable.SetValue(true);
 		spkr_camera_list[i]->AcquisitionFrameRate.SetValue(buf);
+
+		// log
 		sprintf_s(bufs, "Camera framerate set to %f", buf);
 		logInfo(bufs);
 	}
+	return answ;
 }
 
 void FlirCameras::set_exposure_auto_continuous()
@@ -1054,7 +1039,7 @@ void FlirCameras::set_default_settings()
 	this->set_gain(10.0);
 	this->set_trigger_mode_off();
 	this->set_acquisition_mode_continuous();
-	//this->set_pixelformat_rg8();
+	this->set_pixelformat_rg8();
 }
 
 int FlirCameras::set_sync_settings(const double framerate)
@@ -1094,6 +1079,7 @@ int FlirCameras::set_sync_settings(const double framerate)
 
 	this->set_acquisition_mode_continuous();
 
+	// will not acquire images until the trigger is set to off on reference camera
 	this->_start_acquisition_all_cameras();
 
 	if (MY_DEBUG_VERBOSITY)

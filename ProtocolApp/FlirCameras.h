@@ -7,6 +7,7 @@
 #pragma once
 
 #include <windows.h>
+#include <limits.h>
 #include <atomic>
 #include <stdio.h>
 #include <conio.h>
@@ -26,19 +27,18 @@
 #pragma comment(lib, "Spinnaker_v140.lib")
 #endif
 
-#ifndef MY_DEBUG_VERBOSITY
-#define MY_DEBUG_VERBOSITY 0
-#endif  // MY_DEBUG_VERBOSITY
-
-#define MY_CHARBUF_SIZE 1000
-#define SPINNAKER_NEXT_IMAGE_WAIT 500
 
 
 class FlirCameras
 {
 	public:
-		// access variables
-		atomic<bool> imagesDoneSaving;
+		// settings variables
+		atomic<bool> imagesDoneSaving = false;
+		std::string base_directory = "./";
+		long int next_image_grab_timeout = 500;  // ms
+
+		// data
+		std::vector<std::string> camera_names;
 
 		// init deinit
 		FlirCameras();
@@ -48,6 +48,7 @@ class FlirCameras
 		void release();
 		bool isInitialized();
 
+		// reference camera API
 		int set_reference_camera(const std::string serial);
 		int set_reference_camera(const char* serial);
 		int set_reference_camera(const int serial);
@@ -57,33 +58,53 @@ class FlirCameras
 		int get_reference_camera_index();
 		std::string get_reference_camera();
 
-		// accessing internal structures
+		// accessing private structures
 		unsigned int get_number_of_cameras();
 
-		// capture
-		CString get_camera_trial_dirname(const char* camera_name);
-
+		//-------- capture - ALL need cameras initialized
 		void capture_image(const unsigned int camnum);
-		void capture_image(const unsigned int camnum, const char* filename);
+		void capture_image(const unsigned int camnum, const std::string filename, std::vector<std::string> nested_dirnames);
 
+		// captures into base directory
 		void capture_images();
+		// evokes the vector overload with one element vector
 		void capture_images(std::string dirname);
+		void capture_images(std::vector<std::string> nested_dirnames);
 
-		void synced_capture_sequence(const long int numimages);
-		void synced_capture_sequence_async(const long int numimages, const double framerate, const bool make_csv=false);
-		void synced_capture_sequence_async();
+		// capture from all cameras using trial-based filenaming and directory structure, see _save_image overloads
+		// all of these need set_sync_settings run beforehand to run
+		// capture and save in the same thread
+		void synced_capture_sequence(const unsigned long long numimages, const double framerate, 
+			const std::string trial_name="");
+		void synced_capture_sequence_async(const unsigned long long numimages, const double framerate, 
+			const std::string trial_name = "", const bool make_csv=false);
+		void synced_capture_sequence_async(const double framerate, const std::string trial_name="", 
+			const bool make_csv=false);
+
 		void capture_sequence_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate);
 
-		// settings -- individual
-		void set_framerate(const double fr);
+
+		//-------- run and stop cameras 
+		// need the cameras to be initialized before running
+		virtual void stop();
+		virtual void stop_continuous_capture();
+		virtual void start_continuous_trial();
+
+		// settings -- sets
+		void set_default_settings();
+		int set_sync_settings(const double framerate);
+
+		//-------- settings -- individual
+		// framerate
+		std::vector<int> set_framerate(const double fr);
 
 		void set_exposure_auto_continuous();
 		void set_exposure_time(const double time);
-		int set_exposure(const string exposure);
+		int set_exposure(const std::string exposure);
 
 		void set_gain_auto();
 		void set_gain(const double gain);
-		int set_gain(const string gain);
+		int set_gain(const std::string gain);
 
 		void set_trigger_mode_on();
 		void set_trigger_mode_off();
@@ -93,64 +114,67 @@ class FlirCameras
 		void set_acquisition_mode_multiframe(const int numimages);
 
 		void set_pixelformat_rg8();
-
-		// settings -- sets
-		void set_default_settings();
-		int set_sync_settings(const double framerate);
-
-		// runstop -- need the cameras to be initialized before running
-		virtual void run(double framerate, double gain, double exposure_time);
-		virtual void stop();
-		virtual void stop_continuous_capture();
-		virtual void start_continuous_trial();
-
-		// data
-		std::vector<std::string> camera_names;
-		atomic<unsigned int> trial_num;
-
-		// directory and storage management
-		void set_base_directory(const std::string s);
-
-		// run a trial
-		virtual void run_trial(const int numframes, const double framerate);
-
 	private:
-		atomic<bool> _bIsInitialized;
+		atomic<bool> _bIsInitialized = false;
+		// control variables set through functions
+		atomic<bool> m_stop = false;
+		atomic<bool> _stop_continuous_capture = false;
+		atomic<bool> _start_continuous_capture = false;
 
 		// Spinnaker controls
 		Spinnaker::SystemPtr spkr_system;
 		Spinnaker::CameraList spkr_camera_list;
 
-		// reference
-		int reference_cam_ind;
-		std::string reference_cam_serial;
+		// reference camera
+		int reference_cam_ind = -1;
+		std::string reference_cam_serial = "";
 
-		// directory and storage
-		std::string base_directory;
+		// dump of timestamps to one file
+		static void _save_timestamps_to_csv(const std::string filename, 
+			const std::vector<UINT64> frame_ids, const std::vector<UINT64 > time_stamps, 
+			const UINT64 time_start, const std::vector<UINT64> time_stamps_global);
+		// dump of timestamp series from all cameras
+		void _save_timestamps_to_csv_all_cameras(const std::string trial_name,
+			const std::vector<std::vector<UINT64>> frame_ids, const std::vector<std::vector<UINT64>> time_stamps, 
+			const UINT64* time_start, const std::vector<std::vector<UINT64>> time_stamps_global);
+		// dump of timestamp series from one camera
+		void _save_timestamps_to_csv_one_camera(
+			const std::vector<std::string> nested_dirnames, const std::string camera_name,
+			const std::vector<UINT64> frame_ids, const std::vector<UINT64> time_stamps, 
+			const UINT64 time_start, const std::vector<UINT64> time_stamps_global);
 
-		std::string _get_trial_name();
-		void _make_trial_dir();
-		void _make_camera_dirs();
-
-		void _prepare_dirs_for_capture();
-
-		void _save_timestamps_to_csv(const unsigned int camera_list_size, const std::vector<std::vector<UINT64>> frame_ids, const std::vector<std::vector<UINT64>> time_stamps, const UINT64* time_start, const std::vector<std::vector<UINT64>> time_stamps_global);
-		void _save_timestamps_to_csv(const unsigned int camnum, const char* dirname, const std::vector<UINT64> frame_ids, const std::vector<UINT64> time_stamps, const UINT64 time_start);
-
-		// images handling
-		virtual void _save_image(const UINT64 time_start, const unsigned int camera_i, Spinnaker::ImagePtr image);
-		virtual void _save_image_d(const UINT64 time_start, const unsigned int camera_i, Spinnaker::ImagePtr image, const char* dirname);
+		//-------- images handling
+		// saves to a file-directory structure for trials. Thread-safe
+		static void _save_image(const UINT64 time_start, const std::string base_directory, 
+			const std::string camera_name, const std::string trial_name, Spinnaker::ImagePtr image);
+		// Evokes the overload with vector. Dirname should be a single directory, or with all intermediate existing. Thread safe
+		static void _save_image(const std::string filename, Spinnaker::ImagePtr image, const std::string dirname = "");
+		// Saves an image in the desired folder with provided filename and handles exceptions. Thread safe
+		static void _save_image(const std::string filename, Spinnaker::ImagePtr image, 
+			const std::vector<std::string> nested_dirnames = {});
 
 		// assorted functions
 		void _set_camera_names();
 
 		void _init_all_cameras();
 
+		// settings
 		void _start_acquisition_all_cameras();
 		void _stop_acquisition_all_cameras();
 
-		// control variables set through functions
-		atomic<bool> m_stop;
-		atomic<bool> _stop_continuous_capture;
-		atomic<bool> _start_continuous_capture;
+		//-------- STATIC functions
+		static std::string _nestedDirnamesToString(const std::vector<std::string> nested_dirnames);
+		// within-base folder trial folder structure
+		static std::vector<std::string> _trialCameraDirectoryOrder(const std::string base_directory, 
+			const std::string camera_name, const std::string trial_name);
+		// common function that handles exceptions if wanted
+		static int _createDirectory(const std::string dirname, const bool reportExistsCreation=true);
+		// create a series of nested directories
+		static int _createDirectory(const std::vector<std::string> nested_dirnames, const bool reportExistsCreation = true);
+		// generic filename for a saved image file
+		static std::string _imageFilename(const std::string camera_name, const double time, const uint64_t id, 
+			const std::string ext = ".jpeg");
+
+		// calculate the next image grab timeout based on framerate and next_image_grab_timeout
+		UINT64 estimate_best_next_image_grab_timeout(const double framerate=0);
 };

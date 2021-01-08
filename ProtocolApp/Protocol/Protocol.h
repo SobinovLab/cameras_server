@@ -1,10 +1,7 @@
 /*********************************************************************
 *
 * Description:
-*    This class manages a Protocol:
-*        by generating a sequence of trials 
-*        by managing the data from/to GUI
-*        by managing the electronic devices involved in the protocol
+*    This class manages a Protocol
 *
 *********************************************************************/
 //#pragma once

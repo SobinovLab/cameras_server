@@ -1,6 +1,9 @@
 #include "stdafx.h"
 #include "Times.h"
 
+using namespace std;
+using namespace chrono;
+
 steady_clock::time_point Times::getCurrentTime()
 {
     return steady_clock::now();

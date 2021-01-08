@@ -1,5 +1,7 @@
 #include "Logger.h"
 
+using namespace std;
+
 /**
 * Date and time format strings
 */
