@@ -3,6 +3,8 @@
 
 #include "ProtocolAppDlg.h"
 
+using namespace std;
+
 constexpr auto ENABLED = true;
 constexpr auto DISABLED = false;
 
@@ -24,6 +26,8 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_SERVER_PORT_EDT, m_protocol.params.cs_port);
 	DDX_Text(pDX, IDC_FRAMERATE_EDT, m_protocol.params.cs_framerate);
 	DDX_Text(pDX, IDC_PERIOD_EDT, m_protocol.params.cs_recordingPeriod);
+
+	DDX_Text(pDX, IDC_TRIAL_NUMBER_EDT, m_protocol.params.trialNum);
 
 	// camera list
 	DDX_Control(pDX, IDC_CAMERAS_LST, m_cameraLstCtrl);
@@ -202,8 +206,6 @@ int CProtocolAppDlg::updateProtocolParameters()
 		return -2;
 	}
 
-	m_protocol.setWorkingDirectory();
-
 	return 0;
 }
 
@@ -254,8 +256,7 @@ void CProtocolAppDlg::setCurrentTrial(int currentTrial)
 	nTrialsConverted.Format(_T("%03d"), currentTrial);
 	m_currentTrialCtrl.SetWindowText(nTrialsConverted);
 
-	// send to cameras
-	m_protocol.setCurrentTrial(currentTrial);
+	// TODO
 }
 
 //////////////// ENABLE and DISABLE parts of interface based on current state
@@ -474,28 +475,24 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 	m_serverPresetCtrl.GetLBText(m_serverPresetCtrl.GetCurSel(), selectedText);
 
 	if (selectedText == _T("PC1 (local)")) {
-		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
+		m_protocol.params.outputFolder = "D:/camera_data/";
 		m_protocol.params.cs_serverIp = "localhost";
 		m_protocol.params.cs_port = 63874;
 	}
 	else if (selectedText == _T("PC2")) {
-		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
+		m_protocol.params.outputFolder = "D:/camera_data/";
 		m_protocol.params.cs_serverIp = "205.208.87.188";
 		m_protocol.params.cs_port = 63874;
 	}
 	else if (selectedText == _T("PC3")) {
-		m_protocol.setWorkingDirectory(std::string("D:/camera_data/"));
+		m_protocol.params.outputFolder = "D:/camera_data/";
 		m_protocol.params.cs_serverIp = "205.208.63.128";
 		m_protocol.params.cs_port = 63874;
 	}
 	else if (selectedText == _T("Anton")) {
-		m_protocol.setWorkingDirectory(std::string("E:/camera_data/"));
+		m_protocol.params.outputFolder = "E:/camera_data/";
 		m_protocol.params.cs_serverIp = "localhost";
 		m_protocol.params.cs_port = 63874;
-		if (m_protocol.isCamerasInit() && m_protocol.getCameraNames().size() < 2) {
-			m_protocol.setReferenceCameraIndex(0);
-			this->setReferenceCameraText(0);
-		}
 		m_protocol.params.cs_framerate = 20;
 		m_protocol.params.cs_recordingPeriod = 5;
 	}

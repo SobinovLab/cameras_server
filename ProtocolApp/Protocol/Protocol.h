@@ -17,9 +17,6 @@
 #include "FlirCameras.h"
 #include "CameraServer.h"
 
-using namespace std;
-using namespace chrono;
-
 class Protocol
 {
 	public:
@@ -27,16 +24,15 @@ class Protocol
 		Protocol();
 		virtual ~Protocol();
 
-		//-------- camera interface
+		//-------- camera buttons interface
 		// init-release
 		int initCameras();
 		int releaseCameras();
-		bool isCamerasInit();
-		atomic<bool> capturing;
+		std::atomic<bool> capturing = false;
 
 		//-------- GUI
-		vector<string> getCameraNames();
-		void setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop);
+		std::vector<std::string> getCameraNames();
+		void setRecordingControls(std::vector<CWnd*>* start, std::vector<CWnd*>* stop);
 		void enableStartRecordingButtons(bool enable);  // TODO these will be called from protocol functions when recording starts and stops
 		void enableStopRecordingButtons(bool enable);
 
@@ -46,44 +42,42 @@ class Protocol
 		int getReferenceCameraIndex();
 
 		// working directory - storage location TODO remanage
-		string getWorkingDirectory();
-		void setWorkingDirectory(const experimental::filesystem::path dirname);
-		void setWorkingDirectory(const string dirname);
-		void setWorkingDirectory();
-
-		// TODO trim?
-		void setCurrentTrial(int currentTrial);
+		std::vector<std::string> processWorkingDirectory();
 
 		int setCameraParameters();
 
 		// recording control
-		int captureSingleFrame();
-		int runTrial();
-		virtual void breakTrial();
-		int captureSingleCamera(const int camnum);
+		int launchCaptureSingleFrame();
+		void captureSingleFrame();
+		// attempts to run a trial in a separate process and checks if one is already running
+		int launchTrial(const int trialNum);
+		void runTrial(const int trialNum);
+
+		int launchCaptureSingleCamera(const int camnum);
+		void captureSingleCamera(const int camnum);
+
+		void breakTrial();
 
 		//-------- Server
 		void setServerGui(CEdit* statusCtrl, CEdit* logCtrl);
 		void startServer();
 		void stopServer();
 	private:
-		// directories
-		experimental::filesystem::path workingDirectory;
-		CString timecodedDir;
+		std::string timecodedDirname;
 
 		//-------- GUI
-		vector<CWnd*>* _startRecordingControls;
-		vector<CWnd*>* _stopRecordingControls;
+		std::vector<CWnd*>* _startRecordingControls;
+		std::vector<CWnd*>* _stopRecordingControls;
 
 		//-------- cameras API
 		FlirCameras _cameras;
-		std::thread* flir_cameras_thread;
+		std::thread* capturingThread;  // used for running a continuous capture
 
 		//-------- server
 		std::thread* cameraServerThread;
 		std::thread* cameraServerMonitorThread;
-		atomic<bool> stopCsm;
-		virtual void cameraServerMonitor(CameraServerUpdates* csu);
+		std::atomic<bool> stopCsm;
+		void cameraServerMonitor(CameraServerUpdates* csu);
 		CameraServer m_cameraServer;
 		bool isCameraServerRunning();
 };

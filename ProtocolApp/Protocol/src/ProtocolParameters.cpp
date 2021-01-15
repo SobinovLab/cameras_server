@@ -1,5 +1,7 @@
 #include "ProtocolParameters.h"
 
+using namespace std;
+
 ProtocolParameters::ProtocolParameters()
 {
 	init();
@@ -7,8 +9,6 @@ ProtocolParameters::ProtocolParameters()
 
 ProtocolParameters::ProtocolParameters(const ProtocolParameters & protocolParams)
 {
-	//this->maxWaitTime = protocolParams.maxWaitTime;
-	//this->framerate = protocolParams.framerate;
 	this->exposure = protocolParams.exposure;
 	this->gain = protocolParams.gain;
 	this->outputFolder = protocolParams.outputFolder;
@@ -26,15 +26,16 @@ ProtocolParameters::~ProtocolParameters()
 
 void ProtocolParameters::init()
 {
-	//maxWaitTime = 10000; //msec
-	//framerate = 100;
 	exposure = "2500";
 	gain = "20";
 	outputFolder = "./data/";
 
 	cs_serverIp = "localhost";
-	cs_port = 63874;  // or 63875
+	cs_port = 63874;
 	cs_framerate = 50;
 	cs_recordingPeriod = 10;
+
+	trialNum = 0;
+
 	cs_presets = {"PC1 (local)", "PC2", "PC3", "Anton"};
 }

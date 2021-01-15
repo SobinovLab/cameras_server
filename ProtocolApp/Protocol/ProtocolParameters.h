@@ -12,11 +12,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include "Logger.h"
 
-constexpr auto TEXTURE_CSV_FILE = "./configuration/textures.csv";
-
-using namespace std;
 
 class ProtocolParameters
 {
@@ -38,7 +34,9 @@ class ProtocolParameters
 		double cs_framerate;
 		double cs_recordingPeriod;
 
-		vector<CString> cs_presets;
+		int trialNum;
+
+		std::vector<CString> cs_presets;
 
 		virtual void init();
 

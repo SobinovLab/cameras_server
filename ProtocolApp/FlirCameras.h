@@ -119,6 +119,13 @@ class FlirCameras
 		void set_acquisition_mode_multiframe(const int numimages);
 
 		void set_pixelformat_rg8();
+
+		//-------- STATIC functions
+		static std::string nestedDirnamesToString(const std::vector<std::string> nested_dirnames);
+		// common function that handles exceptions if wanted
+		static int createDirectory(const std::string dirname, const bool reportExistsCreation = true);
+		// create a series of nested directories
+		static int createDirectory(const std::vector<std::string> nested_dirnames, const bool reportExistsCreation = true);
 	private:
 		std::atomic<bool> _bIsInitialized = false;
 		// control variables set through functions
@@ -166,20 +173,13 @@ class FlirCameras
 		void _start_acquisition_all_cameras();
 		void _stop_acquisition_all_cameras();
 
-		//-------- STATIC functions
-		static std::string _nestedDirnamesToString(const std::vector<std::string> nested_dirnames);
-		// within-base folder trial folder structure
-		static std::vector<std::string> _trialCameraDirectoryOrder(const std::string base_directory, 
+		//-------- STATIC
+		static std::vector<std::string> _trialCameraDirectoryOrder(const std::string base_directory,
 			const std::string camera_name, const std::string trial_name);
-		// common function that handles exceptions if wanted
-		static int _createDirectory(const std::string dirname, const bool reportExistsCreation=true);
-		// create a series of nested directories
-		static int _createDirectory(const std::vector<std::string> nested_dirnames, const bool reportExistsCreation = true);
-		// generic filename for a saved image file
-		static std::string _imageFilename(const std::string camera_name, const double time, const uint64_t id, 
+		static std::string _imageFilename(const std::string camera_name, const double time, const uint64_t id,
 			const std::string ext = ".jpeg");
 		// default image filename from structures and class instances
-		static std::string _imageFilename(const std::string camera_name, const Spinnaker::ImagePtr image, 
+		static std::string _imageFilename(const std::string camera_name, const Spinnaker::ImagePtr image,
 			const UINT64 time_start);
 
 		// calculate the next image grab timeout based on framerate and next_image_grab_timeout

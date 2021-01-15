@@ -1,29 +1,26 @@
 #include "Protocol.h"
 
+using namespace std;
+
 constexpr auto DATA_FOLDER = "./data";
 
 Protocol::Protocol()
 {
-	capturing = false;
-	// TODO prob not the best spot? Seprate folder for logger?
-	this->setWorkingDirectory(string(DATA_FOLDER));
+	timecodedDirname = string("experiment_") + Times::getFormattedDateTime();
 }
 
 Protocol::~Protocol()
 {
+
 }
 
 int Protocol::initCameras()
 {
-	if (isCamerasInit()) {  // should not be happening
+	if (_cameras.isInitialized()) {  // should not be happening
 		releaseCameras();
 	}
 
 	int answ = 0;
-
-	// TODO change directory to be smarter and different gui-integration
-	// set directory for cameras to work in with timecode
-	timecodedDir.Format("experiment_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
 
 	// init cameras
 	_cameras.init();  // sets no reference camera
@@ -40,17 +37,13 @@ int Protocol::initCameras()
 
 int Protocol::releaseCameras()
 {
-	if (capturing.load()) {
-		// TODO: stop _any_ capturing or wait until the capturing stops
-		breakTrial();
-	}
-	_cameras.release();
-	return 0;
-}
+	breakTrial();
 
-bool Protocol::isCamerasInit()
-{
-	return _cameras.isInitialized();
+	_cameras.waitUntilImagesFinishSaving();
+
+	_cameras.release();
+
+	return 0;
 }
 
 vector<string> Protocol::getCameraNames()
@@ -93,37 +86,21 @@ int Protocol::getReferenceCameraIndex()
 	return _cameras.get_reference_camera_index();
 }
 
-string Protocol::getWorkingDirectory()
+std::vector<std::string> Protocol::processWorkingDirectory()
 {
-	return this->workingDirectory.string();
-}
+	std::vector<std::string> nested_dirnames;
+	for (auto e : experimental::filesystem::path(string(params.outputFolder)))
+		nested_dirnames.push_back(e.string());
 
-void Protocol::setWorkingDirectory(const experimental::filesystem::path dirname)
-{
-	this->workingDirectory = dirname;
-	this->params.outputFolder = dirname.c_str();
+	// timecoded experimental folder
+	nested_dirnames.push_back(timecodedDirname);
 
-	CreateDirectory(dirname.string().c_str(), NULL);
-}
-
-void Protocol::setWorkingDirectory(const string dirname)
-{
-	this->setWorkingDirectory(experimental::filesystem::path(dirname));
-}
-
-void Protocol::setWorkingDirectory()
-{
-	this->setWorkingDirectory(std::string(params.outputFolder));
-}
-
-void Protocol::setCurrentTrial(int currentTrial)
-{
-	_cameras.trial_num.store(currentTrial);
+	return nested_dirnames;
 }
 
 int Protocol::setCameraParameters()
 {
-	if (!isCamerasInit())
+	if (!_cameras.isInitialized())
 	{
 		logInfo("Could not set camera parameters. Cameras not init.");
 		return -1;
@@ -138,102 +115,145 @@ int Protocol::setCameraParameters()
 	return 0;
 }
 
-int Protocol::captureSingleFrame()
+int Protocol::launchCaptureSingleFrame()
 {
-	if (isCamerasInit()) {
+	if (_cameras.isInitialized()) {
 		if (capturing.load()) {
 			logError("Cannot capture single frame. Capturing already in progress.");
 			return -1;
 		}
 
-		capturing = true;
-		enableStartRecordingButtons(false);
-
-		// make storage directory
-		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
-		_cameras.set_base_directory(d.string().c_str());
-
-		CString buf;
-		buf.Format("single_frame_capture_%s", Logger::currentDateTime(DATE_TIME_FORMAT).c_str());
-		d /= std::string(buf);
-		CreateDirectory(d.string().c_str(), NULL);
-
-		enableStopRecordingButtons(true);
-		_cameras.capture_images(d.string().c_str());
-		enableStopRecordingButtons(false);
-		enableStartRecordingButtons(true);
+		capturingThread = new thread(&Protocol::captureSingleFrame, this);
 	}
 	else {
-		logError("Could not capture single frame. Cameras not initialized.");
+		logError("Cannot capture single frame. Cameras not initialized.");
 		return -2;
 	}
-
-	capturing = false;
 
 	return 0;
 }
 
-// HEREERERERE
-int Protocol::runTrial()
+// assumes cameras are initialized
+void Protocol::captureSingleFrame()
 {
-	if (isCamerasInit()) {
+	capturing = true;
+	enableStartRecordingButtons(false);
+
+	// make and set the base storage directory
+	vector<string> nested_dirnames = processWorkingDirectory();
+	FlirCameras::createDirectory(nested_dirnames);
+	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
+
+	string trialName = string("single_frame_capture_") + Times::getFormattedDateTime();
+	nested_dirnames.push_back(trialName);
+
+	//enableStopRecordingButtons(true);  // -- cannot really be interrupted anyway
+	_cameras.capture_images(nested_dirnames);
+
+	capturing = false;
+	//enableStopRecordingButtons(false);
+	enableStartRecordingButtons(true);
+}
+
+int Protocol::launchTrial(const int trialNum)
+{
+	if (_cameras.isInitialized()) {
 		if (capturing.load()) {
 			logError("Cannot run trial. Capturing already in progress.");
 			return -1;
 		}
 
-		capturing = true;
-		// make storage directory
-		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
-		_cameras.set_base_directory(d.string().c_str());
-
-		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
-		if (numframes < 1)
-			numframes = 1;
-
-		_cameras.set_sync_settings(params.cs_framerate);
-		_cameras.synced_capture_sequence_async(numframes, params.cs_framerate, true);
+		capturingThread = new thread(&Protocol::runTrial, this, &trialNum);
 	}
 	else {
 		logError("Could not run trial. Cameras not initialized.");
 		return -2;
 	}
 
-	capturing = false;
-
 	return 0;
+}
+
+// Assumes cameras are initialized - for parallel threading
+void Protocol::runTrial(const int trialNum)
+{
+	// lock
+	capturing = true;
+	enableStartRecordingButtons(false);
+
+	// make and set the base storage directory
+	vector<string> nested_dirnames = processWorkingDirectory();
+	FlirCameras::createDirectory(nested_dirnames);
+	_cameras.base_directory = params.outputFolder;
+
+	// calculate how many frames need to be captured
+	int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
+	if (numframes < 1)
+		numframes = 1;
+
+	// TODO should be run on PREPARE instead? to synchronize better
+	_cameras.set_synced_capture_settings(params.cs_framerate);
+
+	string trial_name = "trial" + to_string(trialNum);
+
+	enableStopRecordingButtons(true);
+	_cameras.synced_capture_async(numframes, params.cs_framerate, trial_name, true);
+
+	// unlock
+	enableStopRecordingButtons(false);
+	enableStartRecordingButtons(true);
+	capturing = false;
 }
 
 void Protocol::breakTrial()
 {
-	if (isCamerasInit())
-		_cameras.stop_continuous_capture();
+	_cameras.stop_continuous_capture();
 }
 
-int Protocol::captureSingleCamera(const int camnum)
+int Protocol::launchCaptureSingleCamera(const int camnum)
 {
-	// TODO currently breaks
-	return -5;
-
-	if (isCamerasInit()) {
+	if (_cameras.isInitialized()) {
 		if (capturing.load()) {
 			logError("Cannot capture from a single camera. Capturing already in progress.");
 			return -1;
 		}
 
-		// make storage directory
-		experimental::filesystem::path d = workingDirectory / std::string(timecodedDir);
-		_cameras.set_base_directory(d.string().c_str());
-
-		int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
-
-		_cameras.capture_sequence_one_camera(camnum, numframes, (int)params.cs_framerate);
+		capturingThread = new thread(&Protocol::captureSingleCamera, this, &camnum);
 	}
 	else {
 		logError("Could not capture single camera. Cameras not initialized.");
 		return -2;
 	}
+
 	return 0;
+}
+
+// Assumes that cameras are init
+void Protocol::captureSingleCamera(const int camnum)
+{
+	// lock
+	capturing = true;
+	enableStartRecordingButtons(false);
+
+	// make and set the base storage directory
+	vector<string> nested_dirnames = processWorkingDirectory();
+	FlirCameras::createDirectory(nested_dirnames);
+	_cameras.base_directory = params.outputFolder;
+
+	// calculate how many frames need to be captured
+	int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
+	if (numframes < 1)
+		numframes = 1;
+
+	// does not need to run on prepare - only on GUI commands
+	_cameras.set_capture_one_camera_settings(camnum, params.cs_framerate);
+
+	enableStopRecordingButtons(true);
+	_cameras.capture_one_camera(camnum, numframes, params.cs_framerate, true);
+
+	// unlock
+	enableStopRecordingButtons(false);
+	enableStartRecordingButtons(true);
+	capturing = false;
 }
 
 void Protocol::setServerGui(CEdit* statusCtrl, CEdit* logCtrl)
@@ -282,28 +302,30 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 	while (!this->stopCsm.load())
 	{
 		if (csu->framerateUpdate.load()) {
-			params.cs_framerate = csu->framerate.load();
 			csu->framerateUpdate.store(false);
+			// TODO run GUI update here and everywhere
+			params.cs_framerate = csu->framerate.load();
 		}
 
 		if (csu->recordingPeriodUpdate.load()) {
-			params.cs_recordingPeriod = csu->recordingPeriod.load();
 			csu->recordingPeriodUpdate.store(false);
+			params.cs_recordingPeriod = csu->recordingPeriod.load();
 		}
 
 		if (csu->referenceCameraUpdate.load()) {
-			setReferenceCamera(csu->referenceCamera.load());
-			//this->setReferenceCameraText(m_protocol.getReferenceCameraIndex()); // TODO update GUI
 			csu->referenceCameraUpdate.store(false);
+			setReferenceCamera(csu->referenceCamera.load());
+			// TODO update GUI
 		}
 
 		if (csu->outputDirectoryUpdate.load()) {
+			csu->outputDirectoryUpdate.store(false);
 			// NOT IMPLEMENTED
 			//m_protocol.setWorkingDirectory(std::string(csu->outputDirectory.load()));
-			csu->outputDirectoryUpdate.store(false);
 		}
 
 		if (csu->gainUpdate.load()) {
+			csu->gainUpdate.store(false);
 			if (csu->gainType.load() == 1)
 				params.gain = "auto";
 			else {
@@ -311,10 +333,10 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 				buf.Format("%f", csu->gain.load());
 				params.gain = buf;
 			}
-			csu->gainUpdate.store(false);
 		}
 
 		if (csu->exposureUpdate.load()) {
+			csu->exposureUpdate.store(false);
 			if (csu->exposureType.load() == 1)
 				params.exposure = "auto";
 			else {
@@ -322,31 +344,37 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 				buf.Format("%f", csu->exposure.load());
 				params.exposure = buf;
 			}
-			csu->exposureUpdate.store(false);
 		}
 
 		if (csu->prepareRecording.load()) {
 			csu->prepareRecording.store(false);
-			// TODO Init system if not initialized?
+			// TODO: Set sync settings? move from runTrial
 		}
 
 		if (csu->startRecording.load()) {
 			csu->startRecording.store(false);
-			// get the sent trial number and set it here
-			setCurrentTrial(csu->trialNumber.load());
-			// TODO: separate thread
-			// TODO: move the test for capturing and init here to return a response.
-			runTrial();
+			// Tell the master if the launch was successfull. trial runs in a separate thread
+			int answ = launchTrial(csu->trialNumber);
+			csu->success = answ;
+			csu->successUpdate = true;
 		}
 
 		if (csu->captureSingleImage.load()) {
 			csu->captureSingleImage.store(false);
-			captureSingleFrame();
+			int answ = launchCaptureSingleFrame();
+			csu->success = answ;
+			csu->successUpdate = true;
 		}
 
 		if (csu->breakRecording.load()) {
 			csu->breakRecording.store(false);
 			breakTrial();
+		}
+
+		if (csu->doneSavingRequest.load()) {
+			csu->doneSavingRequest = false;
+			csu->success = (int)capturing;
+			csu->successUpdate = true;
 		}
 
 	}
