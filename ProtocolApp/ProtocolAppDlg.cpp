@@ -42,6 +42,7 @@ void CProtocolAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CAPTURE_ONE_CAMERA_BTN, m_captureOneCameraBtn);
 	DDX_Control(pDX, IDC_BREAK_BTN, m_breakBtn);
 	DDX_Control(pDX, IDC_SET_REFERENCE_BTN, m_setReferenceBtn);
+	DDX_Control(pDX, IDC_CHECK_USB3_BTN, m_checkUsb3Btn);
 
 	// runtime edts
 	DDX_Control(pDX, IDC_OUTPUT_FOLDER_EDT, m_outputFolderEdt);
@@ -81,6 +82,7 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_CBN_CLOSEUP(IDC_SERVER_PRESET_CMB, OnServerPresetSelectionChanged)
 	ON_BN_CLICKED(IDC_BREAK_BTN, OnBreakCaptureBtnClicked)
 	ON_BN_CLICKED(IDC_CAPTURE_ONE_CAMERA_BTN, OnCaptureOneCameraBtnClicked)
+	ON_BN_CLICKED(IDC_CHECK_USB3_BTN, OnCheckUsb3BtnClicked)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
@@ -114,12 +116,12 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	// send GUI pointers to the protocol
 	startWnds = new vector<CWnd*> {
 		&m_captureBtn, &m_captureSingleFrameBtn, &m_captureOneCameraBtn, 
-		&m_setReferenceBtn,
+		&m_setReferenceBtn, &m_checkUsb3Btn
 	};
 	stopWnds = new vector<CWnd*> {
 		&m_breakBtn
 	};
-	parameterWnds = new vector<CWnd*>{
+	parameterWnds = new vector<CEdit*>{
 		&m_currentTrialCtrl,
 		&m_gainEdt, &m_exposureEdt, &m_framerateEdt, &m_periodEdt
 	};
@@ -308,7 +310,7 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 
 void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 {
-	if (updateProtocolParameters()) {
+	if (!updateProtocolParameters()) {
 		m_protocol.launchCaptureSingleFrame();
 	}
 }
@@ -330,7 +332,7 @@ void CProtocolAppDlg::OnCaptureOneCameraBtnClicked()
 	}
 
 	// capture
-	if (updateProtocolParameters()) {
+	if (!updateProtocolParameters()) {
 		m_protocol.launchCaptureSingleCamera(buf[0]);
 	}
 }
@@ -353,7 +355,7 @@ void CProtocolAppDlg::OnStopServerBtnClicked()
 
 void CProtocolAppDlg::OnCaptureBtnClicked()
 {
-	if (updateProtocolParameters()) {
+	if (!updateProtocolParameters()) {
 		m_protocol.launchTrial();
 	}
 }
@@ -397,6 +399,28 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 void CProtocolAppDlg::OnBreakCaptureBtnClicked()
 {
 	m_protocol.breakTrial();
+}
+
+void CProtocolAppDlg::OnCheckUsb3BtnClicked()
+{
+	vector<int> res = m_protocol.checkUsb3();
+	if (res.size() > 0) {
+		if (res[0] == -1) {
+			AfxMessageBox(_T("Cameras not initialized."));
+		}
+		else {
+			string buf = "Cameras with serials: ";
+			vector<string> camera_names = m_protocol.getCameraNames();
+			for (int e : res) {
+				buf += camera_names[e] + " ";
+			}
+			buf += "are not connected as USB3, framerate is limited. Release the system, unplug them, plug back in and check again.";
+			AfxMessageBox(buf.c_str());
+		}
+	}
+	else {
+		AfxMessageBox(_T("All cameras initialized as USB3."));
+	}
 }
 
 void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)

@@ -147,7 +147,7 @@ class FlirCameras
 		// dump of timestamp series from all cameras
 		void _save_timestamps_to_csv_all_cameras(const std::string trial_name,
 			const std::vector<std::vector<UINT64>> frame_ids, const std::vector<std::vector<UINT64>> time_stamps, 
-			const UINT64* time_start, const std::vector<std::vector<UINT64>> time_stamps_global);
+			const std::vector<UINT64> time_start, const std::vector<std::vector<UINT64>> time_stamps_global);
 		// dump of timestamp series from one camera
 		void _save_timestamps_to_csv_one_camera(
 			const std::vector<std::string> nested_dirnames, const std::string camera_name,

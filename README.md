@@ -1,5 +1,7 @@
 # Cameras Server
 
+TODO update.
+
 GUI for controlling FLIR cameras.
 
 The control can be local (from the GUI) or through a network connection. The program allows capturing of a single image from a camera, continuous recording from a camera, synchronized recording from multiple cameras.

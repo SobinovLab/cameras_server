@@ -57,7 +57,7 @@ vector<string> Protocol::getCameraNames()
 	return vector<string>(_cameras.camera_names);
 }
 
-void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop, std::vector<CWnd*>* parameters)
+void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop, std::vector<CEdit*>* parameters)
 {
 	_startRecordingControls = start;
 	_stopRecordingControls = stop;
@@ -80,8 +80,17 @@ void Protocol::enableStopRecordingButtons(bool enable)
 
 void Protocol::enableParameterButtons(bool enable)
 {
-	for (auto e : (*_parameterControls)) {
-		e->EnableWindow(enable);
+	// TODO sometimes does not work?
+	// cannot disable these fields while their edits are present? Try removing the Ddxtext?
+	if (enable) {
+		for (auto e : (*_parameterControls)) {
+			e->SetReadOnly(FALSE);
+		}
+	}
+	else {
+		for (auto e : (*_parameterControls)) {
+			e->SetReadOnly(TRUE);
+		}
 	}
 }
 
@@ -103,8 +112,10 @@ int Protocol::getReferenceCameraIndex()
 std::vector<std::string> Protocol::processWorkingDirectory()
 {
 	std::vector<std::string> nested_dirnames;
-	for (auto e : experimental::filesystem::path(string(params.outputFolder)))
-		nested_dirnames.push_back(e.string());
+	for (auto e : experimental::filesystem::path(string(params.outputFolder))) {
+		if (e.string().size() > 1 || !(e.string().front() == '\\' || e.string().front() == '.'))
+			nested_dirnames.push_back(e.string());
+	}
 
 	// timecoded experimental folder
 	nested_dirnames.push_back(timecodedDirname);
@@ -127,6 +138,14 @@ int Protocol::setCameraParameters()
 		return -2;  // problems setting exposure
 
 	return 0;
+}
+
+vector<int> Protocol::checkUsb3()
+{
+	vector<int> answ = _cameras.set_framerate(199);
+	_cameras.set_framerate(params.cs_framerate);
+
+	return answ;
 }
 
 int Protocol::launchCaptureSingleFrame()
@@ -202,7 +221,7 @@ void Protocol::runTrial(const int trialNum)
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
 	FlirCameras::createDirectory(nested_dirnames);
-	_cameras.base_directory = params.outputFolder;
+	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
 
 	// calculate how many frames need to be captured
 	int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
@@ -221,6 +240,7 @@ void Protocol::runTrial(const int trialNum)
 	enableStopRecordingButtons(false);
 	enableStartRecordingButtons(true);
 	enableParameterButtons(true);
+	updateParamsOnGui();  // updating trial #
 	capturing = false;
 }
 
@@ -258,7 +278,7 @@ void Protocol::captureSingleCamera(const int camnum)
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
 	FlirCameras::createDirectory(nested_dirnames);
-	_cameras.base_directory = params.outputFolder;
+	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
 
 	// calculate how many frames need to be captured
 	int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);

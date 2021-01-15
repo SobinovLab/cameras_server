@@ -55,16 +55,16 @@ Logger& operator<<(Logger &logger, const LOG_TYPE logType) {
 	logger.logFile << Times::getCurrentTimeInMilliSecs();
     switch (logType) {
 		case LOG_TYPE::LOG_ERROR:
-            logger.logFile << "[ABORTED]: ";
+            logger.logFile << "[ERROR]: ";
             break;
 		case LOG_TYPE::LOG_WARNING:
             logger.logFile << "[WARNING]: ";
             break;
 		case LOG_TYPE::LOG_INFO:
-			logger.logFile << "[GOOD]: "; 
+			logger.logFile << "[INFO]: "; 
 			break;
         default:
-            logger.logFile << "LOGGER error: LogType has not been recognized";
+            logger.logFile << "[UNKNOWNTYPE]: ";
             break;
     } // sw
     return logger;

@@ -58,7 +58,7 @@ void FlirCameras::_save_timestamps_to_csv(const std::string filename, const std:
 
 void FlirCameras::_save_timestamps_to_csv_all_cameras(const string trial_name,
 	const std::vector<std::vector<UINT64>> frame_ids, const std::vector<std::vector<UINT64>> time_stamps, 
-	const UINT64* time_start, const std::vector<std::vector<UINT64>> time_stamps_global)
+	const std::vector<UINT64> time_start, const std::vector<std::vector<UINT64>> time_stamps_global)
 {
 	for (unsigned int camera_i = 0; camera_i < frame_ids.size(); camera_i++)
 	{
@@ -232,9 +232,10 @@ int FlirCameras::createDirectory(const string dirname, const bool reportExistsCr
 	string buf;
 	int answ = 0;
 
-	// TODO if not a drive? does it matter?
+	// if not a drive
 	int suc = 1;
-	suc = CreateDirectory(dirname.c_str(), NULL);
+	if (dirname.size() > 3 || dirname.size() == 1 || (dirname.size() > 1 && dirname[1] != ':'))
+		suc = CreateDirectory(dirname.c_str(), NULL);
 
 	if (suc) {
 		if (reportExistsCreation) {
@@ -272,9 +273,9 @@ int FlirCameras::createDirectory(const vector<string> nested_dirnames, const boo
 {
 	int answ = 0;
 	string buf = "";
-	for (auto dirname : nested_dirnames) {
-		buf += "/" + dirname;
-		answ = createDirectory(dirname, reportExistsCreation);
+	for (string dirname : nested_dirnames) {
+		buf += dirname + "/";
+		answ = createDirectory(buf, reportExistsCreation);
 		if (answ < 0)
 			break;
 	}
@@ -295,9 +296,9 @@ std::string FlirCameras::_imageFilename(const std::string camera_name, const Spi
 
 UINT64 FlirCameras::estimate_best_next_image_grab_timeout(const double framerate)
 {
-	UINT64 bnigt;
+	UINT64 bnigt = 0;
 	if (framerate > 0)
-		bnigt = (UINT64)(2 * 1000 / framerate);
+		bnigt = (UINT64)((UINT64)2 * (UINT64)1000 / framerate);
 	if (bnigt <= next_image_grab_timeout)
 		bnigt = next_image_grab_timeout;
 	return bnigt;
@@ -314,6 +315,7 @@ void FlirCameras::init()
 	this->_set_camera_names();
 	this->set_reference_camera();
 
+	// TODO if something broke here - RGB set, need to powercycle or release/init?
 	this->set_default_settings();
 
 }
@@ -526,10 +528,10 @@ void FlirCameras::synced_capture(const unsigned long long numimages, const doubl
 	// variables for running
 	char buf[MY_CHARBUF_SIZE];
 	unsigned int camera_list_size = spkr_camera_list.GetSize();
-	bool* first_image_captured = new bool(camera_list_size);  // used to capture the first image timepoint
+	vector<bool> first_image_captured(camera_list_size);  // used to capture the first image timepoint
 	for (size_t camera_i = 0; camera_i < camera_list_size; camera_i++)
 		first_image_captured[camera_i] = false;
-	UINT64* time_start = new UINT64[camera_list_size];  // time of the first image
+	vector<UINT64> time_start(camera_list_size);  // time of the first image
 	Spinnaker::ImagePtr image;
 	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
 
@@ -595,10 +597,10 @@ void FlirCameras::synced_capture_async(const unsigned long long numimages, const
 	// local variables
 	char buf[MY_CHARBUF_SIZE];
 	unsigned int camera_list_size = spkr_camera_list.GetSize();
-	bool* first_image_captured = new bool(camera_list_size);  // used to capture the first image timepoint
+	vector<bool> first_image_captured(camera_list_size);  // used to capture the first image timepoint
 	for (size_t camera_i = 0; camera_i < camera_list_size; camera_i++)
 		first_image_captured[camera_i] = false;
-	UINT64* time_start = new UINT64[camera_list_size];  // time of the first image
+	vector<UINT64> time_start(camera_list_size);  // time of the first image
 	Spinnaker::ImagePtr image;
 	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
 

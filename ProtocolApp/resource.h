@@ -35,6 +35,8 @@
 #define IDC_CAPTURE_ONE_CAMERA_BTN      1073
 #define IDC_EDIT1                       1074
 #define IDC_TRIAL_NUMBER_EDT            1074
+#define IDC_CHECK_USB30_BTN             1075
+#define IDC_CHECK_USB3_BTN              1075
 
 // Next default values for new objects
 // 
@@ -42,7 +44,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        132
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1075
+#define _APS_NEXT_CONTROL_VALUE         1076
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

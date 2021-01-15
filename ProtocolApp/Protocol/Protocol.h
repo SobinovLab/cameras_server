@@ -33,7 +33,7 @@ class Protocol
 
 		//-------- GUI
 		std::vector<std::string> getCameraNames();
-		void setRecordingControls(std::vector<CWnd*>* start, std::vector<CWnd*>* stop, std::vector<CWnd*>* parameters);
+		void setRecordingControls(std::vector<CWnd*>* start, std::vector<CWnd*>* stop, std::vector<CEdit*>* parameters);
 		void enableStartRecordingButtons(bool enable);  // these are called from protocol functions when recording starts and stops
 		void enableStopRecordingButtons(bool enable);
 		void enableParameterButtons(bool enable);
@@ -43,10 +43,11 @@ class Protocol
 		int setReferenceCamera(const int serial);
 		int getReferenceCameraIndex();
 
-		// working directory - storage location TODO remanage
+		// working directory - storage location + datetime stamp
 		std::vector<std::string> processWorkingDirectory();
 
 		int setCameraParameters();
+		std::vector<int> checkUsb3();
 
 		// recording control
 		int launchCaptureSingleFrame();
@@ -70,7 +71,7 @@ class Protocol
 		//-------- GUI
 		std::vector<CWnd*>* _startRecordingControls;
 		std::vector<CWnd*>* _stopRecordingControls;
-		std::vector<CWnd*>* _parameterControls;
+		std::vector<CEdit*>* _parameterControls;
 
 		void updateParamsOnGui();
 

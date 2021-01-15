@@ -56,6 +56,7 @@ protected:
 	CButton m_captureOneCameraBtn;
 	CButton m_breakBtn;
 	CButton m_setReferenceBtn;
+	CButton m_checkUsb3Btn;
 
 	// runtime edts
 	CEdit m_outputFolderEdt;
@@ -70,7 +71,7 @@ protected:
 	// collection for m_protocol
 	std::vector<CWnd*>* startWnds;
 	std::vector<CWnd*>* stopWnds;
-	std::vector<CWnd*>* parameterWnds;
+	std::vector<CEdit*>* parameterWnds;
 
 	//////// Protocol control
 	Protocol m_protocol;
@@ -100,6 +101,8 @@ protected:
 	afx_msg void OnCaptureOneCameraBtnClicked();
 	afx_msg void OnCaptureBtnClicked();
 	afx_msg void OnBreakCaptureBtnClicked();
+
+	afx_msg void OnCheckUsb3BtnClicked();
 
 	// Client
 	afx_msg void OnStartServerBtnClicked();
