@@ -26,7 +26,7 @@ Logger* Logger::getLogger(){
 Logger::Logger()
 {
 	string fName = LOG_FOLDER + LOG_FILE_NAME;
-	CreateDirectory(LOG_FOLDER.c_str());
+	CreateDirectory(LOG_FOLDER.c_str(), NULL);
 	fName.append(Times::getFormattedDateTime());
 	fName.append(LOG_EXTENSION);
 

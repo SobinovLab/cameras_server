@@ -68,28 +68,18 @@ protected:
 	CEdit m_periodEdt;
 
 	// collection for m_protocol
-	vector<CWnd*>* startWnds;
-	vector<CWnd*>* stopWnds;
+	std::vector<CWnd*>* startWnds;
+	std::vector<CWnd*>* stopWnds;
+	std::vector<CWnd*>* parameterWnds;
 
-	//////// Thread control
+	//////// Protocol control
 	Protocol m_protocol;
 	int updateProtocolParameters();
-
-	// capturing in a separate thread
-	void cameraCaptureSingleImage();
-	void cameraCaptureInParallel();
-	void cameraCaptureOneCamera(int camnum);
-	std::thread* cameraCaptureThread;  // contains currently running capture thread
-	atomic<bool> bCamerasCapturing;  // needed to block commands from server if capturing
-
-	void setCurrentTrial(int currentTrial);
 
 	//////// Enable/disable fields
 	void enableProtocolCtrls(bool enable);
 	void enableSystemFields(bool enable);
-	void enableFiledsCameraInitialized(bool init);
 	void enableServerCtrls(bool enable);
-	void enableCapturingCtrls(bool enable);
 
 	/////// Generated message map functions
 	virtual BOOL OnInitDialog();
@@ -97,26 +87,24 @@ protected:
 	afx_msg void OnPaint();
 	afx_msg HCURSOR OnQueryDragIcon();
 
-	// load/save
-	afx_msg void OnSaveProtBtnClicked();
-	afx_msg void OnLoadProtBtnClicked();
-
 	// Camera System
 	afx_msg void OnInitSystemBtnClicked();
 	afx_msg void OnReleaseSystemBtnClicked();
+
 	afx_msg void OnClearAllBtnClicked();
 	afx_msg void OnDeselectBtnClicked();
 	afx_msg void OnSelectAllBtnClicked();
 	afx_msg void OnSetReferenceBtnClicked();
+
 	afx_msg void OnCaptureSingleFrameBtnClicked();
 	afx_msg void OnCaptureOneCameraBtnClicked();
+	afx_msg void OnCaptureBtnClicked();
+	afx_msg void OnBreakCaptureBtnClicked();
 
 	// Client
 	afx_msg void OnStartServerBtnClicked();
 	afx_msg void OnStopServerBtnClicked();
-	afx_msg void OnCaptureBtnClicked();
 	afx_msg void OnServerPresetSelectionChanged();
-	afx_msg void OnBreakCaptureBtnClicked();
 
 	void fillCameraList(std::vector<std::string> cameraNames);
 	void setReferenceCameraText(int ind);

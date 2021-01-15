@@ -32,6 +32,10 @@ int Protocol::initCameras()
 		answ = -1;
 	}
 
+	if (!answ) {
+		enableStartRecordingButtons(true);
+	}
+
 	return answ;
 }
 
@@ -43,6 +47,8 @@ int Protocol::releaseCameras()
 
 	_cameras.release();
 
+	enableStartRecordingButtons(false);
+
 	return 0;
 }
 
@@ -51,10 +57,11 @@ vector<string> Protocol::getCameraNames()
 	return vector<string>(_cameras.camera_names);
 }
 
-void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop)
+void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop, std::vector<CWnd*>* parameters)
 {
 	_startRecordingControls = start;
 	_stopRecordingControls = stop;
+	_parameterControls = parameters;
 }
 
 void Protocol::enableStartRecordingButtons(bool enable)
@@ -67,6 +74,13 @@ void Protocol::enableStartRecordingButtons(bool enable)
 void Protocol::enableStopRecordingButtons(bool enable)
 {
 	for (auto e : (*_stopRecordingControls)) {
+		e->EnableWindow(enable);
+	}
+}
+
+void Protocol::enableParameterButtons(bool enable)
+{
+	for (auto e : (*_parameterControls)) {
 		e->EnableWindow(enable);
 	}
 }
@@ -138,6 +152,7 @@ void Protocol::captureSingleFrame()
 {
 	capturing = true;
 	enableStartRecordingButtons(false);
+	enableParameterButtons(false);
 
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
@@ -153,9 +168,10 @@ void Protocol::captureSingleFrame()
 	capturing = false;
 	//enableStopRecordingButtons(false);
 	enableStartRecordingButtons(true);
+	enableParameterButtons(true);
 }
 
-int Protocol::launchTrial(const int trialNum)
+int Protocol::launchTrial()
 {
 	if (_cameras.isInitialized()) {
 		if (capturing.load()) {
@@ -163,7 +179,9 @@ int Protocol::launchTrial(const int trialNum)
 			return -1;
 		}
 
-		capturingThread = new thread(&Protocol::runTrial, this, &trialNum);
+		int trialNum = params.trialNum;
+		capturingThread = new thread(&Protocol::runTrial, this, trialNum);
+		params.trialNum++;
 	}
 	else {
 		logError("Could not run trial. Cameras not initialized.");
@@ -179,6 +197,7 @@ void Protocol::runTrial(const int trialNum)
 	// lock
 	capturing = true;
 	enableStartRecordingButtons(false);
+	enableParameterButtons(true);
 
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
@@ -201,6 +220,7 @@ void Protocol::runTrial(const int trialNum)
 	// unlock
 	enableStopRecordingButtons(false);
 	enableStartRecordingButtons(true);
+	enableParameterButtons(true);
 	capturing = false;
 }
 
@@ -217,7 +237,7 @@ int Protocol::launchCaptureSingleCamera(const int camnum)
 			return -1;
 		}
 
-		capturingThread = new thread(&Protocol::captureSingleCamera, this, &camnum);
+		capturingThread = new thread(&Protocol::captureSingleCamera, this, camnum);
 	}
 	else {
 		logError("Could not capture single camera. Cameras not initialized.");
@@ -233,6 +253,7 @@ void Protocol::captureSingleCamera(const int camnum)
 	// lock
 	capturing = true;
 	enableStartRecordingButtons(false);
+	enableParameterButtons(false);
 
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
@@ -253,6 +274,7 @@ void Protocol::captureSingleCamera(const int camnum)
 	// unlock
 	enableStopRecordingButtons(false);
 	enableStartRecordingButtons(true);
+	enableParameterButtons(true);
 	capturing = false;
 }
 
@@ -289,6 +311,12 @@ void Protocol::stopServer()
 	}
 }
 
+void Protocol::updateParamsOnGui()
+{
+	if (mainWindow)
+		mainWindow->UpdateData(FALSE);
+}
+
 
 /// <summary>
 /// Runs in a thread monitoring the updates of variables by the server.
@@ -303,19 +331,24 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 	{
 		if (csu->framerateUpdate.load()) {
 			csu->framerateUpdate.store(false);
-			// TODO run GUI update here and everywhere
 			params.cs_framerate = csu->framerate.load();
+			_cameras.set_framerate(params.cs_framerate);
+			// update GUI
+			updateParamsOnGui();
 		}
 
 		if (csu->recordingPeriodUpdate.load()) {
 			csu->recordingPeriodUpdate.store(false);
 			params.cs_recordingPeriod = csu->recordingPeriod.load();
+			// update GUI
+			updateParamsOnGui();
 		}
 
 		if (csu->referenceCameraUpdate.load()) {
 			csu->referenceCameraUpdate.store(false);
 			setReferenceCamera(csu->referenceCamera.load());
-			// TODO update GUI
+			// TODO update GUI marking
+			updateParamsOnGui();
 		}
 
 		if (csu->outputDirectoryUpdate.load()) {
@@ -333,6 +366,9 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 				buf.Format("%f", csu->gain.load());
 				params.gain = buf;
 			}
+			_cameras.set_gain(string(params.gain));
+			// update GUI
+			updateParamsOnGui();
 		}
 
 		if (csu->exposureUpdate.load()) {
@@ -344,6 +380,9 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 				buf.Format("%f", csu->exposure.load());
 				params.exposure = buf;
 			}
+			_cameras.set_exposure(string(params.exposure));
+			// update GUI
+			updateParamsOnGui();
 		}
 
 		if (csu->prepareRecording.load()) {
@@ -353,10 +392,13 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->startRecording.load()) {
 			csu->startRecording.store(false);
+			params.trialNum = csu->trialNumber;
 			// Tell the master if the launch was successfull. trial runs in a separate thread
-			int answ = launchTrial(csu->trialNumber);
+			int answ = launchTrial();
 			csu->success = answ;
 			csu->successUpdate = true;
+			// update GUI
+			updateParamsOnGui();
 		}
 
 		if (csu->captureSingleImage.load()) {

@@ -97,7 +97,7 @@ class FlirCameras
 		// settings -- sets
 		void set_default_settings();
 		int set_synced_capture_settings(const double framerate);
-		int set_capture_one_camera_settings(const unsigned int camnum, const unsigned int framerate);
+		int set_capture_one_camera_settings(const unsigned int camnum, const double framerate);
 
 		//-------- settings -- individual
 		// framerate
@@ -156,10 +156,8 @@ class FlirCameras
 
 		//-------- images handling
 		// saves to a file-directory structure for trials. Thread-safe
-		static void _save_image(const UINT64 time_start, const std::string base_directory, 
+		static void _save_image_trial(const UINT64 time_start, const std::string base_directory, 
 			const std::string camera_name, const std::string trial_name, Spinnaker::ImagePtr image);
-		// Evokes the overload with vector. Dirname should be a single directory, or with all intermediate existing. Thread safe
-		static void _save_image(const std::string filename, Spinnaker::ImagePtr image, const std::string dirname = "");
 		// Saves an image in the desired folder with provided filename and handles exceptions. Thread safe
 		static void _save_image(const std::string filename, Spinnaker::ImagePtr image, 
 			const std::vector<std::string> nested_dirnames = {});

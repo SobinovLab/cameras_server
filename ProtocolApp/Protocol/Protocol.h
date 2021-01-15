@@ -21,6 +21,7 @@ class Protocol
 {
 	public:
 		ProtocolParameters params;
+		CWnd* mainWindow;
 		Protocol();
 		virtual ~Protocol();
 
@@ -32,9 +33,10 @@ class Protocol
 
 		//-------- GUI
 		std::vector<std::string> getCameraNames();
-		void setRecordingControls(std::vector<CWnd*>* start, std::vector<CWnd*>* stop);
-		void enableStartRecordingButtons(bool enable);  // TODO these will be called from protocol functions when recording starts and stops
+		void setRecordingControls(std::vector<CWnd*>* start, std::vector<CWnd*>* stop, std::vector<CWnd*>* parameters);
+		void enableStartRecordingButtons(bool enable);  // these are called from protocol functions when recording starts and stops
 		void enableStopRecordingButtons(bool enable);
+		void enableParameterButtons(bool enable);
 
 		// reference camera
 		int setReferenceCameraIndex(const int ind);
@@ -50,7 +52,7 @@ class Protocol
 		int launchCaptureSingleFrame();
 		void captureSingleFrame();
 		// attempts to run a trial in a separate process and checks if one is already running
-		int launchTrial(const int trialNum);
+		int launchTrial();
 		void runTrial(const int trialNum);
 
 		int launchCaptureSingleCamera(const int camnum);
@@ -68,6 +70,9 @@ class Protocol
 		//-------- GUI
 		std::vector<CWnd*>* _startRecordingControls;
 		std::vector<CWnd*>* _stopRecordingControls;
+		std::vector<CWnd*>* _parameterControls;
+
+		void updateParamsOnGui();
 
 		//-------- cameras API
 		FlirCameras _cameras;

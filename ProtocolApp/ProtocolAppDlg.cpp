@@ -69,8 +69,6 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_WM_SYSCOMMAND()
 	ON_WM_PAINT()
 	ON_WM_QUERYDRAGICON()
-	ON_BN_CLICKED(IDC_LOAD_CONFIG_BTN, OnLoadProtBtnClicked)
-	ON_BN_CLICKED(IDC_SAVE_CONFIG_BTN, OnSaveProtBtnClicked)
 	ON_BN_CLICKED(IDC_INIT_SYSTEM_BTN, OnInitSystemBtnClicked)
 	ON_BN_CLICKED(IDC_RELEASE_SYSTEM_BTN, OnReleaseSystemBtnClicked)
 	ON_BN_CLICKED(IDC_SELECT_ALL_BTN, OnSelectAllBtnClicked)
@@ -116,29 +114,34 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	// send GUI pointers to the protocol
 	startWnds = new vector<CWnd*> {
 		&m_captureBtn, &m_captureSingleFrameBtn, &m_captureOneCameraBtn, 
-		&m_setReferenceBtn, 
-		&m_gainEdt, &m_exposureEdt, &m_framerateEdt, &m_periodEdt
+		&m_setReferenceBtn,
 	};
 	stopWnds = new vector<CWnd*> {
 		&m_breakBtn
 	};
-	m_protocol.setRecordingControls(startWnds, stopWnds);
+	parameterWnds = new vector<CWnd*>{
+		&m_currentTrialCtrl,
+		&m_gainEdt, &m_exposureEdt, &m_framerateEdt, &m_periodEdt
+	};
 
-	//////// enable/disable fields
-	enableFiledsCameraInitialized(false);
-	enableServerCtrls(true); 
-	enableCapturingCtrls(false);
-	GetDlgItem(IDC_BREAK_BTN)->EnableWindow(false);
+	m_protocol.setRecordingControls(startWnds, stopWnds, parameterWnds);
 
-	// Fill the presets and set a default
+	// give protocol a reference to this window to trigger updates
+	m_protocol.mainWindow = this;
+
+	//////// Fill the server presets and set a default
 	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
 		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
 	// TODO: insert Bin Li's search
 	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("PC1 (local)")));
 	OnServerPresetSelectionChanged();
 
-	// Cameras are not capturing  TODO deprecated
-	bCamerasCapturing.store(false);
+	//////// enable/disable fields
+	enableSystemFields(false);
+	enableServerCtrls(true);
+	m_protocol.enableParameterButtons(true);
+	m_protocol.enableStartRecordingButtons(false);
+	m_protocol.enableStopRecordingButtons(false);
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
@@ -148,7 +151,7 @@ void CProtocolAppDlg::OnSysCommand(UINT nID, LPARAM lParam)
 	UINT command = (nID & 0xFFF0);
 
 	if (command == SC_CLOSE) {
-		//OnStopProtocolBtnClicked();
+		OnReleaseSystemBtnClicked();
 	}
 	CDialogEx::OnSysCommand(nID, lParam);
 }
@@ -188,6 +191,7 @@ HCURSOR CProtocolAppDlg::OnQueryDragIcon()
 {
 	return static_cast<HCURSOR>(m_hIcon);
 }
+
 /// <summary>
 /// Updates protocol variables from GUI, asks Protocol to apply them to cameras
 /// and sets working directory for export
@@ -209,56 +213,6 @@ int CProtocolAppDlg::updateProtocolParameters()
 	return 0;
 }
 
-void CProtocolAppDlg::cameraCaptureSingleImage()
-{
-	// DISABLE all capturing buttons and enable break
-	enableCapturingCtrls(false);
-
-	if (!updateProtocolParameters()) {  // no errors during update
-		// call the capture
-		m_protocol.captureSingleFrame();
-	}
-
-	enableCapturingCtrls(true);
-}
-
-/// <summary>
-/// Runs in a thread, controls a trial, enables-disables several buttons.
-/// </summary>
-void CProtocolAppDlg::cameraCaptureInParallel()
-{
-	// DISABLE all capturing buttons and enable break
-	enableCapturingCtrls(false);
-
-	if (!updateProtocolParameters()) {  // no errors during update
-		m_protocol.runTrial();
-	}
-
-	enableCapturingCtrls(true);
-}
-
-void CProtocolAppDlg::cameraCaptureOneCamera(int camnum)
-{
-	// DISABLE all capturing buttons and enable break
-	enableCapturingCtrls(false);
-
-	if (!updateProtocolParameters()) {  // no errors during update
-		m_protocol.captureSingleCamera(camnum);
-	}
-
-	enableCapturingCtrls(true);
-}
-
-void CProtocolAppDlg::setCurrentTrial(int currentTrial)
-{
-	// set on GUI
-	CStringA nTrialsConverted;
-	nTrialsConverted.Format(_T("%03d"), currentTrial);
-	m_currentTrialCtrl.SetWindowText(nTrialsConverted);
-
-	// TODO
-}
-
 //////////////// ENABLE and DISABLE parts of interface based on current state
 void CProtocolAppDlg::enableProtocolCtrls(bool enable)
 {
@@ -271,15 +225,8 @@ void CProtocolAppDlg::enableSystemFields(bool enable)
 	GetDlgItem(IDC_INIT_SYSTEM_BTN)->EnableWindow(!enable);
 
 	GetDlgItem(IDC_RELEASE_SYSTEM_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_SET_REFERENCE_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_SELECT_ALL_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_DESELECT_BTN)->EnableWindow(enable);
-}
-
-void CProtocolAppDlg::enableFiledsCameraInitialized(bool init)
-{
-	enableSystemFields(init);
-	enableCapturingCtrls(init);
 }
 
 void CProtocolAppDlg::enableServerCtrls(bool enable)
@@ -293,71 +240,6 @@ void CProtocolAppDlg::enableServerCtrls(bool enable)
 	GetDlgItem(IDC_SERVER_PORT_EDT)->EnableWindow(enable);
 }
 
-void CProtocolAppDlg::enableCapturingCtrls(bool enable)
-{
-	bCamerasCapturing.store(!enable);
-
-	// all capturing buttons
-	GetDlgItem(IDC_CAPTURE_SINGLE_FRAME_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_CAPTURE_ONE_CAMERA_BTN)->EnableWindow(enable);
-	GetDlgItem(IDC_CAPTURE_BTN)->EnableWindow(enable);
-
-	// changing parameters
-	GetDlgItem(IDC_OUTPUT_FOLDER_EDT)->EnableWindow(enable);
-	GetDlgItem(IDC_GAIN_EDT)->EnableWindow(enable);
-	GetDlgItem(IDC_EXPOSURE_EDT)->EnableWindow(enable);
-	GetDlgItem(IDC_FRAMERATE_EDT)->EnableWindow(enable);
-	GetDlgItem(IDC_PERIOD_EDT)->EnableWindow(enable);
-
-	// break button
-	GetDlgItem(IDC_BREAK_BTN)->EnableWindow(!enable);
-}
-
-void CProtocolAppDlg::OnSaveProtBtnClicked()
-{
-	AfxMessageBox("Not implemented.");
-	return;
-
-	UpdateData(FromControlsToVariables); // updates the frequency of interest
-	const TCHAR szFilter[] = _T("Protocol Files (*.pro)|*.pro||");
-	CFileDialog dlg(FALSE, _T("Saving a Protocol Config File"), NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT, szFilter, this);
-	if (dlg.DoModal() == IDOK)
-	{
-		CString sFilePath = dlg.GetPathName();
-		std::ofstream os(sFilePath);
-		//os << m_protocol.params.maxWaitTime << " ";
-		//os << m_protocol.params.framerate << " ";
-		//os << m_protocol.params.gain << " ";
-		//os << m_protocol.params.exposure << endl;
-	}
-}
-
-void CProtocolAppDlg::OnLoadProtBtnClicked()
-{
-	AfxMessageBox("Not implemented.");
-	return;
-
-	const TCHAR szFilter[] = _T("Protocol Files (*.pro)|*.pro||");
-	CFileDialog dlg(TRUE, _T("Opening a Protocol Config File"), NULL, NULL, szFilter, this);
-	if (dlg.DoModal() == IDOK)
-	{
-		CString sFilePath = dlg.GetPathName();
-		std::ifstream is(sFilePath);
-		std::istream_iterator<double> start(is), end;
-		std::vector<double> params(start, end);
-		if (params.size() != 4)
-		{
-			AfxMessageBox("Error loading protocol params. Wrong parameters number!");
-			return;
-		}
-		//m_protocol.params.maxWaitTime = (long)params[0];
-		//m_protocol.params.framerate = (double)params[1];
-		//m_protocol.params.gain = (double)params[2];
-		//m_protocol.params.exposure = (double)params[3];
-		UpdateData(FromVariablesToControls);
-	}
-}
-
 void CProtocolAppDlg::OnInitSystemBtnClicked()
 {
 	if (m_protocol.initCameras()) {
@@ -369,14 +251,14 @@ void CProtocolAppDlg::OnInitSystemBtnClicked()
 	m_protocol.setReferenceCameraIndex(-1);
 	this->setReferenceCameraText(-1);
 
-	this->enableFiledsCameraInitialized(true);
+	this->enableSystemFields(true);
 }
 
 void CProtocolAppDlg::OnReleaseSystemBtnClicked()
 {
 	m_protocol.releaseCameras();
 	this->OnClearAllBtnClicked();
-	this->enableFiledsCameraInitialized(false);
+	this->enableSystemFields(false);
 }
 
 void CProtocolAppDlg::OnClearAllBtnClicked()
@@ -403,6 +285,7 @@ void CProtocolAppDlg::OnSelectAllBtnClicked()
 
 void CProtocolAppDlg::OnSetReferenceBtnClicked()
 {
+	// find which one is selected
 	int bufsize = m_cameraLstCtrl.GetCount();
 	int* buf = new int[bufsize];
 	int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
@@ -425,11 +308,14 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 
 void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
 {
-	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureSingleImage, this);
+	if (updateProtocolParameters()) {
+		m_protocol.launchCaptureSingleFrame();
+	}
 }
 
 void CProtocolAppDlg::OnCaptureOneCameraBtnClicked()
 {
+	// find which camera is selected
 	int bufsize = m_cameraLstCtrl.GetCount();
 	int* buf = new int[bufsize];
 	int nSelected = m_cameraLstCtrl.GetSelItems(bufsize, buf);
@@ -443,7 +329,10 @@ void CProtocolAppDlg::OnCaptureOneCameraBtnClicked()
 		return;
 	}
 
-	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureOneCamera, this, buf[0]);
+	// capture
+	if (updateProtocolParameters()) {
+		m_protocol.launchCaptureSingleCamera(buf[0]);
+	}
 }
 
 void CProtocolAppDlg::OnStartServerBtnClicked()
@@ -464,7 +353,9 @@ void CProtocolAppDlg::OnStopServerBtnClicked()
 
 void CProtocolAppDlg::OnCaptureBtnClicked()
 {
-	cameraCaptureThread = new thread(&CProtocolAppDlg::cameraCaptureInParallel, this);
+	if (updateProtocolParameters()) {
+		m_protocol.launchTrial();
+	}
 }
 
 void CProtocolAppDlg::OnServerPresetSelectionChanged()

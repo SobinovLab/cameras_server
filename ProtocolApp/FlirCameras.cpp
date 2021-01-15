@@ -110,7 +110,7 @@ void FlirCameras::_save_timestamps_to_csv_one_camera(const std::vector<std::stri
 /// <param name="camera_name"></param>
 /// <param name="trial_name"></param>
 /// <param name="image"></param>
-void FlirCameras::_save_image(const UINT64 time_start, const string base_directory, const string camera_name, 
+void FlirCameras::_save_image_trial(const UINT64 time_start, const string base_directory, const string camera_name, 
 	const string trial_name, Spinnaker::ImagePtr image)
 {
 	// default directories
@@ -119,12 +119,6 @@ void FlirCameras::_save_image(const UINT64 time_start, const string base_directo
 	// default filename
 	string filename = _imageFilename(camera_name, image, time_start);
 
-	_save_image(filename, image, nested_dirnames);
-}
-
-void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, const string dirname)
-{
-	vector<string> nested_dirnames = { dirname };
 	_save_image(filename, image, nested_dirnames);
 }
 
@@ -563,7 +557,7 @@ void FlirCameras::synced_capture(const unsigned long long numimages, const doubl
 					first_image_captured[camera_i] = true;
 				}
 
-				_save_image(time_start[camera_i], this->base_directory, camera_names[camera_i], trial_name, image);
+				_save_image_trial(time_start[camera_i], this->base_directory, camera_names[camera_i], trial_name, image);
 
 				if (MY_DEBUG_VERBOSITY > 1) {
 					sprintf_s(buf, "Image %llu captured", frame_num);
@@ -609,15 +603,10 @@ void FlirCameras::synced_capture_async(const unsigned long long numimages, const
 	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
 
 	std::vector<std::thread*> saving_threads;  // threads that keep images
-	// local variables for CSV saving - no need to allocate if not exporting
-	std::vector<std::vector<UINT64>>* time_stamps;
-	std::vector<std::vector<UINT64>>* frame_ids;
-	std::vector<std::vector<UINT64>>* time_stamps_global;
-	if (make_csv) {
-		time_stamps = new std::vector<std::vector<UINT64>>(camera_list_size);
-		frame_ids = new std::vector<std::vector<UINT64>>(camera_list_size);
-		time_stamps_global = new std::vector<std::vector<UINT64>>(camera_list_size);
-	}
+	// local variables for CSV saving 
+	std::vector<std::vector<UINT64>> time_stamps(camera_list_size);
+	std::vector<std::vector<UINT64>> frame_ids(camera_list_size);
+	std::vector<std::vector<UINT64>> time_stamps_global(camera_list_size);
 
 	sprintf_s(buf, "Cameras starting continuous recording trial %s", trial_name.c_str());
 	logInfo(buf);
@@ -650,18 +639,24 @@ void FlirCameras::synced_capture_async(const unsigned long long numimages, const
 				}
 
 				if (make_csv) {
-					(*time_stamps)[camera_i].push_back(image->GetTimeStamp());
-					(*frame_ids)[camera_i].push_back(image->GetFrameID());
-					(*time_stamps_global)[camera_i].push_back(Times::getCurrentTimeInMilliSecs());
+					time_stamps[camera_i].push_back(image->GetTimeStamp());
+					frame_ids[camera_i].push_back(image->GetFrameID());
+					time_stamps_global[camera_i].push_back(Times::getCurrentTimeInMilliSecs());
 				}
 
-				// requesting a specific overload of _save_image
-				const auto& threadfunc = static_cast<void(*)(const UINT64, const string, const string, const string, 
-					Spinnaker::ImagePtr)>(FlirCameras::_save_image);
+				//// OVERLOADED function example
+				//// requesting a specific overload of _save_image
+				//const auto& threadfunc = static_cast<void(*)(const UINT64, const string, const string, const string, Spinnaker::ImagePtr)>(
+				//	FlirCameras::_save_image_trial);
 
+				//// starting a saving thread
+				//saving_threads.push_back(new std::thread(threadfunc, 
+				//	time_start[camera_i], this->base_directory, camera_names[camera_i], trial_name, image));
+
+				// NO OVERLOAD variant:
 				// starting a saving thread
-				saving_threads.push_back(new std::thread(threadfunc, this,
-					time_start[camera_i], this->base_directory, camera_names[camera_i], trial_name, image));
+				saving_threads.push_back(new thread(&FlirCameras::_save_image_trial,
+					(time_start[camera_i]), base_directory, (camera_names[camera_i]), trial_name, image));
 
 			}
 			else 
@@ -680,7 +675,7 @@ void FlirCameras::synced_capture_async(const unsigned long long numimages, const
 
 	// export CSVs with time and frame numbers
 	if (make_csv)
-		_save_timestamps_to_csv_all_cameras(trial_name, *frame_ids, *time_stamps, time_start, *time_stamps_global);
+		_save_timestamps_to_csv_all_cameras(trial_name, frame_ids, time_stamps, time_start, time_stamps_global);
 
 	// close saving threads
 	for (size_t i = saving_threads.size(); i > 0; i--)
@@ -734,19 +729,14 @@ void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned i
 	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
 	Spinnaker::CameraPtr camera = spkr_camera_list[camnum];
 	bool first_image_captured = false;  // used to capture the first image timepoint
-	UINT64 time_start;
+	UINT64 time_start = 0;
 	Spinnaker::ImagePtr image;
 	std::vector<std::thread*> saving_threads;  // threads that keep images
 
-	// local variables for CSV saving - no need to allocate if not exporting
-	std::vector<UINT64>* time_stamps;
-	std::vector<UINT64>* frame_ids;
-	std::vector<UINT64>* time_stamps_global;
-	if (make_csv) {
-		time_stamps = new std::vector<UINT64>;
-		frame_ids = new std::vector<UINT64>;
-		time_stamps_global = new std::vector<UINT64>;
-	}
+	// local variables for CSV saving
+	std::vector<UINT64> time_stamps;
+	std::vector<UINT64> frame_ids;
+	std::vector<UINT64> time_stamps_global;
 
 	sprintf_s(buf, "Camera starting continuous recording from one camera");
 	logInfo(buf);
@@ -775,18 +765,15 @@ void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned i
 			}
 
 			if (make_csv) {
-				time_stamps->push_back(image->GetTimeStamp());
-				frame_ids->push_back(image->GetFrameID());
-				time_stamps_global->push_back(Times::getCurrentTimeInMilliSecs());
+				time_stamps.push_back(image->GetTimeStamp());
+				frame_ids.push_back(image->GetFrameID());
+				time_stamps_global.push_back(Times::getCurrentTimeInMilliSecs());
 			}
 
-			// requesting a specific overload of _save_image
 			string filename = _imageFilename(camera_names[camnum], image, time_start);
-			const auto& threadfunc = static_cast<void(*)(const string, Spinnaker::ImagePtr, vector<string>)>(
-				FlirCameras::_save_image);
 
 			// starting a saving thread
-			saving_threads.push_back(new std::thread(threadfunc, this,
+			saving_threads.push_back(new std::thread(&FlirCameras::_save_image,
 				filename, image, nested_dirnames));
 
 		}
@@ -804,8 +791,8 @@ void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned i
 	}
 
 	if (make_csv)
-		_save_timestamps_to_csv_one_camera(nested_dirnames, camera_names[camnum], *frame_ids, *time_stamps,
-			time_start, *time_stamps_global);
+		_save_timestamps_to_csv_one_camera(nested_dirnames, camera_names[camnum], frame_ids, time_stamps,
+			time_start, time_stamps_global);
 
 	// close saving threads
 	for (size_t i = saving_threads.size(); i > 0; i--)
@@ -1111,7 +1098,7 @@ int FlirCameras::set_synced_capture_settings(const double framerate)
 	return 0;
 }
 
-int FlirCameras::set_capture_one_camera_settings(const unsigned int camnum, const unsigned int framerate)
+int FlirCameras::set_capture_one_camera_settings(const unsigned int camnum, const double framerate)
 {
 	if (!isInitialized()) {
 		logError("Cameras not initialized, cannot set settings for synchronisation.");
