@@ -33,7 +33,6 @@ class FlirCameras
 {
 	public:
 		// settings variables
-		atomic<bool> imagesDoneSaving = false;
 		std::string base_directory = "./";
 		long int next_image_grab_timeout = 500;  // ms
 
@@ -47,6 +46,9 @@ class FlirCameras
 		void init();
 		void release();
 		bool isInitialized();
+		bool areImagesDoneSaving();
+		// locks the thread until the images are done saving or timeout
+		void waitUntilImagesFinishSaving(const long maxPeriodSecs=1);
 
 		// reference camera API
 		int set_reference_camera(const std::string serial);
@@ -72,27 +74,30 @@ class FlirCameras
 		void capture_images(std::vector<std::string> nested_dirnames);
 
 		// capture from all cameras using trial-based filenaming and directory structure, see _save_image overloads
-		// all of these need set_sync_settings run beforehand to run
+		// all of these need set_synced_capture_settings run beforehand to run
 		// capture and save in the same thread
-		void synced_capture_sequence(const unsigned long long numimages, const double framerate, 
+		void synced_capture(const unsigned long long numimages, const double framerate, 
 			const std::string trial_name="");
-		void synced_capture_sequence_async(const unsigned long long numimages, const double framerate, 
+		// save images in separate threads
+		void synced_capture_async(const unsigned long long numimages, const double framerate, 
 			const std::string trial_name = "", const bool make_csv=false);
-		void synced_capture_sequence_async(const double framerate, const std::string trial_name="", 
+		// save images in separate threads
+		void synced_capture_async(const double framerate, const std::string trial_name="", 
 			const bool make_csv=false);
 
-		void capture_sequence_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate);
+		void capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate, 
+			const std::string trial_name, const bool make_csv = false);
+		void capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate, const bool make_csv = false);
 
 
 		//-------- run and stop cameras 
 		// need the cameras to be initialized before running
-		virtual void stop();
-		virtual void stop_continuous_capture();
-		virtual void start_continuous_trial();
+		void stop_continuous_capture();
 
 		// settings -- sets
 		void set_default_settings();
-		int set_sync_settings(const double framerate);
+		int set_synced_capture_settings(const double framerate);
+		int set_capture_one_camera_settings(const unsigned int camnum, const unsigned int framerate);
 
 		//-------- settings -- individual
 		// framerate
@@ -115,11 +120,10 @@ class FlirCameras
 
 		void set_pixelformat_rg8();
 	private:
-		atomic<bool> _bIsInitialized = false;
+		std::atomic<bool> _bIsInitialized = false;
 		// control variables set through functions
-		atomic<bool> m_stop = false;
-		atomic<bool> _stop_continuous_capture = false;
-		atomic<bool> _start_continuous_capture = false;
+		std::atomic<bool> _stop_continuous_capture = false;
+		std::atomic<bool> _imagesDoneSaving = true;
 
 		// Spinnaker controls
 		Spinnaker::SystemPtr spkr_system;
@@ -174,6 +178,9 @@ class FlirCameras
 		// generic filename for a saved image file
 		static std::string _imageFilename(const std::string camera_name, const double time, const uint64_t id, 
 			const std::string ext = ".jpeg");
+		// default image filename from structures and class instances
+		static std::string _imageFilename(const std::string camera_name, const Spinnaker::ImagePtr image, 
+			const UINT64 time_start);
 
 		// calculate the next image grab timeout based on framerate and next_image_grab_timeout
 		UINT64 estimate_best_next_image_grab_timeout(const double framerate=0);
