@@ -43,7 +43,7 @@ class FlirCameras
 		FlirCameras();
 		~FlirCameras();
 
-		void init();
+		int init();
 		void release();
 		bool isInitialized();
 		bool areImagesDoneSaving();

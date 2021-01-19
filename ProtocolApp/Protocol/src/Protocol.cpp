@@ -20,23 +20,20 @@ int Protocol::initCameras()
 		releaseCameras();
 	}
 
-	int answ = 0;
-
 	// init cameras
-	_cameras.init();  // sets no reference camera
+	if (_cameras.init() < 0)
+		return -1;
 
 	if (_cameras.get_number_of_cameras() < 1) {
 		logInfo("No cameras detected.");
 		_cameras.release();
 
-		answ = -1;
+		return -2;
 	}
 
-	if (!answ) {
-		enableStartRecordingButtons(true);
-	}
+	enableStartRecordingButtons(true);
 
-	return answ;
+	return 0;
 }
 
 int Protocol::releaseCameras()

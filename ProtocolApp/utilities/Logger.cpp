@@ -107,3 +107,11 @@ void logInfo(const char * infoText) {
 	logger->endLine();
 	loggerMutex.unlock();
 }
+
+void logWarning(const char* infoText) {
+	Logger* logger = LOGGER;
+	loggerMutex.lock();
+	*logger << LOG_TYPE::LOG_WARNING << infoText;
+	logger->endLine();
+	loggerMutex.unlock();
+}

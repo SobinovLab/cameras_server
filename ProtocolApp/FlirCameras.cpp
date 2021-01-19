@@ -1,6 +1,6 @@
 #include "FlirCameras.h"
 
-// TODO: unify when the log is needed
+// debugging log
 #define MY_DEBUG_VERBOSITY 0
 // Used only for floating-point number conversions and small messages
 #define MY_CHARBUF_SIZE 1000
@@ -91,7 +91,7 @@ void FlirCameras::_save_timestamps_to_csv_one_camera(const std::vector<std::stri
 	if (res < 0) {
 		// could not make the directory
 		string reply = "Could not make directory " + buf + ". Aborting saving csv for the camera.";
-		logInfo(reply.c_str());
+		logError(reply.c_str());
 	}
 	else {
 		// filename
@@ -144,7 +144,7 @@ void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, 
 		if (res < 0) {
 			// could not make the directory
 			string reply = "Could not make directory " + buf + ". Releasing image.";
-			logInfo(reply.c_str());
+			logError(reply.c_str());
 		}
 	}
 
@@ -159,7 +159,7 @@ void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, 
 		catch (const Spinnaker::Exception& me)
 		{
 			buf = "Image saving error. Image " + buf + " Error: " + me.what();
-			logInfo(buf.c_str());
+			logError(buf.c_str());
 		}
 	}
 
@@ -171,7 +171,7 @@ void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, 
 	catch (const Spinnaker::Exception& me)
 	{
 		buf = "Image releasing error. Image " + buf + " Error: " + me.what();
-		logInfo(buf.c_str());
+		logError(buf.c_str());
 	}
 }
 
@@ -208,7 +208,7 @@ void FlirCameras::_stop_acquisition_all_cameras()
 			}
 			catch (const Spinnaker::Exception& me)
 			{
-				logInfo(me.what());
+				logError(me.what());
 			}
 		}
 	}
@@ -250,18 +250,18 @@ int FlirCameras::createDirectory(const string dirname, const bool reportExistsCr
 		case ERROR_ALREADY_EXISTS:
 			if (reportExistsCreation) {
 				buf = "Directory " + dirname + " already exists.";
-				logInfo(buf.c_str());
+				logWarning(buf.c_str());
 			}
 			answ = 1;
 			break;
 		case ERROR_PATH_NOT_FOUND:
 			buf = "One or more intermediate directories in " + dirname + " do not exist; this function will only create the final directory in the path.";
-			logInfo(buf.c_str());
+			logError(buf.c_str());
 			answ = -1;
 			break;
 		default:
 			buf = "Unknown error with code %d during creation of " + dirname + ".";
-			logInfo(buf.c_str());
+			logError(buf.c_str());
 			answ = -2;
 			break;
 		}
@@ -304,7 +304,7 @@ UINT64 FlirCameras::estimate_best_next_image_grab_timeout(const double framerate
 	return bnigt;
 }
 
-void FlirCameras::init()
+int FlirCameras::init()
 {
 	spkr_system = Spinnaker::System::GetInstance();
 	spkr_camera_list = spkr_system->GetCameras();
@@ -315,9 +315,21 @@ void FlirCameras::init()
 	this->_set_camera_names();
 	this->set_reference_camera();
 
-	// TODO if something broke here - RGB set, need to powercycle or release/init?
-	this->set_default_settings();
+	// FIX hard to replicate:
+	// Sometimes it breaks randomly on setting the RGB parameters after wrong release last time, only powercycle helps
+	try
+	{
+		this->set_default_settings();
+	}
+	catch (const Spinnaker::Exception& me) {
+		logError(me.what());
 
+		release();
+
+		return -1;
+	}
+
+	return 0;
 }
 
 void FlirCameras::release()
@@ -417,7 +429,7 @@ int FlirCameras::set_reference_camera_by_index(const int ind)
 int FlirCameras::get_reference_camera_index()
 {
 	if (!isInitialized()) {
-		logError("Cameras not initialized, cannot return reference camera index.");
+		logWarning("Cameras not initialized, cannot return reference camera index.");
 		return -1;
 	}
 	return reference_cam_ind;
@@ -426,7 +438,7 @@ int FlirCameras::get_reference_camera_index()
 std::string FlirCameras::get_reference_camera()
 {
 	if (!isInitialized()) {
-		logError("Cameras not initialized, cannot return reference camera serial.");
+		logWarning("Cameras not initialized, cannot return reference camera serial.");
 		return "None";
 	}
 	return reference_cam_serial;
@@ -518,8 +530,7 @@ void FlirCameras::synced_capture(const unsigned long long numimages, const doubl
 		return;
 	}
 
-	if (MY_DEBUG_VERBOSITY)
-		logInfo("Starting synced capture sequence");
+	logInfo("Starting synced capture");
 
 	// atomic state variables
 	_imagesDoneSaving = false;
@@ -549,7 +560,7 @@ void FlirCameras::synced_capture(const unsigned long long numimages, const doubl
 				image = spkr_camera_list[camera_i]->GetNextImage(bnigt);
 			}
 			catch (const Spinnaker::Exception& me) {
-				logInfo(me.what());
+				logError(me.what());
 				continue;
 			}
 
@@ -587,8 +598,7 @@ void FlirCameras::synced_capture_async(const unsigned long long numimages, const
 		return;
 	}
 
-	if (MY_DEBUG_VERBOSITY)
-		logInfo("Starting continuous synced capture");
+	logInfo("Starting continuous synced capture");
 	
 	// atomic state variables
 	_stop_continuous_capture.store(false);
@@ -630,7 +640,7 @@ void FlirCameras::synced_capture_async(const unsigned long long numimages, const
 			}
 			catch (const Spinnaker::Exception& me)
 			{
-				logInfo(me.what());
+				logError(me.what());
 				continue;
 			}
 
@@ -682,13 +692,13 @@ void FlirCameras::synced_capture_async(const unsigned long long numimages, const
 	// close saving threads
 	for (size_t i = saving_threads.size(); i > 0; i--)
 	{
-		if (MY_DEBUG_VERBOSITY) {
+		if (MY_DEBUG_VERBOSITY > 1) {
 			sprintf_s(buf, "Closing %zu thread", i-1);
 			logInfo(buf);
 		}
 		saving_threads[i-1]->join();
 		delete saving_threads[i-1];
-		if (MY_DEBUG_VERBOSITY) {
+		if (MY_DEBUG_VERBOSITY > 1) {
 			sprintf_s(buf, "Closed %zu thread", i-1);
 			logInfo(buf);
 		}
@@ -756,7 +766,7 @@ void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned i
 		}
 		catch (const Spinnaker::Exception& me)
 		{
-			logInfo(me.what());
+			logError(me.what());
 			continue;
 		}
 
@@ -799,13 +809,13 @@ void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned i
 	// close saving threads
 	for (size_t i = saving_threads.size(); i > 0; i--)
 	{
-		if (MY_DEBUG_VERBOSITY) {
+		if (MY_DEBUG_VERBOSITY > 1) {
 			sprintf_s(buf, "Closing %zu thread", i - 1);
 			logInfo(buf);
 		}
 		saving_threads[i - 1]->join();
 		delete saving_threads[i - 1];
-		if (MY_DEBUG_VERBOSITY) {
+		if (MY_DEBUG_VERBOSITY > 1) {
 			sprintf_s(buf, "Closed %zu thread", i - 1);
 			logInfo(buf);
 		}
@@ -856,8 +866,10 @@ vector<int> FlirCameras::set_framerate(const double fr)
 		spkr_camera_list[i]->AcquisitionFrameRate.SetValue(buf);
 
 		// log
-		sprintf_s(bufs, "Camera framerate set to %f", buf);
-		logInfo(bufs);
+		if (MY_DEBUG_VERBOSITY) {
+			sprintf_s(bufs, "Camera framerate set to %f", buf);
+			logInfo(bufs);
+		}
 	}
 	return answ;
 }
@@ -873,7 +885,9 @@ void FlirCameras::set_exposure_auto_continuous()
 	{
 		spkr_camera_list[i]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Continuous);
 	}
-	logInfo("Exposure set to auto.");
+
+	if (MY_DEBUG_VERBOSITY) 
+		logInfo("Exposure set to auto.");
 }
 
 void FlirCameras::set_exposure_time(const double time)
@@ -888,9 +902,12 @@ void FlirCameras::set_exposure_time(const double time)
 		spkr_camera_list[i]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Off);
 		spkr_camera_list[i]->ExposureTime.SetValue(time);
 	}
-	char buf[MY_CHARBUF_SIZE];
-	sprintf(buf, "Exposure set to %f microseconds.", time);
-	logInfo(buf);
+
+	if (MY_DEBUG_VERBOSITY) {
+		char buf[MY_CHARBUF_SIZE];
+		sprintf(buf, "Exposure set to %f microseconds.", time);
+		logInfo(buf);
+	}
 }
 
 int FlirCameras::set_exposure(const string exposure)
@@ -921,7 +938,9 @@ void FlirCameras::set_gain_auto()
 	{
 		spkr_camera_list[i]->GainAuto.SetValue(Spinnaker::GainAuto_Continuous);
 	}
-	logInfo("Gain set to auto");
+
+	if (MY_DEBUG_VERBOSITY) 
+		logInfo("Gain set to auto");
 }
 
 void FlirCameras::set_gain(const double gain)
@@ -936,9 +955,12 @@ void FlirCameras::set_gain(const double gain)
 		spkr_camera_list[i]->GainAuto.SetValue(Spinnaker::GainAuto_Off);
 		spkr_camera_list[i]->Gain.SetValue(gain);
 	}
-	char buf[MY_CHARBUF_SIZE];
-	sprintf(buf, "Gain set to %f.", gain);
-	logInfo(buf);
+
+	if (MY_DEBUG_VERBOSITY) {
+		char buf[MY_CHARBUF_SIZE];
+		sprintf(buf, "Gain set to %f.", gain);
+		logInfo(buf);
+	}
 }
 
 int FlirCameras::set_gain(const string gain)
@@ -969,6 +991,9 @@ void FlirCameras::set_trigger_mode_on()
 	{
 		spkr_camera_list[i]->TriggerMode.SetValue(Spinnaker::TriggerMode_On);
 	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Trigger mode set to ON.");
 }
 
 void FlirCameras::set_trigger_mode_off()
@@ -982,6 +1007,9 @@ void FlirCameras::set_trigger_mode_off()
 	{
 		spkr_camera_list[i]->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
 	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Trigger mode set to OFF.");
 }
 
 void FlirCameras::set_acquisition_mode_continuous()
@@ -995,6 +1023,9 @@ void FlirCameras::set_acquisition_mode_continuous()
 	{
 		spkr_camera_list[i]->AcquisitionMode.SetValue(Spinnaker::AcquisitionMode_Continuous);
 	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Continuous acquisition mode set.");
 }
 
 void FlirCameras::set_acquisition_mode_singleframe()
@@ -1008,6 +1039,9 @@ void FlirCameras::set_acquisition_mode_singleframe()
 	{
 		spkr_camera_list[i]->AcquisitionMode.SetValue(Spinnaker::AcquisitionMode_SingleFrame);
 	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Single frame acquisition mode set.");
 }
 
 void FlirCameras::set_acquisition_mode_multiframe(const int numimages)
@@ -1022,6 +1056,9 @@ void FlirCameras::set_acquisition_mode_multiframe(const int numimages)
 		spkr_camera_list[i]->AcquisitionMode.SetValue(Spinnaker::AcquisitionMode_MultiFrame);
 		spkr_camera_list[i]->AcquisitionFrameCount.SetValue(numimages);
 	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Multiframe acquisition mode set.");
 }
 
 void FlirCameras::set_pixelformat_rg8()
@@ -1035,6 +1072,9 @@ void FlirCameras::set_pixelformat_rg8()
 	{
 		spkr_camera_list[i]->PixelFormat.SetValue(Spinnaker::PixelFormat_BayerRG8);
 	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Pixel format set.");
 }
 
 void FlirCameras::set_default_settings()

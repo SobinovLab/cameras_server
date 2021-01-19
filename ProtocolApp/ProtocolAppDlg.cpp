@@ -244,7 +244,15 @@ void CProtocolAppDlg::enableServerCtrls(bool enable)
 
 void CProtocolAppDlg::OnInitSystemBtnClicked()
 {
-	if (m_protocol.initCameras()) {
+	int res = m_protocol.initCameras();
+
+	if (res == -1) {
+		// error
+		AfxMessageBox("Error during cameras initialization! Recommend powercycling them.");
+		return;
+	}
+
+	if (res == -2) {
 		// error
 		AfxMessageBox("No cameras detected!");
 		return;

@@ -31,6 +31,10 @@ void logError(const char * errorText);
 // Logging info
 /*********************************************/
 void logInfo(const char * infoText);
+/*********************************************/
+// Logging warning
+/*********************************************/
+void logWarning(const char* infoText);
 
 
 class Logger {
