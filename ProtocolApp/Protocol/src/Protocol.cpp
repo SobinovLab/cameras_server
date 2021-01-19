@@ -106,6 +106,23 @@ int Protocol::getReferenceCameraIndex()
 	return _cameras.get_reference_camera_index();
 }
 
+void Protocol::fillCameraList(std::vector<std::string> cameraNames)
+{
+	cameraLstCtrl->ResetContent();
+	for (int i = 0; i < cameraNames.size(); i++)
+	{
+		cameraLstCtrl->AddString(cameraNames[i].c_str());
+	}
+}
+
+void Protocol::setReferenceCameraText(int ind)
+{
+	vector<string> cameraNames = getCameraNames();
+	if (ind >= 0)
+		cameraNames[ind] += " <-- ref";
+	fillCameraList(cameraNames);
+}
+
 std::vector<std::string> Protocol::processWorkingDirectory()
 {
 	std::vector<std::string> nested_dirnames;
@@ -226,6 +243,7 @@ void Protocol::runTrial(const int trialNum)
 		numframes = 1;
 
 	// TODO should be run on PREPARE instead? to synchronize better
+	// Although it is extremely fast
 	_cameras.set_synced_capture_settings(params.cs_framerate);
 
 	string trial_name = "trial" + to_string(trialNum);
@@ -338,8 +356,6 @@ void Protocol::updateParamsOnGui()
 /// <summary>
 /// Runs in a thread monitoring the updates of variables by the server.
 /// Opened and closed together with the server.
-/// 
-/// TODO: make a monitor thread that updates GUI based on a varibale from the server
 /// </summary>
 /// <param name="csu">Holds atomic variables updated by the server</param>
 void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
@@ -363,9 +379,11 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->referenceCameraUpdate.load()) {
 			csu->referenceCameraUpdate.store(false);
-			setReferenceCamera(csu->referenceCamera.load());
-			// TODO update GUI marking
-			updateParamsOnGui();
+			// if cameras are initialized
+			if (!setReferenceCamera(csu->referenceCamera.load())) {
+				// update GUI marking
+				setReferenceCameraText(_cameras.get_reference_camera_index());
+			}
 		}
 
 		if (csu->outputDirectoryUpdate.load()) {
@@ -376,6 +394,7 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->gainUpdate.load()) {
 			csu->gainUpdate.store(false);
+			// Doesn't matter, but
 			if (csu->gainType.load() == 1)
 				params.gain = "auto";
 			else {
@@ -404,7 +423,6 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->prepareRecording.load()) {
 			csu->prepareRecording.store(false);
-			// TODO: Set sync settings? move from runTrial
 		}
 
 		if (csu->startRecording.load()) {

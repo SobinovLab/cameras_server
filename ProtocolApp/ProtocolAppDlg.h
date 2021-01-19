@@ -108,9 +108,6 @@ protected:
 	afx_msg void OnStartServerBtnClicked();
 	afx_msg void OnStopServerBtnClicked();
 	afx_msg void OnServerPresetSelectionChanged();
-
-	void fillCameraList(std::vector<std::string> cameraNames);
-	void setReferenceCameraText(int ind);
 	
 	DECLARE_MESSAGE_MAP()
 };

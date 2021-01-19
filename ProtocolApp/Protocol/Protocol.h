@@ -22,6 +22,7 @@ class Protocol
 	public:
 		ProtocolParameters params;
 		CWnd* mainWindow;
+		CListBox* cameraLstCtrl;
 		Protocol();
 		virtual ~Protocol();
 
@@ -42,6 +43,9 @@ class Protocol
 		int setReferenceCameraIndex(const int ind);
 		int setReferenceCamera(const int serial);
 		int getReferenceCameraIndex();
+
+		void setReferenceCameraText(int ind);
+		void fillCameraList(std::vector<std::string> cameraNames);
 
 		// working directory - storage location + datetime stamp
 		std::vector<std::string> processWorkingDirectory();

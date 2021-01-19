@@ -130,12 +130,15 @@ BOOL CProtocolAppDlg::OnInitDialog()
 
 	// give protocol a reference to this window to trigger updates
 	m_protocol.mainWindow = this;
+	// and a reference to the camera list to update the reference from the server
+	// a bit of a hack, but whatever
+	m_protocol.cameraLstCtrl = &m_cameraLstCtrl;
 
 	//////// Fill the server presets and set a default
 	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
 		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
 	// TODO: insert Bin Li's search
-	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("PC1 (local)")));
+	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("PC2")));
 	OnServerPresetSelectionChanged();
 
 	//////// enable/disable fields
@@ -259,7 +262,7 @@ void CProtocolAppDlg::OnInitSystemBtnClicked()
 	}
 
 	m_protocol.setReferenceCameraIndex(-1);
-	this->setReferenceCameraText(-1);
+	m_protocol.setReferenceCameraText(-1);
 
 	this->enableSystemFields(true);
 }
@@ -303,7 +306,7 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 	if (nSelected < 1) {
 		AfxMessageBox("No cameras selected. Assumed reference camera connected to another program.");
 		m_protocol.setReferenceCameraIndex(-1);
-		setReferenceCameraText(-1);
+		m_protocol.setReferenceCameraText(-1);
 		return;
 	}
 	if (nSelected > 1) {
@@ -312,8 +315,7 @@ void CProtocolAppDlg::OnSetReferenceBtnClicked()
 	}
 
 	m_protocol.setReferenceCameraIndex(buf[0]);
-
-	setReferenceCameraText(buf[0]);
+	m_protocol.setReferenceCameraText(buf[0]);
 }
 
 void CProtocolAppDlg::OnCaptureSingleFrameBtnClicked()
@@ -375,12 +377,13 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 	CString selectedText;
 	m_serverPresetCtrl.GetLBText(m_serverPresetCtrl.GetCurSel(), selectedText);
 
-	if (selectedText == _T("PC1 (local)")) {
-		m_protocol.params.outputFolder = "D:/camera_data/";
-		m_protocol.params.cs_serverIp = "localhost";
-		m_protocol.params.cs_port = 63874;
-	}
-	else if (selectedText == _T("PC2")) {
+	//if (selectedText == _T("PC1 (local)")) {
+	//	m_protocol.params.outputFolder = "D:/camera_data/";
+	//	m_protocol.params.cs_serverIp = "localhost";
+	//	m_protocol.params.cs_port = 63874;
+	//}
+	//else 
+	if (selectedText == _T("PC2")) {
 		m_protocol.params.outputFolder = "D:/camera_data/";
 		m_protocol.params.cs_serverIp = "205.208.87.188";
 		m_protocol.params.cs_port = 63874;
@@ -429,21 +432,4 @@ void CProtocolAppDlg::OnCheckUsb3BtnClicked()
 	else {
 		AfxMessageBox(_T("All cameras initialized as USB3."));
 	}
-}
-
-void CProtocolAppDlg::fillCameraList(std::vector<std::string> cameraNames)
-{
-	m_cameraLstCtrl.ResetContent();
-	for (int i = 0; i < cameraNames.size(); i++)
-	{
-		m_cameraLstCtrl.AddString(cameraNames[i].c_str());
-	}
-}
-
-void CProtocolAppDlg::setReferenceCameraText(int ind)
-{
-	vector<string> cameraNames = m_protocol.getCameraNames();
-	if (ind >= 0)
-		cameraNames[ind] += " <-- ref";
-	fillCameraList(cameraNames);
 }

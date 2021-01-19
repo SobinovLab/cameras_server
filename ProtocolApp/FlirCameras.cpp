@@ -150,11 +150,15 @@ void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, 
 
 	buf += filename;
 
+	Spinnaker::JPEGOption jpegoption;
+	// Could not see the difference between 100% JPEG and the default 75% in the optput images
+	//jpegoption.quality = 100;
+
 	// Save
 	if (res >= 0) {
 		try
 		{
-			image->Save(buf.c_str(), Spinnaker::JPEG);  // TODO: save as higher quality?
+			image->Save(buf.c_str(), jpegoption);
 		}
 		catch (const Spinnaker::Exception& me)
 		{

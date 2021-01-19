@@ -37,6 +37,7 @@ class ProtocolParameters
 		int trialNum;
 
 		std::vector<CString> cs_presets;
+		std::vector<std::string> cs_preset_IPs;
 
 		virtual void init();
 

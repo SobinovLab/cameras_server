@@ -18,6 +18,7 @@ ProtocolParameters::ProtocolParameters(const ProtocolParameters & protocolParams
 	this->cs_framerate = protocolParams.cs_framerate;
 	this->cs_recordingPeriod = protocolParams.cs_recordingPeriod;
 	this->cs_presets = protocolParams.cs_presets;
+	this->cs_preset_IPs = protocolParams.cs_preset_IPs;
 }
 
 ProtocolParameters::~ProtocolParameters()
@@ -37,5 +38,6 @@ void ProtocolParameters::init()
 
 	trialNum = 0;
 
-	cs_presets = {"PC1 (local)", "PC2", "PC3", "Anton"};
+	cs_presets = {"PC2", "PC3", "Anton"};
+	cs_preset_IPs = { "205.208.87.188" , "205.208.63.128" , "localhost" }
 }
