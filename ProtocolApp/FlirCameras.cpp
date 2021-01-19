@@ -1161,6 +1161,8 @@ int FlirCameras::set_capture_one_camera_settings(const unsigned int camnum, cons
 
 	camera->AcquisitionMode.SetValue(Spinnaker::AcquisitionMode_Continuous);
 
+	camera->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
+
 	if (MY_DEBUG_VERBOSITY)
 		logInfo("One camera recording settings set.");
 
