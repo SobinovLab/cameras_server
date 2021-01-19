@@ -81,6 +81,9 @@
     <ClInclude Include="utilities\Times.h">
       <Filter>Header Files\utilities</Filter>
     </ClInclude>
+    <ClInclude Include="utilities\MatchIP.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ProtocolApp.cpp">
@@ -118,6 +121,9 @@
     </ClCompile>
     <ClCompile Include="utilities\Times.cpp">
       <Filter>Source Files\utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="utilities\MatchIP.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

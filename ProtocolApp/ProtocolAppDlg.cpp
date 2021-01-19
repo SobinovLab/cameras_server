@@ -137,8 +137,17 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	//////// Fill the server presets and set a default
 	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
 		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
-	// TODO: insert Bin Li's search
-	m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, _T("PC2")));
+	// corrected Bin Li's search
+	bool presentIP;
+	for (int i = 0; i < m_protocol.params.cs_preset_IPs.size(); i++)
+	{
+		presentIP = MatchIP::matchIP(m_protocol.params.cs_preset_IPs[i]);
+		if (presentIP) // the list is sorted
+			m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, m_protocol.params.cs_presets[i]));
+	}
+	if (!presentIP)
+		m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, m_protocol.params.cs_presets[0]));
+
 	OnServerPresetSelectionChanged();
 
 	//////// enable/disable fields

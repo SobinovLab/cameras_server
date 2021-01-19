@@ -14,6 +14,7 @@
 #include "Protocol.h"
 #include "ProtocolApp.h"
 #include "CStaticColor.h"
+#include "MatchIP.h"
 
 #ifndef NDEBUG
 	#define new DEBUG_NEW
