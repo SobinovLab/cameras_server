@@ -54,9 +54,6 @@
     <ClInclude Include="Protocol\ProtocolParameters.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Protocol\CStaticColor.h">
-      <Filter>Header Files\GUI</Filter>
-    </ClInclude>
     <ClInclude Include="stdafx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -97,9 +94,6 @@
     </ClCompile>
     <ClCompile Include="Protocol\src\ProtocolParameters.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Protocol\src\CStaticColor.cpp">
-      <Filter>Source Files\GUI</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp">
       <Filter>Header Files</Filter>

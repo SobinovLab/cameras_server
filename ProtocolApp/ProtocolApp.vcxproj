@@ -167,7 +167,6 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
     <ClInclude Include="FlirCameras.h" />
     <ClInclude Include="ProtocolApp.h" />
     <ClInclude Include="ProtocolAppDlg.h" />
-    <ClInclude Include="Protocol\CStaticColor.h" />
     <ClInclude Include="Protocol\Protocol.h" />
     <ClInclude Include="Protocol\ProtocolParameters.h" />
     <ClInclude Include="Resource.h" />
@@ -184,7 +183,6 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
     <ClCompile Include="FlirCameras.cpp" />
     <ClCompile Include="ProtocolApp.cpp" />
     <ClCompile Include="ProtocolAppDlg.cpp" />
-    <ClCompile Include="Protocol\src\CStaticColor.cpp" />
     <ClCompile Include="Protocol\src\Protocol.cpp" />
     <ClCompile Include="Protocol\src\ProtocolParameters.cpp" />
     <ClCompile Include="stdafx.cpp" />
