@@ -364,10 +364,12 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 	{
 		if (csu->framerateUpdate.load()) {
 			csu->framerateUpdate.store(false);
-			params.cs_framerate = csu->framerate.load();
-			_cameras.set_framerate(params.cs_framerate);
-			// update GUI
-			updateParamsOnGui();
+			if (!capturing) {
+				params.cs_framerate = csu->framerate.load();
+				_cameras.set_framerate(params.cs_framerate);
+				// update GUI
+				updateParamsOnGui();
+			}
 		}
 
 		if (csu->recordingPeriodUpdate.load()) {
@@ -379,10 +381,12 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->referenceCameraUpdate.load()) {
 			csu->referenceCameraUpdate.store(false);
-			// if cameras are initialized
-			if (!setReferenceCamera(csu->referenceCamera.load())) {
-				// update GUI marking
-				setReferenceCameraText(_cameras.get_reference_camera_index());
+			if (!capturing) {
+				// if cameras are initialized
+				if (!setReferenceCamera(csu->referenceCamera.load())) {
+					// update GUI marking
+					setReferenceCameraText(_cameras.get_reference_camera_index());
+				}
 			}
 		}
 
@@ -394,31 +398,35 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->gainUpdate.load()) {
 			csu->gainUpdate.store(false);
-			// Doesn't matter, but
-			if (csu->gainType.load() == 1)
-				params.gain = "auto";
-			else {
-				CString buf;
-				buf.Format("%f", csu->gain.load());
-				params.gain = buf;
+			if (!capturing) {
+				// Doesn't matter, but
+				if (csu->gainType.load() == 1)
+					params.gain = "auto";
+				else {
+					CString buf;
+					buf.Format("%f", csu->gain.load());
+					params.gain = buf;
+				}
+				_cameras.set_gain(string(params.gain));
+				// update GUI
+				updateParamsOnGui();
 			}
-			_cameras.set_gain(string(params.gain));
-			// update GUI
-			updateParamsOnGui();
 		}
 
 		if (csu->exposureUpdate.load()) {
 			csu->exposureUpdate.store(false);
-			if (csu->exposureType.load() == 1)
-				params.exposure = "auto";
-			else {
-				CString buf;
-				buf.Format("%f", csu->exposure.load());
-				params.exposure = buf;
+			if (!capturing) {
+				if (csu->exposureType.load() == 1)
+					params.exposure = "auto";
+				else {
+					CString buf;
+					buf.Format("%f", csu->exposure.load());
+					params.exposure = buf;
+				}
+				_cameras.set_exposure(string(params.exposure));
+				// update GUI
+				updateParamsOnGui();
 			}
-			_cameras.set_exposure(string(params.exposure));
-			// update GUI
-			updateParamsOnGui();
 		}
 
 		if (csu->prepareRecording.load()) {
@@ -450,7 +458,10 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 		if (csu->doneSavingRequest.load()) {
 			csu->doneSavingRequest = false;
-			csu->success = (int)capturing;
+			if (capturing)
+				csu->success = 0;
+			else
+				csu->success = 1;
 			csu->successUpdate = true;
 		}
 

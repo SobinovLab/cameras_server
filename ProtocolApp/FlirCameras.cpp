@@ -303,6 +303,8 @@ UINT64 FlirCameras::estimate_best_next_image_grab_timeout(const double framerate
 	UINT64 bnigt = 0;
 	if (framerate > 0)
 		bnigt = (UINT64)((UINT64)2 * (UINT64)1000 / framerate);
+
+	// at minimum, wait the predefined period
 	if (bnigt <= next_image_grab_timeout)
 		bnigt = next_image_grab_timeout;
 	return bnigt;

@@ -247,12 +247,12 @@ Status CameraCommunicatorSImpl::AreYouDoneSaving(ServerContext* context, const S
 
 	// formulate response to the client
 	if (csu->successUpdate.load()) {
-		if (csu->success == 0) {
-			sr->set_code(0);
-			sr->set_description("OK");
+		if (csu->success == 1) {
+			sr->set_code(1);
+			sr->set_description("Saving is finished.");
 		}
 		else {
-			sr->set_code(csu->success);
+			sr->set_code(0);
 			sr->set_description("Saving is not finished.");
 		}
 	}
