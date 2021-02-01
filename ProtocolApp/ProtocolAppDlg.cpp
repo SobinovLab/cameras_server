@@ -142,8 +142,10 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	for (int i = 0; i < m_protocol.params.cs_preset_IPs.size(); i++)
 	{
 		presentIP = MatchIP::matchIP(m_protocol.params.cs_preset_IPs[i]);
-		if (presentIP) // the list is sorted
+		if (presentIP) { // the list is sorted
 			m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, m_protocol.params.cs_presets[i]));
+			break;
+		}
 	}
 	if (!presentIP)
 		m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, m_protocol.params.cs_presets[0]));
