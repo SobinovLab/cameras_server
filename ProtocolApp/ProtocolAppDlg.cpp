@@ -276,6 +276,8 @@ void CProtocolAppDlg::OnInitSystemBtnClicked()
 	m_protocol.setReferenceCameraText(-1);
 
 	this->enableSystemFields(true);
+
+	OnCheckUsb3BtnClicked();
 }
 
 void CProtocolAppDlg::OnReleaseSystemBtnClicked()
