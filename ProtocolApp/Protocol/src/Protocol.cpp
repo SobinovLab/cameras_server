@@ -51,7 +51,29 @@ int Protocol::releaseCameras()
 
 vector<string> Protocol::getCameraNames()
 {
-	return vector<string>(_cameras.camera_names);
+	vector<string> serials = {
+		"19340298", "19340300", "19335177", "19194009",
+		"19340396", "19194008", "19194005", "20050811",
+		"20050771"
+	};
+	vector<string> notes = {
+		"PC2 white", "PC2 orange-blue", "PC2 red-green", "PC3 green",
+		"PC3 red", "PC2 blue", "PC3 orange", "PC3 none",
+		"test"
+	};
+
+	vector<string> cameraNames(_cameras.camera_names);
+	for (int i = 0; i < cameraNames.size(); i++)
+	{
+		for (size_t j = 0; j < serials.size(); j++)
+		{
+			if (cameraNames[i].find(serials[j]) != string::npos) {
+				cameraNames[i] += " (" + notes[j] + ")";
+				break;
+			}
+		}
+	}
+	return cameraNames;
 }
 
 void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop, std::vector<CEdit*>* parameters)
@@ -110,9 +132,7 @@ void Protocol::fillCameraList(std::vector<std::string> cameraNames)
 {
 	cameraLstCtrl->ResetContent();
 	for (int i = 0; i < cameraNames.size(); i++)
-	{
 		cameraLstCtrl->AddString(cameraNames[i].c_str());
-	}
 }
 
 void Protocol::setReferenceCameraText(int ind)
