@@ -79,6 +79,15 @@ class Protocol
 
 		void updateParamsOnGui();
 
+		//-------- timestamps log
+		void addLineToCsvLog();
+		int log_trialNum;
+		long long log_startedRecording;
+		std::atomic<long long> log_syncTrialStartTime;
+		std::atomic<long long> log_syncTrialEndTime;
+		long long log_finishedRecording;
+
+
 		//-------- cameras API
 		FlirCameras _cameras;
 		std::thread* capturingThread;  // used for running a continuous capture

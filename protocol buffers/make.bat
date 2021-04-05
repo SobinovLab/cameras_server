@@ -14,7 +14,7 @@ exit
 
 Rem Where to output
 set output_for_client=../../stereognosis_protocol_main/ProtocolApp/cameras
-set output_for_server=../ProtocolApp
+set output_for_server=../ProtocolApp/CameraServer
 set output_local=.
 
 if exist C:/Repositories/vcpkg/ (

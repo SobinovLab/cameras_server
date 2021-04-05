@@ -16,6 +16,8 @@ service CameraCommunicatorS {
   rpc SetExposure (SetExposureRequest) returns (SimpleResponse) {}
   rpc BreakRecording (SimpleRequest) returns (SimpleResponse) {}
   rpc AreYouDoneSaving (SimpleRequest) returns (SimpleResponse) {}
+  rpc SyncMessageTrialStart (Empty) returns (Empty) {}
+  rpc SyncMessageTrialEnd (Empty) returns (Empty) {}
 }
 
 message SimpleRequest {
@@ -52,4 +54,8 @@ message SetGainRequest {
 message SetExposureRequest {
     double exposure = 1;
     int32 exposure_type = 2; // 0 for value-set, 1 for auto
+}
+
+message Empty {
+
 }

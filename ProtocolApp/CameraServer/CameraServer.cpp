@@ -264,6 +264,18 @@ Status CameraCommunicatorSImpl::AreYouDoneSaving(ServerContext* context, const S
 	return Status::OK;
 }
 
+Status CameraCommunicatorSImpl::SyncMessageTrialStart(ServerContext* context, const Empty* eq, Empty* es)
+{
+	csu->syncTrialStart = true;
+	return Status::OK;
+}
+
+Status CameraCommunicatorSImpl::SyncMessageTrialEnd(ServerContext* context, const Empty* eq, Empty* es)
+{
+	csu->syncTrialEnd = true;
+	return Status::OK;
+}
+
 void CameraCommunicatorSImpl::setServerStatusGui(CString status)
 {
 	if (serverStatusGuiEdt)

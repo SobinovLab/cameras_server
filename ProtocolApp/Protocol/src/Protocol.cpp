@@ -268,8 +268,18 @@ void Protocol::runTrial(const int trialNum)
 
 	string trial_name = "trial" + to_string(trialNum);
 
+	log_trialNum = trialNum;
+	log_startedRecording = Times::getCurrentTimeInMilliSecs();
+	log_syncTrialStartTime = 0;
+	log_syncTrialEndTime = 0;
+	log_finishedRecording = 0;
+
 	enableStopRecordingButtons(true);
 	_cameras.synced_capture_async(numframes, params.cs_framerate, trial_name, true);
+
+	// log
+	log_finishedRecording = Times::getCurrentTimeInMilliSecs();
+	addLineToCsvLog();
 
 	// unlock
 	enableStopRecordingButtons(false);
@@ -372,6 +382,37 @@ void Protocol::updateParamsOnGui()
 		mainWindow->UpdateData(FALSE);
 }
 
+void Protocol::addLineToCsvLog()
+{
+	// default log filename
+	vector<string> nested_dirnames = processWorkingDirectory();
+	FlirCameras::createDirectory(nested_dirnames);
+	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
+	string filename = FlirCameras::nestedDirnamesToString(nested_dirnames) + "/trial_log.csv";
+
+	std::ofstream trialLogCsv;
+	if (experimental::filesystem::exists(filename)) {
+		trialLogCsv.open(filename, ofstream::app);
+	}
+	else {
+		trialLogCsv.open(filename, ofstream::out);
+		trialLogCsv << "trial_num,";
+		trialLogCsv << "startedRecording(ms),";
+		trialLogCsv << "syncTrialStartTime(ms),";
+		trialLogCsv << "syncTrialEndTime(ms),";
+		trialLogCsv << "finishedRecording(ms),";
+		trialLogCsv << endl;
+	}
+
+	trialLogCsv << log_trialNum << ",";          // "trial_num,";
+	trialLogCsv << log_startedRecording << ",";		// "startedRecording(ms),";
+	trialLogCsv << log_syncTrialStartTime << ",";   // "syncTrialStartTime(ms),";
+	trialLogCsv << log_syncTrialEndTime << ",";     // "syncTrialEndTime(ms),";
+	trialLogCsv << log_finishedRecording << ",";	// "finishedRecording(ms),";
+	trialLogCsv << endl;
+
+	trialLogCsv.close();
+}
 
 /// <summary>
 /// Runs in a thread monitoring the updates of variables by the server.
@@ -483,6 +524,16 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 			else
 				csu->success = 1;
 			csu->successUpdate = true;
+		}
+
+		if (csu->syncTrialStart) {
+			csu->syncTrialStart = false;
+			log_syncTrialStartTime = Times::getCurrentTimeInMilliSecs();
+		}
+
+		if (csu->syncTrialEnd) {
+			csu->syncTrialEnd = false;
+			log_syncTrialEndTime = Times::getCurrentTimeInMilliSecs();
 		}
 
 	}

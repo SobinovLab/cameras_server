@@ -59,6 +59,9 @@ public:
 	std::atomic<bool> breakRecording = false;
 	std::atomic<bool> doneSavingRequest = false;
 
+	std::atomic<bool> syncTrialStart = false;
+	std::atomic<bool> syncTrialEnd = false;
+
 	//-------- success code returned to client
 	std::atomic<int> success;
 	std::atomic<bool> successUpdate = false;
@@ -85,6 +88,8 @@ public:
 	Status CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status BreakRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status AreYouDoneSaving(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
+	Status SyncMessageTrialStart(ServerContext* context, const Empty* eq, Empty* es);
+	Status SyncMessageTrialEnd(ServerContext* context, const Empty* eq, Empty* es);
 
 private:
 	CEdit* serverStatusGuiEdt;
