@@ -270,9 +270,6 @@ void Protocol::runTrial(const int trialNum)
 
 	log_trialNum = trialNum;
 	log_startedRecording = Times::getCurrentTimeInMilliSecs();
-	log_syncTrialStartTime = 0;
-	log_syncTrialEndTime = 0;
-	log_finishedRecording = 0;
 
 	enableStopRecordingButtons(true);
 	_cameras.synced_capture_async(numframes, params.cs_framerate, trial_name, true);
@@ -301,6 +298,9 @@ int Protocol::launchCaptureSingleCamera(const int camnum)
 			logError("Cannot capture from a single camera. Capturing already in progress.");
 			return -1;
 		}
+		log_syncTrialStartTime = 0;
+		log_syncTrialEndTime = 0;
+		log_finishedRecording = 0;
 
 		capturingThread = new thread(&Protocol::captureSingleCamera, this, camnum);
 	}
