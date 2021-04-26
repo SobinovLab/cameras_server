@@ -78,8 +78,11 @@
     <ClInclude Include="utilities\Times.h">
       <Filter>Header Files\utilities</Filter>
     </ClInclude>
+    <ClInclude Include="utilities\Directories.h">
+      <Filter>Header Files\utilities</Filter>
+    </ClInclude>
     <ClInclude Include="utilities\MatchIP.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\utilities</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -117,7 +120,10 @@
       <Filter>Source Files\utilities</Filter>
     </ClCompile>
     <ClCompile Include="utilities\MatchIP.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="utilities\Directories.cpp">
+      <Filter>Source Files\utilities</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

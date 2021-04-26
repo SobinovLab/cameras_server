@@ -209,8 +209,8 @@ void Protocol::captureSingleFrame()
 
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
-	FlirCameras::createDirectory(nested_dirnames);
-	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
+	Directories::createDirectory(nested_dirnames);
+	_cameras.base_directory = Directories::nestedDirnamesToString(nested_dirnames);
 
 	string trialName = string("single_frame_capture_") + Times::getFormattedDateTime();
 	nested_dirnames.push_back(trialName);
@@ -254,8 +254,8 @@ void Protocol::runTrial(const int trialNum)
 
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
-	FlirCameras::createDirectory(nested_dirnames);
-	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
+	Directories::createDirectory(nested_dirnames);
+	_cameras.base_directory = Directories::nestedDirnamesToString(nested_dirnames);
 
 	// calculate how many frames need to be captured
 	int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
@@ -322,8 +322,8 @@ void Protocol::captureSingleCamera(const int camnum)
 
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
-	FlirCameras::createDirectory(nested_dirnames);
-	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
+	Directories::createDirectory(nested_dirnames);
+	_cameras.base_directory = Directories::nestedDirnamesToString(nested_dirnames);
 
 	// calculate how many frames need to be captured
 	int numframes = (int)(params.cs_recordingPeriod * params.cs_framerate);
@@ -386,9 +386,9 @@ void Protocol::addLineToCsvLog()
 {
 	// default log filename
 	vector<string> nested_dirnames = processWorkingDirectory();
-	FlirCameras::createDirectory(nested_dirnames);
-	_cameras.base_directory = FlirCameras::nestedDirnamesToString(nested_dirnames);
-	string filename = FlirCameras::nestedDirnamesToString(nested_dirnames) + "/trial_log.csv";
+	Directories::createDirectory(nested_dirnames);
+	_cameras.base_directory = Directories::nestedDirnamesToString(nested_dirnames);
+	string filename = Directories::nestedDirnamesToString(nested_dirnames) + "/trial_log.csv";
 
 	std::ofstream trialLogCsv;
 	if (experimental::filesystem::exists(filename)) {

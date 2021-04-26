@@ -20,6 +20,7 @@
 
 #include "Times.h"
 #include "Logger.h"
+#include "Directories.h"
 
 #ifdef _DEBUG
 #pragma comment(lib, "Spinnakerd_v140.lib")
@@ -119,13 +120,6 @@ class FlirCameras
 		void set_acquisition_mode_multiframe(const int numimages);
 
 		void set_pixelformat_rg8();
-
-		//-------- STATIC functions
-		static std::string nestedDirnamesToString(const std::vector<std::string> nested_dirnames);
-		// common function that handles exceptions if wanted
-		static int createDirectory(const std::string dirname, const bool reportExistsCreation = true);
-		// create a series of nested directories
-		static int createDirectory(const std::vector<std::string> nested_dirnames, const bool reportExistsCreation = true);
 	private:
 		std::atomic<bool> _bIsInitialized = false;
 		// control variables set through functions

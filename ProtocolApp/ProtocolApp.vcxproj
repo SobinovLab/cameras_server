@@ -175,11 +175,13 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
     <ClInclude Include="utilities\Logger.h" />
     <ClInclude Include="utilities\MatchIP.h" />
     <ClInclude Include="utilities\Times.h" />
+    <ClInclude Include="utilities\Directories.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CameraServer\CameraServer.cpp" />
     <ClCompile Include="CameraServer\cameras_messages.grpc.pb.cc" />
     <ClCompile Include="CameraServer\cameras_messages.pb.cc" />
+    <ClCompile Include="utilities\Directories.cpp" />
     <ClCompile Include="FlirCameras.cpp" />
     <ClCompile Include="ProtocolApp.cpp" />
     <ClCompile Include="ProtocolAppDlg.cpp" />

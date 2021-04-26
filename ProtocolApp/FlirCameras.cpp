@@ -64,7 +64,7 @@ void FlirCameras::_save_timestamps_to_csv_all_cameras(const string trial_name,
 	{
 		// where to save
 		vector<string> nested_dirnames = _trialCameraDirectoryOrder(base_directory, camera_names[camera_i], trial_name);
-		string buf = nestedDirnamesToString(nested_dirnames);
+		string buf = Directories::nestedDirnamesToString(nested_dirnames);
 
 		_save_timestamps_to_csv_one_camera(nested_dirnames, camera_names[camera_i], frame_ids[camera_i], 
 			time_stamps[camera_i], time_start[camera_i], time_stamps_global[camera_i]);
@@ -76,7 +76,7 @@ void FlirCameras::_save_timestamps_to_csv_one_camera(const std::vector<std::stri
 	const std::vector<UINT64> frame_ids, const std::vector<UINT64> time_stamps,
 	const UINT64 time_start, const std::vector<UINT64> time_stamps_global)
 {
-	string buf = nestedDirnamesToString(nested_dirnames);
+	string buf = Directories::nestedDirnamesToString(nested_dirnames);
 	int res = 0;
 
 	// check if the tree is empty
@@ -85,7 +85,7 @@ void FlirCameras::_save_timestamps_to_csv_one_camera(const std::vector<std::stri
 	}
 	else {
 		// make the directory
-		res = createDirectory(nested_dirnames, false);
+		res = Directories::createDirectory(nested_dirnames, false);
 	}
 
 	if (res < 0) {
@@ -131,7 +131,7 @@ void FlirCameras::_save_image_trial(const UINT64 time_start, const string base_d
 void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, const vector<string> nested_dirnames)
 {
 	// make a string representation of directory
-	string buf = nestedDirnamesToString(nested_dirnames);
+	string buf = Directories::nestedDirnamesToString(nested_dirnames);
 
 	// check if nested_dirnames is empty
 	int res = 0;
@@ -140,7 +140,7 @@ void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, 
 	}
 	else {
 		// make directories and handle errors
-		res = createDirectory(nested_dirnames, false);
+		res = Directories::createDirectory(nested_dirnames, false);
 		if (res < 0) {
 			// could not make the directory
 			string reply = "Could not make directory " + buf + ". Releasing image.";
@@ -218,72 +218,9 @@ void FlirCameras::_stop_acquisition_all_cameras()
 	}
 }
 
-std::string FlirCameras::nestedDirnamesToString(const std::vector<std::string> nested_dirnames)
-{
-	string answ = "";
-	for (auto dirname : nested_dirnames)
-		answ += dirname + "/";
-	return answ;
-}
-
 vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directory, const string camera_name, const string trial_name)
 {
 	return vector<string> {base_directory, camera_name, trial_name};
-}
-
-int FlirCameras::createDirectory(const string dirname, const bool reportExistsCreation)
-{
-	string buf;
-	int answ = 0;
-
-	// if not a drive
-	int suc = 1;
-	if (dirname.size() > 3 || dirname.size() == 1 || (dirname.size() > 1 && dirname[1] != ':'))
-		suc = CreateDirectory(dirname.c_str(), NULL);
-
-	if (suc) {
-		if (reportExistsCreation) {
-			buf = "Made directory " + dirname + ".";
-			logInfo(buf.c_str());
-		}
-	}
-	else {
-		DWORD gle = GetLastError();
-		switch (gle)
-		{
-		case ERROR_ALREADY_EXISTS:
-			if (reportExistsCreation) {
-				buf = "Directory " + dirname + " already exists.";
-				logWarning(buf.c_str());
-			}
-			answ = 1;
-			break;
-		case ERROR_PATH_NOT_FOUND:
-			buf = "One or more intermediate directories in " + dirname + " do not exist; this function will only create the final directory in the path.";
-			logError(buf.c_str());
-			answ = -1;
-			break;
-		default:
-			buf = "Unknown error with code %d during creation of " + dirname + ".";
-			logError(buf.c_str());
-			answ = -2;
-			break;
-		}
-	}
-	return answ;
-}
-
-int FlirCameras::createDirectory(const vector<string> nested_dirnames, const bool reportExistsCreation)
-{
-	int answ = 0;
-	string buf = "";
-	for (string dirname : nested_dirnames) {
-		buf += dirname + "/";
-		answ = createDirectory(buf, reportExistsCreation);
-		if (answ < 0)
-			break;
-	}
-	return answ;
 }
 
 string FlirCameras::_imageFilename(const string camera_name, const double time, const uint64_t id, const string ext)
