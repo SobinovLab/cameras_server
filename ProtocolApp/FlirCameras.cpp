@@ -139,6 +139,7 @@ void FlirCameras::_save_image(const string filename, Spinnaker::ImagePtr image, 
 		buf = "./";
 	}
 	else {
+		// TODO make an optional flag to create directories, have it disabled in trials
 		// make directories and handle errors
 		res = Directories::createDirectory(nested_dirnames, false);
 		if (res < 0) {
