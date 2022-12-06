@@ -398,7 +398,7 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 	//else 
 	if (selectedText == _T("PC2")) {
 		m_protocol.params.outputFolder = "D:/camera_data/";
-		m_protocol.params.cs_serverIp = "205.208.87.188";
+		m_protocol.params.cs_serverIp = "205.208.87.108";
 		m_protocol.params.cs_port = 63874;
 	}
 	else if (selectedText == _T("PC3")) {

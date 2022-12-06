@@ -39,5 +39,5 @@ void ProtocolParameters::init()
 	trialNum = 0;
 
 	cs_presets = {"PC2", "PC3", "Anton"};
-	cs_preset_IPs = { "205.208.87.188" , "205.208.63.128" , "localhost" };
+	cs_preset_IPs = { "205.208.87.108" , "205.208.63.128" , "localhost" };
 }
