@@ -176,7 +176,10 @@ int Protocol::setCameraParameters()
 
 vector<int> Protocol::checkUsb3()
 {
-	vector<int> answ = _cameras.set_framerate(199);
+	// stereognosis 1 cameras went up to 200
+	// new generation (2023+) are 120
+	// for the future, using a threshold >30
+	vector<int> answ = _cameras.set_framerate(50);  
 	_cameras.set_framerate(params.cs_framerate);
 
 	return answ;
