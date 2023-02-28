@@ -84,6 +84,9 @@
     <ClInclude Include="utilities\MatchIP.h">
       <Filter>Header Files\utilities</Filter>
     </ClInclude>
+    <ClInclude Include="utilities\SharedQueue.h">
+      <Filter>Header Files\utilities</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ProtocolApp.cpp">

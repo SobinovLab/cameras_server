@@ -21,12 +21,77 @@
 #include "Times.h"
 #include "Logger.h"
 #include "Directories.h"
+#include "SharedQueue.h"
 
 #ifdef _DEBUG
 #pragma comment(lib, "Spinnakerd_v140.lib")
 #else
 #pragma comment(lib, "Spinnaker_v140.lib")
 #endif
+
+
+class FlirFrame
+{
+public:
+	FlirFrame(Spinnaker::ImagePtr im, const UINT64 gts);
+	FlirFrame(const FlirFrame& ff);
+	~FlirFrame();
+
+	// image filename
+	std::string image_filename(const std::string camera_name, const UINT64 time_start, const std::string ext=".jpeg");
+
+	// image time stamp
+	UINT64 get_time_stamp();
+	UINT64 get_time_stamp_from(const UINT64 time_stamp);
+	UINT64 get_global_time_stamp();
+	UINT64 get_frame_id();
+
+	// save to file
+	// full filename
+	void save_image(const std::string filename);
+
+	// call when done using
+	void release();
+
+private:
+	FlirFrame() = delete;
+
+	Spinnaker::ImagePtr image;
+	const UINT64 global_time_stamp;
+};
+
+
+class FlirCamerasSavingBuffer
+{
+public:
+	// dn has to end with separator '/'
+	FlirCamerasSavingBuffer(const std::string cn, const std::string dn);
+	~FlirCamerasSavingBuffer();
+
+	void add(const FlirFrame& flirFrame);
+
+	std::atomic<bool> terminate = false;
+	std::atomic<bool> stop_request = false;
+
+	void stop_wait();  // will lock if none terminates or requests stop
+	void stop_terminate();
+private:
+	SharedQueue<FlirFrame> q;
+	std::thread* looping_thread = nullptr;
+
+	const std::string camera_name;
+	const std::string dirname;
+	
+	void start();  // runs at creation
+
+	// internal loops
+	void saving_loop_images();
+	void saving_loop_videos();
+
+	// clear internal image buffer
+	void release_clear_queue();
+
+};
 
 
 
@@ -85,6 +150,13 @@ class FlirCameras
 		// save images in separate threads
 		void synced_capture_async(const double framerate, const std::string trial_name="", 
 			const bool make_csv=false);
+
+		// buffered queue capture
+		void synced_capture_bq(const unsigned long long numimages, const double framerate,
+			const std::string trial_name = "", const bool make_csv = false);
+		// overload without limit of images
+		void synced_capture_bq(const double framerate, const std::string trial_name = "",
+			const bool make_csv = false);
 
 		void capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate, 
 			const std::string trial_name, const bool make_csv = false);

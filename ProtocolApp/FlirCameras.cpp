@@ -664,7 +664,106 @@ void FlirCameras::synced_capture_async(const double framerate, const std::string
 	synced_capture_async(ULLONG_MAX, framerate, trial_name, make_csv);
 }
 
-void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate, 
+void FlirCameras::synced_capture_bq(const unsigned long long numimages, const double framerate, const std::string trial_name, const bool make_csv)
+{
+	if (!isInitialized()) {
+		logError("Cameras not initialized, cannot capture sequence.");
+		return;
+	}
+
+	logInfo("Starting continuous synced capture");
+
+	// atomic state variables
+	_stop_continuous_capture.store(false);
+	_imagesDoneSaving.store(false);
+
+	// local variables
+	char buf[MY_CHARBUF_SIZE];
+	unsigned int camera_list_size = spkr_camera_list.GetSize();
+	Spinnaker::ImagePtr image;
+	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
+
+	// make dirs for output
+	vector<string> output_dirnames;
+	for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++) {
+		vector<string> nested_dirnames = _trialCameraDirectoryOrder(base_directory, camera_names[camera_i], trial_name);
+		string dirname = Directories::nestedDirnamesToString(nested_dirnames);
+		if (Directories::createDirectory(nested_dirnames, false) < 0) {
+			// could not make the directory
+			string reply = "Could not make directory " + dirname + ". Aborting capture.";
+			logError(reply.c_str());
+			return;
+		}
+		output_dirnames.push_back(dirname);
+	}
+
+	vector< shared_ptr<FlirCamerasSavingBuffer>> saving_buffers;
+	for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++) {
+		saving_buffers.push_back(
+			make_shared<FlirCamerasSavingBuffer>(camera_names[camera_i], output_dirnames[camera_i]));
+	}
+
+	sprintf_s(buf, "Cameras starting continuous recording trial %s", trial_name.c_str());
+	logInfo(buf);
+
+	// trigger
+	if (reference_cam_ind >= 0)
+		spkr_camera_list[reference_cam_ind]->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
+	for (unsigned long long frame_num = 0; frame_num < numimages; frame_num++)
+	{
+		if (MY_DEBUG_VERBOSITY > 1) {
+			sprintf_s(buf, "Capturing image %llu", frame_num);
+			logInfo(buf);
+		}
+		for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++)
+		{
+			try
+			{
+				image = spkr_camera_list[camera_i]->GetNextImage(bnigt);
+			}
+			catch (const Spinnaker::Exception& me)
+			{
+				logError(me.what());
+				continue;
+			}
+
+			if (image.IsValid() && !image->IsIncomplete()) {
+				saving_buffers[camera_i]->add(FlirFrame(image, Times::getCurrentTimeInMilliSecs()));
+			}
+			else
+				image->Release();
+		}
+
+		if (MY_DEBUG_VERBOSITY > 1) {
+			sprintf_s(buf, "Image %llu capture attempt finished", frame_num);
+			logInfo(buf);
+		}
+
+		if (_stop_continuous_capture)
+			break;
+
+	}
+
+	// request closing of the image buffer
+	for (auto& sb : saving_buffers)
+		sb->stop_request = true;
+
+	// wait for all saving bufs
+	for (auto& sb : saving_buffers)
+		sb->stop_wait();
+
+	// has to be afterwards because otherwise releases the buffer
+	_stop_acquisition_all_cameras();
+
+	_imagesDoneSaving.store(true);
+}
+
+void FlirCameras::synced_capture_bq(const double framerate, const std::string trial_name, const bool make_csv)
+{
+	synced_capture_bq(ULLONG_MAX, framerate, trial_name, make_csv);
+}
+
+void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate,
 	const std::string trial_name, const bool make_csv)
 {
 	if (!isInitialized()) {
@@ -1111,4 +1210,176 @@ int FlirCameras::set_capture_one_camera_settings(const unsigned int camnum, cons
 		logInfo("One camera recording settings set.");
 
 	return 0;
+}
+
+FlirFrame::FlirFrame(Spinnaker::ImagePtr im, const UINT64 gts) :
+	image(im), global_time_stamp(gts)
+{
+
+}
+
+FlirFrame::FlirFrame(const FlirFrame& ff) :
+	image(ff.image), global_time_stamp(ff.global_time_stamp)
+{
+}
+
+FlirFrame::~FlirFrame()
+{
+
+}
+
+std::string FlirFrame::image_filename(const std::string camera_name, const UINT64 time_start, const std::string ext)
+{
+	char buf[MY_CHARBUF_SIZE];
+	sprintf(buf, "%s_%.4f_image%llu%s", 
+		camera_name.c_str(), 
+		(image->GetTimeStamp() - time_start) / 1.E6, 
+		image->GetFrameID(), 
+		ext.c_str());
+	return buf;
+}
+
+UINT64 FlirFrame::get_time_stamp()
+{
+	return image->GetTimeStamp();
+}
+
+UINT64 FlirFrame::get_time_stamp_from(const UINT64 time_stamp)
+{
+	return image->GetTimeStamp() - time_stamp;
+}
+
+UINT64 FlirFrame::get_global_time_stamp()
+{
+	return global_time_stamp;
+}
+
+UINT64 FlirFrame::get_frame_id()
+{
+	return image->GetFrameID();
+}
+
+void FlirFrame::save_image(const std::string filename)
+{
+	Spinnaker::JPEGOption jpegoption;
+	// Could not see the difference between 100% JPEG and the default 75% in the optput images
+	//jpegoption.quality = 100;
+
+	try
+	{
+		image->Save(filename.c_str(), jpegoption);
+	}
+	catch (const Spinnaker::Exception& me)
+	{
+		string buf = "Image saving error. Image " + buf + " Error: " + me.what();
+		logError(buf.c_str());
+	}
+}
+
+void FlirFrame::release()
+{
+	// if the camera was reset, the image buffer is wiped
+	try
+	{
+		image->Release();
+	}
+	catch (const Spinnaker::Exception& me)
+	{
+		string buf = "Image releasing error. Image " + buf + " Error: " + me.what();
+		logError(buf.c_str());
+	}
+}
+
+FlirCamerasSavingBuffer::FlirCamerasSavingBuffer(std::string cn, std::string dn) :
+	camera_name(cn), dirname(dn)
+{
+	start();
+}
+
+FlirCamerasSavingBuffer::~FlirCamerasSavingBuffer()
+{
+	stop_terminate();
+}
+
+void FlirCamerasSavingBuffer::add(const FlirFrame& flirFrame)
+{
+	q.enqueue(flirFrame);
+}
+
+void FlirCamerasSavingBuffer::start()
+{
+	if (looping_thread) {
+		logError("Cannot start camera saving buffer. Terminate first.");
+		return;
+	}
+
+	looping_thread = new thread(&FlirCamerasSavingBuffer::saving_loop_images, this);
+}
+
+void FlirCamerasSavingBuffer::stop_wait()
+{
+	if (!looping_thread)
+		return;
+
+	looping_thread->join();
+	looping_thread = nullptr;
+}
+
+void FlirCamerasSavingBuffer::stop_terminate()
+{
+	if (!looping_thread)
+		return;
+
+	terminate = true;
+	looping_thread->join();
+	looping_thread = nullptr;
+}
+
+void FlirCamerasSavingBuffer::saving_loop_images()
+{
+	// timestamps file
+	string timestamps_filename = dirname + camera_name + ".csv";
+	ofstream fo(timestamps_filename);
+	fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
+
+	string filename;
+	UINT64 time_start;
+	char buf_c[MY_CHARBUF_SIZE];
+	bool first_frame = true;
+	while (!terminate) {
+		if (!q.empty()) {
+			FlirFrame ff(q.dequeue());
+
+			if (first_frame) {
+				first_frame = false;
+				time_start = ff.get_time_stamp();
+			}
+
+			// SAVE
+			filename = dirname + ff.image_filename(camera_name, time_start);
+			ff.save_image(filename);
+
+			// write to ofstream
+			fo << ff.get_frame_id();
+			sprintf(buf_c, "%.3f", ff.get_time_stamp() / 1.E6);  // can get nanoseconds, but why?
+			fo << ", " << buf_c;
+			fo << ", " << ff.get_global_time_stamp();
+			fo << "\n";
+
+			// release data
+			ff.release();
+		}
+		else if (stop_request)
+			break;
+	}
+
+	// clear up residual
+	release_clear_queue();
+}
+
+void FlirCamerasSavingBuffer::release_clear_queue()
+{
+	while (!q.empty()) {
+		q.dequeue().release();
+	}
 }
