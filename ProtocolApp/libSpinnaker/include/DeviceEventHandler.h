@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,63 +15,70 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef FLIR_SPINNAKER_SYSTEM_EVENT_H
-#define FLIR_SPINNAKER_SYSTEM_EVENT_H
+#ifndef FLIR_SPINNAKER_DEVICE_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_DEVICE_EVENT_HANDLER_H
 
-#include "Interface/ISystemEvent.h"
+#include "Interface/IDeviceEventHandler.h"
 
 namespace Spinnaker
 {
     /**
-     * @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     *  @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
     /*@{*/
 
     /**
-     *  @defgroup SystemEvent_h SystemEvent Class
+     *  @defgroup DeviceEventHandler_h DeviceEventHandler Class
      */
     /*@{*/
 
     /**
-     * @brief A handler to interface arrival and removal events on the system.
+     * @brief A handler to device events.
      */
 
-    class SPINNAKER_API SystemEvent : public ISystemEvent
+    class SPINNAKER_API DeviceEventHandler : public IDeviceEventHandler
     {
       public:
         /**
          * Default constructor.
          */
-        SystemEvent();
+        DeviceEventHandler();
 
         /**
          * Virtual destructor.
          */
-        virtual ~SystemEvent();
+        virtual ~DeviceEventHandler();
 
         /**
-         * Interface arrival event callback.
+         * Device event callback.
          *
-         * @param interfaceID The ID of the arrived interface
+         * @param eventName The name of the event
          */
-        virtual void OnInterfaceArrival(std::string interfaceID) = 0;
+        virtual void OnDeviceEvent(Spinnaker::GenICam::gcstring eventName) = 0;
 
         /**
-         * Interface removal event callback.
+         * Get the ID of the device event.
          *
-         * @param interfaceID The ID of the removed interface
+         * @return The device event ID
          */
-        virtual void OnInterfaceRemoval(std::string interfaceID) = 0;
+        uint64_t GetDeviceEventId() const;
+
+        /**
+         * Get the name of the device event.
+         *
+         * @return The device event name
+         */
+        GenICam::gcstring GetDeviceEventName() const;
 
       protected:
         /**
          * Assignment operator.
          */
-        SystemEvent& operator=(const SystemEvent&);
+        DeviceEventHandler& operator=(const DeviceEventHandler&);
     };
     /*@}*/
 
     /*@}*/
 } // namespace Spinnaker
 
-#endif // FLIR_SPINNAKER_SYSTEM_EVENT_H
+#endif // FLIR_SPINNAKER_DEVICE_EVENT_HANDLER_H

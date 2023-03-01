@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,51 +15,54 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_ARRIVALEVENT_H
-#define PGR_SPINNAKER_ARRIVALEVENT_H
+#ifndef FLIR_SPINNAKER_INTERFACE_ARRIVAL_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_INTERFACE_ARRIVAL_EVENT_HANDLER_H
 
-#include "Interface/IArrivalEvent.h"
+#include "Interface/IInterfaceArrivalEventHandler.h"
 
 namespace Spinnaker
 {
     /**
-     *  @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     *  @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
 
     /*@{*/
 
     /**
-     *  @defgroup ArrivalEvent_h ArrivalEvent Class
+     *  @defgroup InterfaceArrivalEventHandler_h InterfaceArrivalEventHandler Class
      */
 
     /*@{*/
 
     /**
-     * @brief An event handler for capturing the device arrival event.
+     * @brief An event handler for capturing the interface arrival event. Note that only GEV interface arrivals are
+     * currently handled.
      */
-    class SPINNAKER_API ArrivalEvent : public IArrivalEvent
+    class SPINNAKER_API InterfaceArrivalEventHandler : public IInterfaceArrivalEventHandler
     {
       public:
         /**
          * Default constructor.
          */
-        ArrivalEvent();
+        InterfaceArrivalEventHandler();
 
         /**
          * Virtual destructor.
          */
-        virtual ~ArrivalEvent();
+        virtual ~InterfaceArrivalEventHandler();
 
         /**
-         * Callback to the device arrival event.
+         * Interface arrival event callback. Note that only GEV interface arrivals are currently handled.
+         *
+         * @param pInterface Reference tracked pointer to Interface object of the adapter attached to the system
          */
-        virtual void OnDeviceArrival(uint64_t serialNumber) = 0;
+        virtual void OnInterfaceArrival(InterfacePtr pInterface) = 0;
 
       protected:
         /**
          * Assignment operator.
          */
-        ArrivalEvent& operator=(const ArrivalEvent&);
+        InterfaceArrivalEventHandler& operator=(const InterfaceArrivalEventHandler&);
     };
 
     /*@}*/
@@ -67,4 +70,4 @@ namespace Spinnaker
     /*@}*/
 } // namespace Spinnaker
 
-#endif // PGR_SPINNAKER_ARRIVALEVENT_H
+#endif // FLIR_SPINNAKER_INTERFACE_ARRIVAL_EVENT_HANDLER_H

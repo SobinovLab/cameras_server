@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2022 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,27 +15,28 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_IDEVICEEVENT_H
-#define PGR_SPINNAKER_IDEVICEEVENT_H
+#ifndef FLIR_SPINNAKER_IIMAGE_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_IIMAGE_EVENT_HANDLER_H
 
-#include "Event.h"
-#include "SpinnakerPlatform.h"
+#include "EventHandler.h"
+#include "Spinnaker.h"
 
 namespace Spinnaker
 {
-    class IDeviceEvent : public virtual Event
+    class SPINNAKER_API IImageEventHandler : public virtual EventHandler
     {
+        friend class Stream;
+
       public:
-        virtual ~IDeviceEvent(){};
-        virtual void OnDeviceEvent(Spinnaker::GenICam::gcstring eventName) = 0;
-        virtual uint64_t GetDeviceEventId() const = 0;
-        virtual GenICam::gcstring GetDeviceEventName() const = 0;
+        virtual ~IImageEventHandler(){};
 
       protected:
-        IDeviceEvent(){};
-        IDeviceEvent(const IDeviceEvent&){};
-        IDeviceEvent& operator=(const IDeviceEvent&);
+        IImageEventHandler(){};
+        IImageEventHandler(const IImageEventHandler&){};
+        IImageEventHandler& operator=(const IImageEventHandler&);
+
+        virtual void OnImageEvent(ImagePtr image) = 0;
     };
 } // namespace Spinnaker
 
-#endif /* PGR_SPINNAKER_IDEVICEEVENT_H */
+#endif /* FLIR_SPINNAKER_IIMAGE_EVENT_HANDLER_H */

@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,56 +15,54 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_LOGGINGEVENT_H
-#define PGR_SPINNAKER_LOGGINGEVENT_H
+#ifndef FLIR_SPINNAKER_IMAGE_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_IMAGE_EVENT_HANDLER_H
 
-#include "Interface/ILoggingEvent.h"
-#include "LoggingEventDataPtr.h"
+#include "Interface/IImageEventHandler.h"
 
 namespace Spinnaker
 {
-    class LoggingEventDataPtr;
-
     /**
-     *  @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     *  @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
+
     /*@{*/
 
     /**
-     *  @defgroup LoggingEvent_h LoggingEvent Class
+     *  @defgroup ImageEventHandler_h ImageEventHandler Class
      */
+
     /*@{*/
 
     /**
-     * @brief An event handler for capturing the device logging event.
+     * @brief A handler for capturing image arrival events.
      */
 
-    class SPINNAKER_API LoggingEvent : public ILoggingEvent
+    class SPINNAKER_API ImageEventHandler : public IImageEventHandler
     {
       public:
         /**
-         * Default constructor.
+         * Default image handler constructor.
          */
-        LoggingEvent();
+        ImageEventHandler();
 
         /**
-         * Virtual destructor.
+         * Virtual Destructor
          */
-        ~LoggingEvent();
-
-        /**
-         * The callback for the log event.
-         *
-         * @param eventPtr The logging event pointer
-         *
-         */
-        virtual void OnLogEvent(LoggingEventDataPtr eventPtr) = 0;
+        virtual ~ImageEventHandler();
 
       protected:
         /**
          * Assignment operator.
          */
-        LoggingEvent& operator=(const LoggingEvent&);
+        ImageEventHandler& operator=(const ImageEventHandler&);
+
+        /**
+         * Image event callback
+         *
+         * @param image The ImagePtr object
+         */
+        virtual void OnImageEvent(ImagePtr image) = 0;
     };
 
     /*@}*/
@@ -72,4 +70,4 @@ namespace Spinnaker
     /*@}*/
 } // namespace Spinnaker
 
-#endif // PGR_SPINNAKER_LOGGINGEvent_H
+#endif // FLIR_SPINNAKER_IMAGE_EVENT_HANDLER_H

@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -91,20 +91,28 @@ namespace Spinnaker
         GenApi::INodeMap& GetTLNodeMap() const;
 
         /**
-         * Registers an event for the interface
+         * Registers an event handler for the interface
+         * Event handlers are automatically cleaned up when an interface is removed, and must be
+         * registered to interfaces as they arrive. Note that GEV interfaces experience
+         * arrival/removal events when the IP information changes, similar to GEV cameras.
+         * Please refer to the EnumerationEvents example for recommended use.
          *
-         * @param evtToRegister The event to register for the interface
+         * @see InterfaceEventHandler
+         *
+         * @param evtHandlerToRegister The event handler to register for the interface
          *
          */
-        void RegisterEvent(Event& evtToRegister);
+        void RegisterEventHandler(EventHandler& evtHandlerToRegister);
 
         /**
-         * Unregisters an event for the interface
+         * Unregisters an event handler for the interface
          *
-         * @param evtToUnregister The event to unregister from the interface
+         * @see InterfaceEventHandler
+         *
+         * @param evtHandlerToUnregister The event handler to unregister from the interface
          *
          */
-        void UnregisterEvent(Event& evtToUnregister);
+        void UnregisterEventHandler(EventHandler& evtHandlerToUnregister);
 
         /**
          * Checks if the interface is in use by any camera objects

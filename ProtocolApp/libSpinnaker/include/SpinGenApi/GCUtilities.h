@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -235,8 +235,10 @@ namespace Spinnaker
 //
 ///////////////////////////////////////////////////////////////////////////////
 // Message formater
-#define _TO_STRING(__stN)          #__stN
+#define _TO_STRING(__stN) #__stN
+#ifndef EXPAND_TO_STRINGISE
 #define EXPAND_TO_STRINGISE(__stN) _TO_STRING(__stN)
+#endif
 #define __LINE_STR__               EXPAND_TO_STRINGISE(__LINE__)
 #define __LOCATION__               __FILE__ "(" __LINE_STR__ ")"
 #define __OUTPUT_FORMATER__(_type) __LOCATION__ " : " _type " : "

@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2022 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -23,15 +23,16 @@
 namespace Spinnaker
 {
     // Forward declaration of implementation class
-    class SystemImpl;
+    class ProducerImpl;
     class SystemPtr;
-    class LoggingEvent;
+    class LoggingEventHandler;
+    class ISystemImpl;
 
     // Define macros for getting Spinnaker library version
-#define FLIR_SPINNAKER_VERSION_MAJOR 1
-#define FLIR_SPINNAKER_VERSION_MINOR 27
+#define FLIR_SPINNAKER_VERSION_MAJOR 3
+#define FLIR_SPINNAKER_VERSION_MINOR 0
 #define FLIR_SPINNAKER_VERSION_TYPE  0
-#define FLIR_SPINNAKER_VERSION_BUILD 48
+#define FLIR_SPINNAKER_VERSION_BUILD 118
 
     /**
      * @defgroup SpinnakerClasses Spinnaker Classes
@@ -68,11 +69,11 @@ namespace Spinnaker
         virtual ~System();
 
         /**
-         * This call releases the instance of the System Singleton for
-         * this process.  After successfully releasing the System instance
-         * the pointer returned by GetInstance() will be invalid.  Calling
-         * ReleaseInstance while a camera reference is still held will throw
-         * an error of type SPINNAKER_ERR_RESOURCE_IN_USE.
+         * This call releases the referenced instance of the System Singleton.
+         * After successfully releasing the System instance, the pointer returned by GetInstance() will be invalid.
+         * Once the final System instance is released, all remaining Spinnaker resources will be released.
+         * If the final System instance is released while an interface or camera reference is still held,
+         * this function will throw an error of type SPINNAKER_ERR_RESOURCE_IN_USE.
          *
          * @see Error
          * @see GetInstance()
@@ -93,6 +94,14 @@ namespace Spinnaker
          * @return An InterfaceList object that contains a list of all interfaces.
          */
         virtual InterfaceList GetInterfaces(bool updateInterface = true);
+
+        /**
+         * Updates the list of interfaces on the system. If desired, local copies
+         * of InterfaceList should be updated by calling GetInterfaces.
+         *
+         * @see GetInterfaces()
+         */
+        virtual void UpdateInterfaceList();
 
         /**
          * Returns a list of cameras that are available on the system.  This call
@@ -133,76 +142,61 @@ namespace Spinnaker
         virtual bool UpdateCameras(bool updateInterfaces = true);
 
         /**
-         * Updates the list of interfaces on the system. If desired, local copies
-         * of InterfaceList should be updated by calling GetInterfaces.
+         * Registers an event handler for the system
          *
-         * @see GetInterfaces()
-         */
-        virtual void UpdateInterfaceList();
-
-        /**
-         * Registers an event for the system
+         * @see SystemEventHandler
          *
-         * @param evtToRegister The event to register for the system
-         *
-         */
-        void RegisterEvent(Event& evtToRegister);
-
-        /**
-         * Unregisters an event for the system
-         *
-         * @param evtToUnregister The event to unregister from the system
-         *
-         */
-        void UnregisterEvent(Event& evtToUnregister);
-
-        /**
-         * Registers events for all available interfaces that are found on the system
-         *
-         * @param evtToRegister The event to register for the available interfaces
+         * @param evtHandlerToRegister The event handler to register for the system
          * @param updateInterface Determines whether or not UpdateInterfaceList() is called before registering event for
-         *                        available interfaces on the system
+         *        available interfaces on the system
+         *
          */
-        virtual void RegisterInterfaceEvent(Event& evtToRegister, bool updateInterface = true);
+        void RegisterEventHandler(EventHandler& evtHandlerToRegister, bool updateInterface = false);
 
         /**
-         * Unregisters events for all available interfaces that are found on the system
+         * Unregisters an event handler for the system
          *
-         * @param evtToUnregister The event to unregister from the available interfaces
+         * @see SystemEventHandler
+         *
+         * @param evtHandlerToUnregister The event handler to unregister from the system
+         *
          */
-        void UnregisterInterfaceEvent(Event& evtToUnregister);
+        void UnregisterEventHandler(EventHandler& evtHandlerToUnregister);
 
         /**
          * Registers a logging event.
          *
          * @param handler The logging event handler to register
          */
-        virtual void RegisterLoggingEvent(LoggingEvent& handler);
+        virtual void RegisterLoggingEventHandler(LoggingEventHandler& handler);
 
         /**
          * Unregisters all previously registered logging events.
          *
          */
-        virtual void UnregisterAllLoggingEvent();
+        virtual void UnregisterAllLoggingEventHandlers();
 
         /**
          * Unregisters a logging event.
          *
          * @param handler The logging event handler to unregister
          */
-        virtual void UnregisterLoggingEvent(LoggingEvent& handler);
+        virtual void UnregisterLoggingEventHandler(LoggingEventHandler& handler);
 
         /**
          * Sets a threshold priority level for logging event. Logging events
          * below such level will not trigger callbacks.
          *
-         * Spinnaker uses five levels of logging:
-         *	- Error		- failures that are non-recoverable without user intervention.
+         * Spinnaker uses multiple levels of logging:
+         *  - Fatal     - failures that are non-recoverable without user intervention.
+         *	- Error		- failures that may or may not be recoverable without user
+         *	              intervention (use case dependent).
          *	- Warning	- failures that are recoverable without user intervention.
-         *	- Notice	- information about events such as camera arrival and removal, initialization and
-         *                deinitialization, starting and stopping image acquisition, and feature modification.
-         *	- Info		- information about recurring events that are generated regularly such as information on
-         *                individual images.
+         *	- Notice	- information about events such as camera arrival and removal,
+         *	              initialization and deinitialization, starting and stopping image
+         *	              acquisition, and feature modification.
+         *	- Info		- information about recurring events that are generated regularly
+         *	              such as information on individual images.
          *	- Debug		- information that can be used to troubleshoot the system.
          *
          *
@@ -215,13 +209,16 @@ namespace Spinnaker
         /**
          * Retrieves the current logging event priority level.
          *
-         * Spinnaker uses five levels of logging:
-         *	- Error		- failures that are non-recoverable without user intervention.
+         * Spinnaker uses multiple levels of logging:
+         *  - Fatal     - failures that are non-recoverable without user intervention.
+         *	- Error		- failures that may or may not be recoverable without user
+         *	              intervention (use case dependent).
          *	- Warning	- failures that are recoverable without user intervention.
-         *	- Notice	- information about events such as camera arrival and removal, initialization and
-         *                deinitialization, starting and stopping image acquisition, and feature modification.
-         *	- Info		- information about recurring events that are generated regularly such as information on
-         *                individual images.
+         *	- Notice	- information about events such as camera arrival and removal,
+         *	              initialization and deinitialization, starting and stopping image
+         *	              acquisition, and feature modification.
+         *	- Info		- information about recurring events that are generated regularly
+         *	              such as information on individual images.
          *	- Debug		- information that can be used to troubleshoot the system.
          *
          * @see SpinnakerLogLevel
@@ -293,6 +290,11 @@ namespace Spinnaker
          * Assignment operator.
          */
         System& operator=(const System&);
+
+        /**
+         * Internal use only.
+         */
+        ISystemImpl* m_pSystemImpl;
     };
 
     /*@}*/

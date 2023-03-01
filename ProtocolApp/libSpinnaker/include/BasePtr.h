@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -79,14 +79,35 @@ namespace Spinnaker
         //! Pointer equal
         virtual bool operator==(long nMustBeNull) const;
 
+        //! Pointer not equal
+        virtual bool operator!=(const BasePtr& rT) const;
+
+        //! Pointer not equal
+        virtual bool operator!=(std::nullptr_t) const;
+
+        //! Pointer not equal
+        virtual bool operator!=(int nMustBeNull) const;
+
+        //! Pointer not equal
+        virtual bool operator!=(long nMustBeNull) const;
+
         //! get()
         virtual T* get() const;
 
       protected:
+        friend class CameraListImpl;
+        friend class InterfaceListImpl;
+
         struct PointerData;
         //! Underlying raw pointer.
         PointerData* m_pT;
     };
+
+    //! Pointer equal
+    template <class T, class B> inline bool operator==(const std::nullptr_t, const BasePtr<T, B>& rhs)
+    {
+        return rhs == nullptr;
+    }
 
     /** @}*/
 

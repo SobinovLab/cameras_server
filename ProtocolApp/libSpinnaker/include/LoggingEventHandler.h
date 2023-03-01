@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,54 +15,56 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_REMOVALEVENT_H
-#define PGR_SPINNAKER_REMOVALEVENT_H
+#ifndef FLIR_SPINNAKER_LOGGING_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_LOGGING_EVENT_HANDLER_H
 
-#include "Interface/IRemovalEvent.h"
+#include "Interface/ILoggingEventHandler.h"
+#include "LoggingEventDataPtr.h"
 
 namespace Spinnaker
 {
-    /**
-     * @defgroup SpinnakerEventClasses Spinnaker Event Classes
-     */
+    class LoggingEventDataPtr;
 
+    /**
+     *  @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
+     */
     /*@{*/
 
     /**
-     *  @defgroup RemovalEvent_h RemovalEvent Class
+     *  @defgroup LoggingEventHandler_h LoggingEventHandler Class
      */
-
     /*@{*/
 
     /**
-     * @brief An event handler for capturing the device removal event.
+     * @brief An event handler for capturing the device logging event.
      */
 
-    class SPINNAKER_API RemovalEvent : public IRemovalEvent
+    class SPINNAKER_API LoggingEventHandler : public ILoggingEventHandler
     {
       public:
         /**
-         * Default Constructor
+         * Default constructor.
          */
-        RemovalEvent();
+        LoggingEventHandler();
 
         /**
-         * Virtual Destructor
+         * Virtual destructor.
          */
-        virtual ~RemovalEvent();
+        ~LoggingEventHandler();
 
         /**
-         * Device removal event callback.
+         * The callback for the log event.
          *
-         * @param serialNumber The serial number of the device removed
+         * @param eventPtr The logging event pointer
+         *
          */
-        virtual void OnDeviceRemoval(uint64_t serialNumber) = 0;
+        virtual void OnLogEvent(LoggingEventDataPtr eventPtr) = 0;
 
       protected:
         /**
          * Assignment operator.
          */
-        RemovalEvent& operator=(const RemovalEvent&);
+        LoggingEventHandler& operator=(const LoggingEventHandler&);
     };
 
     /*@}*/
@@ -70,4 +72,4 @@ namespace Spinnaker
     /*@}*/
 } // namespace Spinnaker
 
-#endif // PGR_SPINNAKER_REMOVALEVENT_H
+#endif // FLIR_SPINNAKER_LOGGING_EVENT_HANDLER_H

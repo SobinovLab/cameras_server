@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,28 +15,25 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef FLIR_SPINNAKER_ISYSTEM_EVENT_H
-#define FLIR_SPINNAKER_ISYSTEM_EVENT_H
+#ifndef FLIR_SPINNAKER_IDEVICE_ARRIVAL_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_IDEVICE_ARRIVAL_EVENT_HANDLER_H
 
-#include "Event.h"
-#include "InterfaceArrivalEvent.h"
-#include "InterfaceRemovalEvent.h"
+#include "EventHandler.h"
 #include "SpinnakerPlatform.h"
 
 namespace Spinnaker
 {
-    class SPINNAKER_API ISystemEvent : public virtual IInterfaceArrivalEvent, public virtual IInterfaceRemovalEvent
+    class SPINNAKER_API IDeviceArrivalEventHandler : public virtual EventHandler
     {
       public:
-        virtual ~ISystemEvent(){};
-        virtual void OnInterfaceArrival(std::string interfaceID) = 0;
-        virtual void OnInterfaceRemoval(std::string interfaceID) = 0;
+        virtual ~IDeviceArrivalEventHandler(){};
+        virtual void OnDeviceArrival(CameraPtr pCamera) = 0;
 
       protected:
-        ISystemEvent(){};
-        ISystemEvent(const ISystemEvent&){};
-        ISystemEvent& operator=(const ISystemEvent&);
+        IDeviceArrivalEventHandler(){};
+        IDeviceArrivalEventHandler(const IDeviceArrivalEventHandler&){};
+        IDeviceArrivalEventHandler& operator=(const IDeviceArrivalEventHandler&);
     };
 } // namespace Spinnaker
 
-#endif // FLIR_SPINNAKER_ISYSTEM_EVENT_H
+#endif /* FLIR_SPINNAKER_IDEVICE_ARRIVAL_EVENT_HANDLER_H */

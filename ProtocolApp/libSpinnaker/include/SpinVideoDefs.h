@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -46,12 +46,20 @@ namespace Spinnaker
             /** Image quality (1-100) */
             unsigned int quality;
 
-            unsigned int reserved[256];
+            /** Width of source image */
+            unsigned int width;
+
+            /** Height of source image */
+            unsigned int height;
+
+            unsigned int reserved[192];
 
             MJPGOption()
             {
                 frameRate = 15.0;
                 quality = 75;
+                width = 0;
+                height = 0;
                 memset(reserved, 0, sizeof(reserved));
             }
         };
@@ -90,12 +98,19 @@ namespace Spinnaker
             /** Frame rate of the stream */
             float frameRate;
 
-            /** Reserved for future use */
-            unsigned int reserved[256];
+            /** Width of source image */
+            unsigned int width;
+
+            /** Height of source image */
+            unsigned int height;
+
+            unsigned int reserved[192];
 
             AVIOption()
             {
                 frameRate = 15.0;
+                width = 0;
+                height = 0;
                 memset(reserved, 0, sizeof(reserved));
             }
         };

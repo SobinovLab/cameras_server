@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2022 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -32,6 +32,7 @@ namespace Spinnaker
 {
     class ImageStatistics;
     class ImagePtr;
+    class ImageList;
 
     /**
      *  @defgroup SpinnakerClasses Spinnaker Classes
@@ -82,153 +83,50 @@ namespace Spinnaker
             void* pData);
 
         /**
+         * Create an image object with the specified parameters.
+         * This function is used to create an image from existing image data with a specific payload type, such as a
+         * compressed image.
+         *
+         * Note that images with chunk payload types are saved with only the image data preserved. Remember to
+         * specify the non-chunk equivalent payload type when creating images with these chunk payload types. For
+         * example, images need to be created with PAYLOAD_TYPE_IMAGE payload type if the original image had
+         * PAYLOAD_TYPE_EXTENDED_CHUNK payload type.
+         *
+         * @param width The image width in pixels
+         * @param height The image height in pixels
+         * @param offsetX The image X offset
+         * @param offsetY The image Y offset
+         * @param pixelFormat The image pixel format
+         * @param pData The compressed image data
+         * @param dataPayloadType The payload type of the data.
+         *   This value can be retrieved from an existing image by using the GetTLPayloadType() function call.
+         * @param dataSize The size of the provided data in bytes
+         *
+         * @see GetTLPayloadType()
+         */
+        static ImagePtr Create(
+            size_t width,
+            size_t height,
+            size_t offsetX,
+            size_t offsetY,
+            PixelFormatEnums pixelFormat,
+            void* pData,
+            TLPayloadType dataPayloadType,
+            size_t dataSize);
+
+        /**
          * Virtual destructor.
          */
         virtual ~Image();
 
         /**
-         * Sets the default color processing algorithm.  This method will be
-         * used for any image with the DEFAULT algorithm set. The method used
-         * is determined at the time of the Convert() call, therefore the most
-         * recent execution of this function will take precedence. The default
-         * setting is shared within the current process.
-         *
-         * @param colorAlgorithm The color processing algorithm to set.
-         *
-         * @see GetDefaultColorProcessing()
-         */
-        static void SetDefaultColorProcessing(ColorProcessingAlgorithm colorAlgorithm);
-
-        /**
-         * Gets the default color processing algorithm.
-         *
-         * @see SetDefaultColorProcessing()
-         *
-         * @return The default color processing algorithm.
-         */
-        static ColorProcessingAlgorithm GetDefaultColorProcessing();
-
-        /**
-         * Computes a heatmap image.
-         * A heatmap image reinterprets monochrome data by mapping the luminosity of each pixel
-         * to a color value defined in the heatmap color gradient. The created image can be
-         * modified by changing the color gradient and heatmap range from the accompanying functions.
-         * The source image is required to be Mono8 or Mono16 pixel format.
-         *
-         * @param srcImage The source image from which to create the heatmap
-         *
-         * @see SetHeatMapRange()
-         * @see SetHeatMapColorGradient()
-         *
-         * @return The heatmap image
-         */
-        DEPRECATED_FUNC(
-            "This function has been deprecated. Please use the equivalent function in the ImageUtilityHeatmap class.",
-            static ImagePtr CreateHeatMap(const ImagePtr& srcImage));
-
-        /**
-         * Computes a heatmap image.
-         * A heatmap image reinterprets monochrome data by mapping the luminosity of each pixel
-         * to a color value defined in the heatmap color gradient. The created image can be
-         * modified by changing the color gradient and heatmap range from the accompanying functions.
-         * The source image is required to be Mono8 or Mono16 pixel format.
-         * The destination is required to be initialized, RGB8 or RGB16 pixel format, and have the
-         * same width, height, x offset, and y offset as the source image.
-         *
-         * @param srcImage The source image from which to create the heatmap
-         * @param destImage The destination image in which to store the created heatmap
-         *
-         * @see SetHeatMapRange()
-         * @see SetHeatMapColorGradient()
-         */
-        DEPRECATED_FUNC(
-            "This function has been deprecated. Please use the equivalent function in the ImageUtilityHeatmap class.",
-            static void CreateHeatMap(const ImagePtr& srcImage, ImagePtr& destImage));
-
-        /**
-         * Sets the heatmap gradient color vector to the new desired range between HEATMAP_BLACK
-         * and HEATMAP_WHITE.
-         *
-         * @param newLowColor New color at which to begin the gradient.
-         * @param newHighColor New color at which to end the gradient.
-         */
-        DEPRECATED_FUNC(
-            "This function has been deprecated. Please use the equivalent function in the ImageUtilityHeatmap class.",
-            static void SetHeatMapColorGradient(const HeatMapColor newLowColor, const HeatMapColor newHighColor));
-
-        /**
-         * Returns the current heatmap gradient color range.
-         *
-         * @param currentLowColor Current color at which the gradient begins.
-         * @param currentHighColor Current color at which the gradient ends.
-         *
-         * @see SetHeatMapColorGradient()
-         */
-        DEPRECATED_FUNC(
-            "This function has been deprecated. Please use the equivalent function in the ImageUtilityHeatmap class.",
-            static void GetHeatMapColorGradient(HeatMapColor& currentLowColor, HeatMapColor& currentHighColor));
-
-        /**
-         * Sets the high and low values used to determine which grayscale values are converted
-         * to a color 'heatmap' representation. Acceptable values range from 0 to 100.
-         *
-         * @param newLowValue New value at which to begin color representation.
-         * @param newHighValue New value at which to end color representation.
-         */
-        DEPRECATED_FUNC(
-            "This function has been deprecated. Please use the equivalent function in the ImageUtilityHeatmap class.",
-            static void SetHeatMapRange(const unsigned int newLowValue, const unsigned int newHighValue));
-
-        /**
-         * Returns the current high and low values used in heatmap representations.
-         *
-         * @param currentLowValue Current value at which color representation begins.
-         * @param currentHighValue Current value at which color representation ends.
-         *
-         * @see SetHeatMapRange()
-         */
-        DEPRECATED_FUNC(
-            "This function has been deprecated. Please use the equivalent function in the ImageUtilityHeatmap class.",
-            static void GetHeatMapRange(unsigned int& currentLowValue, unsigned int& currentHighValue));
-
-        /**
          * Gets the color algorithm used to produce the image.
          *
-         * @see Convert()
+         * @see ImageProcessor::Convert()
          *
          * @return The color processing algorithm used to produce the image.
          */
         ColorProcessingAlgorithm GetColorProcessing() const;
-
-        /**
-         * Converts the current image buffer to the specified output pixel format and
-         * stores the result in the specified image. The destination image
-         * does not need to be configured in any way before the call is made.
-         *
-         * @see PixelFormatEnums
-         *
-         * @param format Output format of the converted image.
-         * @param colorAlgorithm Optional color processing algorithm for producing the converted image
-         * @return The converted image.
-         */
-        ImagePtr Convert(Spinnaker::PixelFormatEnums format, ColorProcessingAlgorithm colorAlgorithm = DEFAULT) const;
-
-        /**
-         * Converts the current image buffer to the specified output pixel format and
-         * stores the result in the specified destination image. The destination image
-         * buffer size must be sufficient to store the converted image data.
-         *
-         * @see Create(size_t width, size_t height, size_t offsetX, size_t offsetY, Spinnaker::PixelFormatEnums
-         * pixelFormat, void* pData)
-         *
-         * @param destinationImage Destination image where the converted output result will be stored.
-         * @param format Output format of the converted image.
-         * @param colorAlgorithm Optional color processing algorithm for producing the converted image.
-         */
-        void Convert(
-            ImagePtr destinationImage,
-            Spinnaker::PixelFormatEnums format,
-            ColorProcessingAlgorithm colorAlgorithm = DEFAULT) const;
 
         /**
          * Sets new dimensions of the image object and allocates memory.
@@ -264,6 +162,33 @@ namespace Spinnaker
             Spinnaker::PixelFormatEnums pixelFormat,
             void* pData);
 
+        /**
+         * Sets new dimensions of the image object.
+         * This function is used to create an image from existing image data with a specific payload type, such as a
+         * compressed image.
+         *
+         * @param width The width of image in pixels to set.
+         * @param height The height of image in pixels to set.
+         * @param offsetX The x offset in pixels to set.
+         * @param offsetY The y offset in pixels to set.
+         * @param pixelFormat Pixel format to set.
+         * @param pData Pointer to the image buffer.
+         * @param dataPayloadType The payload type of the data.
+         *   This value can be retrieved from an existing image by using the GetTLPayloadType() function call.
+         * @param dataSize The size of the provided data in bytes
+         *
+         * @see GetTLPayloadType()
+         */
+        void ResetImage(
+            size_t width,
+            size_t height,
+            size_t offsetX,
+            size_t offsetY,
+            PixelFormatEnums pixelFormat,
+            void* pData,
+            TLPayloadType dataPayloadType,
+            size_t dataSize);
+
         /*
          * Releases an image that was acquired by calling camera->GetNextImage().
          *
@@ -273,12 +198,22 @@ namespace Spinnaker
         void Release();
 
         /**
-         * Gets a unique ID for this image.  Each image in a steam will have
-         * a unique ID to help identify it.
+         * Gets a unique ID for this image that is associated with a stream.
+         * Note that an ID of 0 indicates that the image is no longer associated
+         * with a stream or is a copy of the original image.
+         *
+         * @see GetFrameID()
          *
          * @return The 64 bit unique id for this image.
          */
         uint64_t GetID() const;
+
+        /**
+         * Gets the stream channel index of where the image is received.
+         *
+         * @return The stream channel index of where this image is received.
+         */
+        uint64_t GetStreamIndex() const;
 
         /**
          * Gets a pointer to the data associated with the image. This function
@@ -296,14 +231,14 @@ namespace Spinnaker
          *
          * @return the maximim theoretical image data value
          */
-        double GetDataAbsoluteMax() const;
+        float GetDataAbsoluteMax() const;
 
         /**
          * Get the value for which no image data will be less than
          *
          * @return the minimum theoretical image data value
          */
-        double GetDataAbsoluteMin() const;
+        float GetDataAbsoluteMin() const;
 
         /**
          * Gets a pointer to the user passed data associated with the image.
@@ -320,6 +255,10 @@ namespace Spinnaker
 
         /**
          * Gets the size of the buffer associated with the image in bytes.
+         *
+         * For user created images, this function returns the size of the user provided data if the data size was
+         * provided. If the data size was not provided, the buffer size is calculated based on the image dimensions and
+         * pixel format.
          *
          * @return The size of the buffer, in bytes.
          */
@@ -442,7 +381,7 @@ namespace Spinnaker
          *
          * @return Transport Layer specific payload type.
          */
-        PayloadTypeInfoIDs GetTLPayloadType() const;
+        TLPayloadType GetTLPayloadType() const;
 
         /**
          * Gets the pixel format of the image.  This is a Transport Layer specific
@@ -468,7 +407,7 @@ namespace Spinnaker
          *
          * @return enum value representing the PixelFormatNamespace.
          */
-        PixelFormatNamespaceID GetTLPixelFormatNamespace() const;
+        TLPixelFormatNamespace GetTLPixelFormatNamespace() const;
 
         /**
          * Returns a string value that represents this image's pixel format. The string
@@ -483,9 +422,9 @@ namespace Spinnaker
          * Returns an enum value that represents the pixel format of this image.
          * The enum can be used with the easy access GenICam features available
          * through the Camera.h header file.  This easy access enum can also be
-         * used in the Convert() function.
+         * used in the ImageProcessor::Convert() function.
          *
-         * @see Convert()
+         * @see ImageProcessor::Convert()
          *
          * @return enum value representing the PixelFormat.
          */
@@ -511,9 +450,13 @@ namespace Spinnaker
         /**
          * Returns the size of valid data in the image payload.  This is the actual amount
          * of data read from the device. A user created image has a payload size of zero.
-         * GetBufferSize() returns the total size of bytes allocated for the image.
+         * The value returned here can be equal to the value returned by GetImageSize() if
+         * image data is the only payload. Note that GetBufferSize() returns the total size
+         * of bytes allocated for the image and could be equal to or greater than the size
+         * returned by this function.
          *
          * @see GetBufferSize()
+         * @see GetImageSize()
          *
          * @return size_t value representing valid payload.
          */
@@ -535,12 +478,16 @@ namespace Spinnaker
 
         /**
          * Saves the image to the specified file name with the file format
-         * specified.
+         * specified. Note that only the image data is saved regardless of the
+         * payload type used to transmit the image from camera to host. Saving a
+         * RAW image that was transmitted using the chunk image payload type
+         * will only contain the image data portion and none of the other chunks
+         * are preserved.
          *
          * @param pFilename Filename to save image with.
          * @param format File format to save in.
          */
-        void Save(const char* pFilename, ImageFileFormat format = FROM_FILE_EXT);
+        void Save(const char* pFilename, ImageFileFormat format = SPINNAKER_IMAGE_FILE_FORMAT_FROM_FILE_EXT) const;
 
         /**
          * Saves the image to the specified file name with the options specified.
@@ -548,7 +495,7 @@ namespace Spinnaker
          * @param pFilename Filename to save image with.
          * @param pOption Options to use while saving image.
          */
-        void Save(const char* pFilename, PNGOption& pOption);
+        void Save(const char* pFilename, PNGOption& pOption) const;
 
         /**
          * Saves the image to the specified file name with the options specified.
@@ -556,7 +503,7 @@ namespace Spinnaker
          * @param pFilename Filename to save image with.
          * @param pOption Options to use while saving image.
          */
-        void Save(const char* pFilename, PPMOption& pOption);
+        void Save(const char* pFilename, PPMOption& pOption) const;
 
         /**
          * Saves the image to the specified file name with the options specified.
@@ -564,7 +511,7 @@ namespace Spinnaker
          * @param pFilename Filename to save image with.
          * @param pOption Options to use while saving image.
          */
-        void Save(const char* pFilename, PGMOption& pOption);
+        void Save(const char* pFilename, PGMOption& pOption) const;
 
         /**
          * Saves the image to the specified file name with the options specified.
@@ -572,7 +519,7 @@ namespace Spinnaker
          * @param pFilename Filename to save image with.
          * @param pOption Options to use while saving image.
          */
-        void Save(const char* pFilename, TIFFOption& pOption);
+        void Save(const char* pFilename, TIFFOption& pOption) const;
 
         /**
          * Saves the image to the specified file name with the options specified.
@@ -580,7 +527,7 @@ namespace Spinnaker
          * @param pFilename Filename to save image with.
          * @param pOption Options to use while saving image.
          */
-        void Save(const char* pFilename, JPEGOption& pOption);
+        void Save(const char* pFilename, JPEGOption& pOption) const;
 
         /**
          * Saves the image to the specified file name with the options specified.
@@ -588,7 +535,7 @@ namespace Spinnaker
          * @param pFilename Filename to save image with.
          * @param pOption Options to use while saving image.
          */
-        void Save(const char* pFilename, JPG2Option& pOption);
+        void Save(const char* pFilename, JPG2Option& pOption) const;
 
         /**
          * Saves the image to the specified file name with the options specified.
@@ -596,7 +543,30 @@ namespace Spinnaker
          * @param pFilename Filename to save image with.
          * @param pOption Options to use while saving image.
          */
-        void Save(const char* pFilename, BMPOption& pOption);
+        void Save(const char* pFilename, BMPOption& pOption) const;
+
+        /**
+         * Saves the image to the specified file name with the options specified.
+         *
+         * @param pFilename Filename to save image with.
+         * @param pOption Options to use while saving image.
+         */
+        void Save(const char* pFilename, SIOption& option) const;
+
+        /**
+         * Loads the image from the specified file name with the options specified.
+         *
+         * @param pFilename Filename to load image with.
+         * @param pOption Options to use while loading image.
+         */
+        static ImagePtr Load(const char* pFilename, ImageFileFormat format = SPINNAKER_IMAGE_FILE_FORMAT_FROM_FILE_EXT);
+
+        /**
+        * Checks if the image contains chunk data
+        *
+        * @return Returns true if image contains chunk data and false otherwise.
+        */
+        bool HasChunkData() const;
 
         /**
          * Returns a pointer to a chunk data interface.  No ownership is transfered,
@@ -632,6 +602,13 @@ namespace Spinnaker
         /**
          * Returns the size of the image
          *
+         * For chunk images, only the size of chunk image portion is reported here. The entire chunk data
+         * payload can be queried by GetValidPayloadSize(). For compressed images, this value may be
+         * different than the image size once decompressed.
+         *
+         * @see GetBufferSize()
+         * @see GetValidPayloadSize()
+         *
          * @return The image size in bytes.
          */
         size_t GetImageSize() const;
@@ -658,34 +635,6 @@ namespace Spinnaker
         static const char* GetImageStatusDescription(ImageStatus status);
 
         /**
-         * Extracts an image from a monochrome-polarized sensor.
-         * The extracted image will be returned as Mono8 or BGRa8 for heatmap images.
-         *
-         * @param polarizationAlgorithm Desired polarization algorithm to use.
-         * @param resolution Desired resolution of output image.
-         * @return The converted image.
-         */
-        ImagePtr ExtractPolarization(
-            const PolarizationAlgorithm polarizationAlgorithm,
-            const PolarizationResolution resolution) const;
-
-        /**
-         * Returns the polarization values associated with an extracted polarization image.
-         * Note that standard quadrants (QUADRANT_I0_GRAYSCALE - QUADRANT_I135_GRAYSCALE)
-         * do not provide polarization values.
-         *
-         * @return The polarization values associated with a polarization image.
-         */
-        float* GetPolarizationValues() const;
-
-        /**
-         * Returns the polarization algorithm used to extract a polarization image.
-         *
-         * @return The polarization algorithm used to extract the polarization image.
-         */
-        PolarizationAlgorithm GetPolarizationAlgorithm() const;
-
-        /**
          * Returns a boolean value indicating whether this image is compressed.
          *
          * @return Returns true if image is compressed, false otherwise.
@@ -696,21 +645,33 @@ namespace Spinnaker
         friend class IDataStream;
         friend class Stream;
         friend class ImageConverter;
+        friend class ImageConverterIpp;
+        friend class ImageImpl;
+        friend class ImageListImpl;
         friend class ImageFiler;
+        friend class ImageProcessorImpl;
         friend class ImageStatsCalculator;
         friend class ImageUtilityImpl;
         friend class ImageUtilityPolarizationImpl;
+        friend class ImageUtilityPlanarImpl;
 
         ImageData* GetImageData() const;
 
         Image();
         Image(const ImagePtr image);
         Image(size_t width, size_t height, size_t offsetX, size_t offsetY, PixelFormatEnums pixelFormat, void* pData);
+        Image(
+            size_t width,
+            size_t height,
+            size_t offsetX,
+            size_t offsetY,
+            PixelFormatEnums pixelFormat,
+            void* pData,
+            TLPayloadType payloadType,
+            size_t payloadSize);
 
         ImagePtr CreateShared() const;
         void DeepCopy(const Image& pSrcImage);
-        void Convert(PixelFormatEnums format, Image& pDestImage, ColorProcessingAlgorithm colorAlgorithm = DEFAULT)
-            const;
 
       private:
         ImageData* m_pImageData;

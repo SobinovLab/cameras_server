@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2022 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,28 +15,31 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_IINTERFACEVENT_H
-#define PGR_SPINNAKER_IINTERFACEVENT_H
+#ifndef FLIR_SPINNAKER_IIMAGELIST_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_IIMAGELIST_EVENT_HANDLER_H
 
-#include "Event.h"
-#include "ArrivalEvent.h"
-#include "RemovalEvent.h"
-#include "SpinnakerPlatform.h"
+#include "EventHandler.h"
+#include "Spinnaker.h"
 
 namespace Spinnaker
 {
-    class SPINNAKER_API IInterfaceEvent : public virtual IArrivalEvent, public virtual IRemovalEvent
+    class SPINNAKER_API IImageListEventHandler : public virtual EventHandler
     {
+        friend class EventCallbackInfo;
+
       public:
-        virtual ~IInterfaceEvent(){};
-        virtual void OnDeviceArrival(uint64_t serialNumber) = 0;
-        virtual void OnDeviceRemoval(uint64_t serialNumber) = 0;
+        virtual ~IImageListEventHandler(){};
 
       protected:
-        IInterfaceEvent(){};
-        IInterfaceEvent(const IInterfaceEvent&){};
-        IInterfaceEvent& operator=(const IInterfaceEvent&);
+        IImageListEventHandler()
+        {
+            SetEventType(SPINNAKER_EVENT_NEW_BUFFER_LIST);
+        };
+        IImageListEventHandler(const IImageListEventHandler&){};
+        IImageListEventHandler& operator=(const IImageListEventHandler&);
+
+        virtual void OnImageListEvent(ImageList imageList) = 0;
     };
 } // namespace Spinnaker
 
-#endif /* PGR_SPINNAKER_IINTERFACEVENT_H */
+#endif /* FLIR_SPINNAKER_IIMAGELIST_EVENT_HANDLER_H */

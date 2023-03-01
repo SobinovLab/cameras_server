@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -23,9 +23,6 @@
 #include "IPortRecorder.h"
 #include "PortNode.h"
 #include "PortWriteList.h"
-
-#pragma warning(push)
-#pragma warning(disable : 4251) // XXX needs to have dll-interface to be used by clients of class YYY
 
 namespace Spinnaker
 {
@@ -68,6 +65,21 @@ namespace Spinnaker
 
             void* GetPortReplayHandle();
 
+            virtual EAccessMode GetAccessMode() const
+            {
+                return PortNode::GetAccessMode();
+            }
+
+            virtual void Read(void* pBuffer, int64_t Address, int64_t Length)
+            {
+                return PortNode::Read(pBuffer, Address, Length);
+            }
+
+            virtual void Write(const void* pBuffer, int64_t Address, int64_t Length)
+            {
+                return PortNode::Write(pBuffer, Address, Length);
+            }
+
           private:
             void* m_pPortReplay;
         };
@@ -76,7 +88,5 @@ namespace Spinnaker
         /*@}*/
     } // namespace GenApi
 } // namespace Spinnaker
-
-#pragma warning(pop)
 
 #endif // ifndef SPINNAKER_GENAPI_PORTREPLAY_H

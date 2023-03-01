@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2022 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -265,36 +265,36 @@ extern "C"
     SPINNAKERC_API spinSystemGetLoggingLevel(spinSystem hSystem, spinnakerLogLevel* pLogLevel);
 
     /**
-     * Registers a logging event to the system (events registered in this way must be unregistered)
+     * Registers a logging event handler to the system (event handlers registered in this way must be unregistered)
      * @see spinError
      *
-     * @param hSystem The system, on which the logging event is registered
-     * @param hLogEvent The logging event to register on the system
+     * @param hSystem The system, on which the logging event handler is registered
+     * @param hLogEventHandler The logging event handler to register on the system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemRegisterLogEvent(spinSystem hSystem, spinLogEvent hLogEvent);
+    SPINNAKERC_API spinSystemRegisterLogEventHandler(spinSystem hSystem, spinLogEventHandler hLogEventHandler);
 
     /**
-     * Unregisters a selected logging event from the system
+     * Unregisters a selected logging event handler from the system
      * @see spinError
      *
-     * @param hSystem The system, from which the logging event is unregistered
-     * @param hLogEvent The logging event to unregister from the system
+     * @param hSystem The system, from which the logging event handler is unregistered
+     * @param hLogEventHandler The logging event handler to unregister from the system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemUnregisterLogEvent(spinSystem hSystem, spinLogEvent hLogEvent);
+    SPINNAKERC_API spinSystemUnregisterLogEventHandler(spinSystem hSystem, spinLogEventHandler hLogEventHandler);
 
     /**
-     * Unregisters all logging events from the system
+     * Unregisters all logging event handlers from the system
      * @see spinError
      *
-     * @param hSystem The system, from which all logging events are unregistered
+     * @param hSystem The system, from which all logging event handlers are unregistered
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemUnregisterAllLogEvents(spinSystem hSystem);
+    SPINNAKERC_API spinSystemUnregisterAllLogEventHandlers(spinSystem hSystem);
 
     /**
      * Checks whether a system is currently in use
@@ -308,72 +308,93 @@ extern "C"
     SPINNAKERC_API spinSystemIsInUse(spinSystem hSystem, bool8_t* pbIsInUse);
 
     /**
-     * Registers an arrival event to every interface on the system (events registered this way must be unregistered)
+     * Registers a device arrival event handler to every interface on the system (event handlers registered this way
+     * must be unregistered)
      * @see spinError
      *
-     * @param hSystem The system, on which the arrival event is registered
-     * @param hArrivalEvent The arrival event to register on the system
+     * @param hSystem The system, on which the device arrival event handler is registered
+     * @param hDeviceArrivalEventHandler The device arrival event handler to register on the system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemRegisterArrivalEvent(spinSystem hSystem, spinArrivalEvent hArrivalEvent);
+    SPINNAKERC_API spinSystemRegisterDeviceArrivalEventHandler(
+        spinSystem hSystem,
+        spinDeviceArrivalEventHandler hDeviceArrivalEventHandler);
 
     /**
-     * Registers a removal event to the system to every interface on the system (events registered this way must be
-     * unregistered)
+     * Registers a device removal event handler to the system to every interface on the system (event handlers
+     * registered this way must be unregistered)
      * @see spinError
      *
-     * @param hSystem The system, on which the removal event is registered
-     * @param hRemovalEvent The removal event to register on the system
+     * @param hSystem The system, on which the device removal event handler is registered
+     * @param hDeviceRemovalEventHandler The device removal event handler to register on the system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemRegisterRemovalEvent(spinSystem hSystem, spinRemovalEvent hRemovalEvent);
+    SPINNAKERC_API spinSystemRegisterDeviceRemovalEventHandler(
+        spinSystem hSystem,
+        spinDeviceRemovalEventHandler hDeviceRemovalEventHandler);
 
     /**
-     * Unregisters an arrival event from the system
+     * Unregisters a device arrival event handler from the system
      * @see spinError
+     * @see spinDeviceArrivalEventHandler
      *
-     * @param hSystem The system, from which the arrival event is unregistered
-     * @param hArrivalEvent The arrival event to unregister from the system
+     * @param hSystem The system, from which the device arrival event handler is unregistered
+     * @param hDeviceArrivalEventHandler The device arrival event handler to unregister from the system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemUnregisterArrivalEvent(spinSystem hSystem, spinArrivalEvent hArrivalEvent);
+    SPINNAKERC_API spinSystemUnregisterDeviceArrivalEventHandler(
+        spinSystem hSystem,
+        spinDeviceArrivalEventHandler hDeviceArrivalEventHandler);
 
     /**
-     * Unregisters a removal event from the system
+     * Unregisters a device removal event handler from the system
      * @see spinError
+     * @see spinDeviceRemovalEventHandler
      *
-     * @param hSystem The system, from which the removal event is unregistered
-     * @param hRemovalEvent The removal event to unregister from the system
+     * @param hSystem The system, from which the device removal event handler is unregistered
+     * @param hDeviceRemovalEventHandler The device removal event handler to unregister from the system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemUnregisterRemovalEvent(spinSystem hSystem, spinRemovalEvent hRemovalEvent);
+    SPINNAKERC_API spinSystemUnregisterDeviceRemovalEventHandler(
+        spinSystem hSystem,
+        spinDeviceRemovalEventHandler hDeviceRemovalEventHandler);
 
     /**
-     * Registers an interface event (arrival and removal) to every interface on the system (interface events registered
-     * this way must be unregistered)
+     * Registers an interface event handler (device arrival and device removal) to every interface on the system
+     * (interface events registered this way must be unregistered)
+     * If new interfaces are detected by the system after spinSystemRegisterInterfaceEventHandler() is called, those
+     * interfaces will be automatically registered with this event.
      * @see spinError
+     * @see spinInterfaceEventHandler
      *
-     * @param hSystem The system, on which the interface event is registered
-     * @param hInterfaceEvent The interface event (arrival and removal) to register on the system
+     * @param hSystem The system, on which the interface event handler is registered
+     * @param hInterfaceEventHandler The interface event handler (device arrival and device removal) to register on the
+     * system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemRegisterInterfaceEvent(spinSystem hSystem, spinInterfaceEvent hInterfaceEvent);
+    SPINNAKERC_API spinSystemRegisterInterfaceEventHandler(
+        spinSystem hSystem,
+        spinInterfaceEventHandler hInterfaceEventHandler);
 
     /**
-     * Unregisters an interface event from the system
+     * Unregisters an interface event handler from the system
      * @see spinError
+     * @see spinInterfaceEventHandler
      *
-     * @param hSystem The system, from which the interface event is unregistered
-     * @param hInterfaceEvent The interface event (arrival and removal) to unregister from the system
+     * @param hSystem The system, from which the interface event handler is unregistered
+     * @param hInterfaceEventHandler The interface event handler (device arrival and device removal) to unregister from
+     * the system
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinSystemUnregisterInterfaceEvent(spinSystem hSystem, spinInterfaceEvent hInterfaceEvent);
+    SPINNAKERC_API spinSystemUnregisterInterfaceEventHandler(
+        spinSystem hSystem,
+        spinInterfaceEventHandler hInterfaceEventHandler);
 
     /**
      * Updates the list of cameras on the system, informing whether there has been any changes
@@ -613,7 +634,7 @@ extern "C"
      * Removes a camera from a camera list using its serial number
      * @see spinError
      *
-     * @param hCameraList The camera of the camera to remove
+     * @param hCameraList The camera list of the camera to remove
      * @param pSerial The serial number of the camera to remove
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
@@ -622,11 +643,164 @@ extern "C"
     /*@}*/
 
     /**
+     * @defgroup CImageList ImageList Access
+     *
+     * @brief The functions in this section provide access to information,
+     * objects, and functionality of image lists. This includes updating,
+     * size and image retrieval, and clearance.
+     */
+    /*@{*/
+
+    /**
+     * Creates an empty image list (image lists created this way must be destroyed)
+     * @see spinError
+     *
+     * @param phImageList The image list handle pointer in which the empty image list is returned
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListCreateEmpty(spinImageList* phImageList);
+
+    /**
+     * Destroys a image list
+     * @see spinError
+     *
+     * @param hImageList The image list to destroy
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListDestroy(spinImageList hImageList);
+
+    /**
+     * Retrieves the number of images in an image list
+     * @see spinError
+     *
+     * @param hImageList The image list where the images to be counted are
+     * @param pSize The unsigned integer pointer in which the number of images is returned
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListGetSize(spinImageList hImageList, size_t* pSize);
+
+    /**
+     * Retrieves a image from a image list using an index. This function will return
+     * a SPINNAKER_ERR_INVALID_PARAMETER error if the input index is out of range.
+     * @see spinError
+     *
+     * @param hImageList The image list of the image to retrieve
+     * @param index The index of the image
+     * @param phImage The image handle pointer in which the image is returned
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListGet(spinImageList hImageList, size_t index, spinImage* phImage);
+
+    /**
+     * Clears a image list
+     * @see spinError
+     *
+     * @param hImageList The image list to clear
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListClear(spinImageList hImageList);
+
+    /**
+     * Removes a image from a image list using its index
+     * @see spinError
+     *
+     * @param hImageList The image list of the camera to remove
+     * @param index The index of the image to remove
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListRemove(spinImageList hImageList, size_t index);
+
+    /**
+     * Appends all the images from one image list to another
+     * @see spinError
+     *
+     * @param hImageListBase The image list to receive the other
+     * @param hImageListToAppend The image list to add to the other
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListAppend(spinImageList hImageListBase, spinImageList hImageListToAppend);
+
+    /**
+     * Retrieves a image from a image list given its pixel format. This
+     * function will return a NULL spinImage pointer if no matching image
+     * pixel format is found.
+     * @see spinError
+     *
+     * @param hImageList The image list of the image to retrieve
+     * @param pixelFormat The pixel format of the image to retrieve
+     * @param phImage The image handle pointer in which the image is returned
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListGetByPixelFormat(
+        spinImageList hImageList,
+        spinPixelFormatEnums pixelFormat,
+        spinImage* phImage);
+
+    /**
+     * Removes a image from a image list using its pixel format
+     * @see spinError
+     *
+     * @param hImageList The image list of the image to remove
+     * @param pixelFormat The pixel format of the image to remove
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListRemoveByPixelFormat(spinImageList hImageList, spinPixelFormatEnums pixelFormat);
+
+    /*
+     * Releases all the images that were acquired calling spinCameraGetNextImageSync().
+     * @see spinCameraInit()
+     * @see spinCameraGetNextImageSync(grabTimeout)
+     * @see spinImageRelease(spinImage hImage)
+     * @see spinError
+     *
+     * @param hImageList The image list of the image to remove
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListRelease(spinImageList hImageList);
+
+    /**
+     * Saves an image list as an object to a file.
+     * @see spinImageListLoad()
+     * @see spinError
+     *
+     * @param hImageList The image list of the image to remove
+     * @param fileName Name of the file to save the current image list object to.
+     *                 It is recommended to use the file extension 'sil'.
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListSave(spinImageList hImageList, const char* fileName);
+
+    /**
+     * Creates an image list object from file.
+     * @see spinImageListSave()
+     * @see spinError
+     *
+     * @param phImageList The image list handle pointer in which the empty image list is returned
+     * @param fileName Name of the file to load an image object from.
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListLoad(spinImageList* phImageList, const char* fileName);
+
+    /*@}*/
+
+    /**
      * @defgroup CInterface Interface Access
      *
      * @brief The functions in this section provide access to information,
      * objects, and functionality of interfaces. This includes camera list
-     * and nodemap retrieval, event registration, and interface release.
+     * and nodemap retrieval, event handler registration, and interface release.
      */
     /*@{*/
 
@@ -688,70 +862,84 @@ extern "C"
     SPINNAKERC_API spinInterfaceGetTLNodeMap(spinInterface hInterface, spinNodeMapHandle* phNodeMap);
 
     /**
-     * Registers an arrival event on an interface (events registered in this way must be unregistered)
+     * Registers a device arrival event handler on an interface (event handlers registered in this way must be
+     * unregistered)
      * @see spinError
      *
-     * @param hInterface The interface on which to register the arrival event
-     * @param hArrivalEvent The arrival event to register
+     * @param hInterface The interface on which to register the device arrival event handler
+     * @param hDeviceArrivalEventHandler The device arrival event handler to register
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceRegisterArrivalEvent(spinInterface hInterface, spinArrivalEvent hArrivalEvent);
+    SPINNAKERC_API spinInterfaceRegisterDeviceArrivalEventHandler(
+        spinInterface hInterface,
+        spinDeviceArrivalEventHandler hDeviceArrivalEventHandler);
 
     /**
-     * Registers a removal event on an interface (events registered in this way must be unregistered)
+     * Registers a device removal event handler on an interface (event handlers registered in this way must be
+     * unregistered)
      * @see spinError
      *
-     * @param hInterface the Interface on which to register the removal event
-     * @param hRemovalEvent The removal event to register
+     * @param hInterface the Interface on which to register the device removal event handler
+     * @param hDeviceRemovalEventHandler The device removal event handler to register
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceRegisterRemovalEvent(spinInterface hInterface, spinRemovalEvent hRemovalEvent);
+    SPINNAKERC_API spinInterfaceRegisterDeviceRemovalEventHandler(
+        spinInterface hInterface,
+        spinDeviceRemovalEventHandler hDeviceRemovalEventHandler);
 
     /**
-     * Unregisters an arrival event from an interface
+     * Unregisters a device arrival event handler from an interface
      * @see spinError
      *
-     * @param hInterface The interface from which to unregister the arrival event
-     * @param hArrivalEvent The arrival event to unregister
+     * @param hInterface The interface from which to unregister the device arrival event handler
+     * @param hDeviceArrivalEventHandler The device arrival event handler to unregister
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceUnregisterArrivalEvent(spinInterface hInterface, spinArrivalEvent hArrivalEvent);
+    SPINNAKERC_API spinInterfaceUnregisterDeviceArrivalEventHandler(
+        spinInterface hInterface,
+        spinDeviceArrivalEventHandler hDeviceArrivalEventHandler);
 
     /**
-     * Unregisters a removal event from an interface
+     * Unregisters a device removal event handler from an interface
      * @see spinError
      *
-     * @param hInterface The interface from which to unregister the removal event
-     * @param hRemovalEvent The removal event to unregister
+     * @param hInterface The interface from which to unregister the device removal event handler
+     * @param hDeviceRemovalEventHandler The device removal event handler to unregister
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceUnregisterRemovalEvent(spinInterface hInterface, spinRemovalEvent hRemovalEvent);
+    SPINNAKERC_API spinInterfaceUnregisterDeviceRemovalEventHandler(
+        spinInterface hInterface,
+        spinDeviceRemovalEventHandler hDeviceRemovalEventHandler);
 
     /**
-     * Registers an interface event (both arrival and removal) on an interface
+     * Registers an interface event handler (both device arrival and device removal) on an interface
      * @see spinError
      *
-     * @param hInterface The interface on which to register the interface event
-     * @param hInterfaceEvent The interface event to register
+     * @param hInterface The interface on which to register the interface event handler
+     * @param hInterfaceEventHandler The interface event handler to register
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceRegisterInterfaceEvent(spinInterface hInterface, spinInterfaceEvent hInterfaceEvent);
+    SPINNAKERC_API spinInterfaceRegisterInterfaceEventHandler(
+        spinInterface hInterface,
+        spinInterfaceEventHandler hInterfaceEventHandler);
 
     /**
-     * Unregisters an interface event from an interface
+     * Unregisters an interface event handler from an interface
      * @see spinError
      *
-     * @param hInterface The interface from which to unregister the interface event
-     * @param hInterfaceEvent The interface event to unregister
+     * @param hInterface The interface from which to unregister the interface event handler
+     * @param hInterfaceEventHandler The interface event handler to unregister
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceUnregisterInterfaceEvent(spinInterface hInterface, spinInterfaceEvent hInterfaceEvent);
+    SPINNAKERC_API spinInterfaceUnregisterInterfaceEventHandler(
+        spinInterface hInterface,
+        spinInterfaceEventHandler hInterfaceEventHandler);
 
     /**
      * Releases an interface
@@ -807,7 +995,7 @@ extern "C"
      *
      * @brief The functions in this section provide access to information,
      * objects, and functionality of cameras. This includes nodemap retrieval,
-     * acquisition and init commands, event registration, and camera property
+     * acquisition and init commands, event handler registration, and camera property
      * retrieval.
      */
     /*@{*/
@@ -949,12 +1137,28 @@ extern "C"
      * @see spinError
      *
      * @param hCamera The camera of the image to retrieve
-     * @param grabTimeout The timeout value for returned an image
+     * @param grabTimeout A 64bit value that represents a timeout in milliseconds
      * @param phImage The image handle pointer in which the image is returned
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
     SPINNAKERC_API spinCameraGetNextImageEx(spinCamera hCamera, uint64_t grabTimeout, spinImage* phImage);
+
+    /**
+     * If a camera supports one or more streams, this function gets one image from each
+     * of the camera's streams, and returns the images in a list.  This function
+     * will block for the specified timeout period until an image arrives on all the streams.
+     *
+     * @see spinCameraInit()
+     * @see spinCameraBeginAcquisition()
+     * @see spinCameraEndAcquisition()
+     *
+     * @param hCamera The camera of the image to retrieve
+     * @param grabTimeout A 64bit value that represents a timeout in milliseconds
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinCameraGetNextImageSync(spinCamera hCamera, uint64_t grabTimeout, spinImageList* phImageList);
 
     /**
      * Retrieves a unique identifier for a camera
@@ -994,60 +1198,108 @@ extern "C"
     SPINNAKERC_API spinCameraGetGuiXml(spinCamera hCamera, char* pBuf, size_t* pBufLen);
 
     /**
-     * Registers a universal device event (every device event type) to a camera
+     * Registers a universal device event handler (every device event type) to a camera
      * @see spinError
      *
-     * @param hCamera The camera on which to register the universal device event
-     * @param hDeviceEvent The device event to register
+     * @param hCamera The camera on which to register the universal device event handler
+     * @param hDeviceEventHandler The device event handler to register
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinCameraRegisterDeviceEvent(spinCamera hCamera, spinDeviceEvent hDeviceEvent);
+    SPINNAKERC_API spinCameraRegisterDeviceEventHandler(spinCamera hCamera, spinDeviceEventHandler hDeviceEventHandler);
 
     /**
-     * Registers a specific device event (only one device event type) to a camera
+     * Registers a specific device event handler (only one device event type) to a camera
      * @see spinError
      *
-     * @param hCamera The camera on which to register the specific device event
-     * @param hDeviceEvent The device event to register
-     * @param pName The name of the device event to register
+     * @param hCamera The camera on which to register the specific device event handler
+     * @param hDeviceEventHandler The device event handler to register
+     * @param pName The name of the device event handler to register
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinCameraRegisterDeviceEventEx(spinCamera hCamera, spinDeviceEvent hDeviceEvent, const char* pName);
+    SPINNAKERC_API spinCameraRegisterDeviceEventHandlerEx(
+        spinCamera hCamera,
+        spinDeviceEventHandler hDeviceEventHandler,
+        const char* pName);
 
     /**
-     * Unregisters a device event from a camera
+     * Unregisters a device event handler from a camera
      * @see spinError
      *
-     * @param hCamera The camera from which to unregister the device event
-     * @param hDeviceEvent The device event to unregister
+     * @param hCamera The camera from which to unregister the device event handler
+     * @param hDeviceEventHandler The device event handler to unregister
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinCameraUnregisterDeviceEvent(spinCamera hCamera, spinDeviceEvent hDeviceEvent);
+    SPINNAKERC_API spinCameraUnregisterDeviceEventHandler(
+        spinCamera hCamera,
+        spinDeviceEventHandler hDeviceEventHandler);
 
     /**
-     * Registers an image event to a camera
+     * Registers an image event handler to a camera
      * @see spinError
      *
-     * @param hCamera The camera on which to register the image event
-     * @param hImageEvent The image event to register
+     * @param hCamera The camera on which to register the image event handler
+     * @param hImageEventHandler The image event handler to register
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinCameraRegisterImageEvent(spinCamera hCamera, spinImageEvent hImageEvent);
+    SPINNAKERC_API spinCameraRegisterImageEventHandler(spinCamera hCamera, spinImageEventHandler hImageEventHandler);
 
     /**
-     * Unregisters an image event from a camera
+     * Registers an image event handler to a camera
+     * Registers a specific stream handler for the camera given a stream index. The camera has to be
+     * initialized first with a call to spinCameraInit() before registering handlers for events.
      * @see spinError
      *
-     * @param hCamera The camera from which to unregister the image event
-     * @param hImageEvent The image event to unregister
+     * @param hCamera The camera on which to register the image event handler
+     * @param hImageEventHandler The image event handler to register
+     * @param streamIndex The index of the stream of where this handler will be registered to
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinCameraUnregisterImageEvent(spinCamera hCamera, spinImageEvent hImageEvent);
+    SPINNAKERC_API spinCameraRegisterImageEventHandlerEx(
+        spinCamera hCamera,
+        spinImageEventHandler hImageEventHandler,
+        uint64_t streamIndex);
+
+    /**
+     * Unregisters an image event handler from a camera
+     * @see spinError
+     *
+     * @param hCamera The camera from which to unregister the image event handler
+     * @param hImageEventHandler The image event handler to unregister
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinCameraUnregisterImageEventHandler(spinCamera hCamera, spinImageEventHandler hImageEventHandler);
+
+    /**
+     * Registers an image list event handler to a camera
+     * @see spinError
+     *
+     * @param hCamera The camera on which to register the image event handler
+     * @param hImageListEventHandler The image list event handler to register
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinCameraRegisterImageListEventHandler(
+        spinCamera hCamera,
+        spinImageListEventHandler hImageListEventHandler);
+
+    /**
+     * Unregisters an image list event handler from a camera
+     * @see spinError
+     *
+     * @param hCamera The camera from which to unregister the image event handler
+     * @param hImageEventHandler The image event handler to unregister
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinCameraUnregisterImageListEventHandler(
+        spinCamera hCamera,
+        spinImageListEventHandler hImageListEventHandler);
 
     /**
      * Releases a camera
@@ -1163,6 +1415,37 @@ extern "C"
         void* pData);
 
     /**
+    * Creates an image with some set properties;
+    * images created this way must be destroyed
+    *
+    * @see spinError
+    * @see spinImageGetTLPayloadType
+    *
+    * @param phImage The image handle pointer in which the image is returned
+    * @param width The width to set
+    * @param height The height to set
+    * @param offsetX The offset along the X axis to set
+    * @param offsetY The offset along the Y axis to set
+    * @param pixelFormat The pixel format to set
+    * @param pData The image data to set; can be set to null
+    * @param dataPayloadType The payload type of the data.
+       This value can be retrieved from an existing image by using the spinImageGetTLPayloadType() function call.
+    * @param dataSize The size of the provided data in bytes
+    *
+    * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+    */
+    SPINNAKERC_API spinImageCreateEx2(
+        spinImage* phImage,
+        size_t width,
+        size_t height,
+        size_t offsetX,
+        size_t offsetY,
+        spinPixelFormatEnums pixelFormat,
+        void* pData,
+        spinTLPayloadType dataPayloadType,
+        size_t dataSize);
+
+    /**
      * Destroys an image
      * @see spinError
      *
@@ -1173,64 +1456,16 @@ extern "C"
     SPINNAKERC_API spinImageDestroy(spinImage hImage);
 
     /**
-     * Sets the default color processing algorithm of all images (if not otherwise set)
-     * @see spinError
-     *
-     * @param algorithm The color processing algorithm used by default
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API spinImageSetDefaultColorProcessing(spinColorProcessingAlgorithm algorithm);
-
-    /**
-     * Retrieves the default color processing algorithm
-     * @see spinError
-     *
-     * @param pAlgorithm The color processing algorithm enum pointer in which the color processing algorithm is returned
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API spinImageGetDefaultColorProcessing(spinColorProcessingAlgorithm* pAlgorithm);
-
-    /**
-     * Retrieves the color processing algorithm of a specific image
-     * @see spinError
-     *
-     * @param hImage The image of the color processing algorithm to retrieve
-     * @param pAlgorithm The color processing algorithm pointer in which the color processing algorithm is returned
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
+    * Retrieves the color processing algorithm of a specific image
+    * @see spinError
+    *
+    * @param hImage The image of the color processing algorithm to retrieve
+    * @param pAlgorithm The color processing algorithm pointer in which the color processing algorithm is returned
+    *
+    * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+    */
     SPINNAKERC_API spinImageGetColorProcessing(spinImage hImage, spinColorProcessingAlgorithm* pAlgorithm);
 
-    /**
-     * Converts the pixel format of one image into a new image
-     * @see spinError
-     *
-     * @param hSrcImage The image to be converted
-     * @param pixelFormat The pixel format to be converted to
-     * @param hDestImage The image handle pointer in which the converted image is returned
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API spinImageConvert(spinImage hSrcImage, spinPixelFormatEnums pixelFormat, spinImage hDestImage);
-
-    /**
-     * Converts the pixel format and color processing algorithm of one image into a new image
-     * @see spinError
-     *
-     * @param hSrcImage The image to be converted
-     * @param pixelFormat The pixel format to be converted to
-     * @param algorithm The color processing algorithm to use for conversion
-     * @param hDestImage The image handle pointer in which the converted image is returned
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API spinImageConvertEx(
-        spinImage hSrcImage,
-        spinPixelFormatEnums pixelFormat,
-        spinColorProcessingAlgorithm algorithm,
-        spinImage hDestImage);
 
     /**
      * Resets an image with some set properties
@@ -1441,7 +1676,7 @@ extern "C"
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinImageGetTLPayloadType(spinImage hImage, spinPayloadTypeInfoIDs* pPayloadType);
+    SPINNAKERC_API spinImageGetTLPayloadType(spinImage hImage, spinTLPayloadType* pPayloadType);
 
     /**
      * Retrieves the pixel format of an image (as an enum, spinPixelFormatEnums)
@@ -1478,7 +1713,7 @@ extern "C"
      */
     SPINNAKERC_API spinImageGetTLPixelFormatNamespace(
         spinImage hImage,
-        spinPixelFormatNamespaceID* pPixelFormatNamespace);
+        spinTLPixelFormatNamespace* pPixelFormatNamespace);
 
     /**
      * Retrieves the pixel format of an image (as a symbolic)
@@ -1737,6 +1972,290 @@ extern "C"
     /*@}*/
 
     /**
+     * @defgroup CImageProcessor Image Processor Access
+     *
+     * @brief The functions in this section provide access to information
+     * and functionality of image processor. This includes image processor creation,
+     * deletion, image conversion, image decompression and image post processing methods.
+     *
+     * All supported input image pixel formats can be converted to supported
+     * output image pixel formats. If the input pixel format is a compressed
+     * format, the decompression will occur before converting to the output
+     * pixel format.
+     *
+     * List of supported input image pixel formats:
+     *
+     * <ul>
+     * <li> PixelFormat_Mono8
+     * <li> PixelFormat_Mono16
+     * <li> PixelFormat_BayerGR8
+     * <li> PixelFormat_BayerRG8
+     * <li> PixelFormat_BayerGB8
+     * <li> PixelFormat_BayerBG8
+     * <li> PixelFormat_BayerGR16
+     * <li> PixelFormat_BayerRG16
+     * <li> PixelFormat_BayerGB16
+     * <li> PixelFormat_BayerBG16
+     * <li> PixelFormat_Mono12Packed
+     * <li> PixelFormat_BayerGR12Packed
+     * <li> PixelFormat_BayerRG12Packed
+     * <li> PixelFormat_BayerGB12Packed
+     * <li> PixelFormat_BayerBG12Packed
+     * <li> PixelFormat_YUV411Packed
+     * <li> PixelFormat_YUV422Packed
+     * <li> PixelFormat_YUV444Packed
+     * <li> PixelFormat_Mono12p
+     * <li> PixelFormat_BayerGR12p
+     * <li> PixelFormat_BayerRG12p
+     * <li> PixelFormat_BayerGB12p
+     * <li> PixelFormat_BayerBG12p
+     * <li> PixelFormat_YCbCr8
+     * <li> PixelFormat_YCbCr422_8
+     * <li> PixelFormat_YCbCr411_8
+     * <li> PixelFormat_BGR8
+     * <li> PixelFormat_BGRa8
+     * <li> PixelFormat_Mono10Packed
+     * <li> PixelFormat_BayerGR10Packed
+     * <li> PixelFormat_BayerRG10Packed
+     * <li> PixelFormat_BayerGB10Packed
+     * <li> PixelFormat_BayerBG10Packed
+     * <li> PixelFormat_Mono10p
+     * <li> PixelFormat_BayerGR10p
+     * <li> PixelFormat_BayerRG10p
+     * <li> PixelFormat_BayerGB10p
+     * <li> PixelFormat_BayerBG10p
+     * <li> PixelFormat_Mono10
+     * <li> PixelFormat_Mono12
+     * <li> PixelFormat_Mono14
+     * <li> PixelFormat_BayerBG10
+     * <li> PixelFormat_BayerBG12
+     * <li> PixelFormat_BayerGB10
+     * <li> PixelFormat_BayerGB12
+     * <li> PixelFormat_BayerGR10
+     * <li> PixelFormat_BayerGR12
+     * <li> PixelFormat_BayerRG10
+     * <li> PixelFormat_BayerRG12
+     * <li> PixelFormat_RGBa8
+     * <li> PixelFormat_RGB8
+     * <li> PixelFormat_BGR16
+     * <li> PixelFormat_R12
+     * <li> PixelFormat_G12
+     * <li> PixelFormat_B12
+     * <li> PixelFormat_YUV8_UYV
+     * <li> PixelFormat_YUV411_8_UYYVYY
+     * <li> PixelFormat_YUV422_8
+     * <li> PixelFormat_Polarized8
+     * <li> PixelFormat_Polarized10p
+     * <li> PixelFormat_Polarized12p
+     * <li> PixelFormat_Polarized16
+     * <li> PixelFormat_BayerRGPolarized8
+     * <li> PixelFormat_BayerRGPolarized10p
+     * <li> PixelFormat_BayerRGPolarized12p
+     * <li> PixelFormat_BayerRGPolarized16
+     * <li> PixelFormat_LLCMono8
+     * <li> PixelFormat_LLCBayerRG8
+     * <li> PixelFormat_JPEGMono8
+     * <li> PixelFormat_JPEGColor8
+     * <li> PixelFormat_Raw16
+     * <li> PixelFormat_Raw8
+     * <li> PixelFormat_R12_Jpeg
+     * <li> PixelFormat_GR12_Jpeg
+     * <li> PixelFormat_GB12_Jpeg
+     * <li> PixelFormat_B12_Jpeg
+     * </ul>
+     *
+     * List of supported output image pixel formats
+     *
+     * <ul>
+     * <li> PixelFormat_Mono8
+     * <li> PixelFormat_Mono16
+     * <li> PixelFormat_BayerBG8
+     * <li> PixelFormat_BayerGB8
+     * <li> PixelFormat_BayerRG8
+     * <li> PixelFormat_BayerGR8
+     * <li> PixelFormat_BayerBG16
+     * <li> PixelFormat_BayerGB16
+     * <li> PixelFormat_BayerRG16
+     * <li> PixelFormat_BayerGR16
+     * <li> PixelFormat_BGR8
+     * <li> PixelFormat_BGRa8
+     * <li> PixelFormat_RGB8
+     * <li> PixelFormat_RGBa8
+     * <li> PixelFormat_BGR16
+     * <li> PixelFormat_RGB16
+     * <li> PixelFormat_R12
+     * <li> PixelFormat_G12
+     * <li> PixelFormat_B12
+     * </ul>
+     */
+    /*@{*/
+
+    /**
+     * Creates an image processor
+     * @see spinError
+     *
+     * @param phImageProcessor The image processor handle pointer in which the image processor context is returned
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageProcessorCreate(spinImageProcessor* phImageProcessor);
+
+    /**
+     * Destroys a image list
+     * @see spinError
+     *
+     * @param hImageProcessor The image processor context to destroy
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageProcessorDestroy(spinImageProcessor hImageProcessor);
+
+    /**
+     * Sets the color processing algorithm used at the time of the spinImageProcessorConvert()
+     * call, therefore the most recent execution of this function will take precedence. The
+     * DEFAULT algorithm is deprecated and should not be used in the ImageProcessor class.
+     *
+     * @param hImageProcessor The image processor context
+     * @param colorAlgorithm The color processing algorithm to set.
+     *
+     * @see spinImageProcessorGetColorProcessing()
+     */
+    SPINNAKERC_API spinImageProcessorSetColorProcessing(
+        spinImageProcessor hImageProcessor,
+        spinColorProcessingAlgorithm colorAlgorithm);
+
+    /**
+     * Gets the default color processing algorithm.
+     *
+     * @param hImageProcessor The image processor context
+     * @param pColorAlgorithm The color processing algorithm pointer in which the color processing algorithm is returned
+     *
+     * @see spinImageProcessorSetColorProcessing()
+     */
+    SPINNAKERC_API spinImageProcessorGetColorProcessing(
+        spinImageProcessor hImageProcessor,
+        spinColorProcessingAlgorithm* pColorAlgorithm);
+
+    /**
+     * Sets the default number of threads used for image decompression during
+     * spinImageProcessorConvert(). The number of threads used is defaulted to be equal
+     * to one less than the number of concurrent threads supported by the system.
+     *
+     * @param hImageProcessor The image processor context
+     * @param numThreads Number of parallel image decompression threads set to run
+     *
+     * @see spinImageProcessorConvert()
+     */
+    SPINNAKERC_API spinImageProcessorSetNumDecompressionThreads(
+        spinImageProcessor hImageProcessor,
+        unsigned int numThreads);
+
+    /**
+     * Gets the number of threads used for image decompression during spinImageProcessorConvert().
+     *
+     * @param hImageProcessor The image processor context
+     * @param pNumThreads The unsigned integer pointer in which the number of parallel image decompression threads is
+     * returned
+     *
+     * @see spinImageProcessorSetNumDecompressionThreads()
+     */
+    SPINNAKERC_API spinImageProcessorGetNumDecompressionThreads(
+        spinImageProcessor hImageProcessor,
+        unsigned int* pNumThreads);
+
+    /**
+     * Converts the source image buffer to the specified destination pixel format and
+     * stores the result in the destination image. The destination image needs to be
+     * configured to have the correct buffer size before calling this function. See
+     * spinImageReset() to setup the correct buffer size according to specified pixel format.
+     *
+     * Note that compressed images are decompressed before any further color processing
+     * or conversion during this call. Decompression is multi-threaded and defaults to
+     * utilizing one less than the number of concurrent threads supported by the
+     * system. The default number of decompression threads can be set with
+     * spinImageProcessorSetNumDecompressionThreads().
+     *
+     * @see spinPixelFormatEnums
+     * @see spinImageReset
+     * @see spinImageProcessorSetNumDecompressionThreads
+     *
+     * @param hImageProcessor The image processor context
+     * @param srcImage The source image from which to convert the image from.
+     * @param destImage The destination image in which the converted image data will be stored.
+     * @param destFormat Output format of the converted image.
+     */
+    SPINNAKERC_API spinImageProcessorConvert(
+        spinImageProcessor hImageProcessor,
+        spinImage hSrcImage,
+        spinImage hDestImage,
+        spinPixelFormatEnums destFormat);
+
+    /**
+     * Converts the source list of image buffers to the specified output pixel format
+     * and returns the result in a new image. The conversion could encompasses decompression,
+     * interleaving and conversion of image data depending on the source pixel format of
+     * images in the source image list. The destination image needs to be configured to
+     * have the correct buffer size before calling this function. See spinImageReset() to
+     * setup the correct buffer size according to specified pixel format.
+     *
+     * Note that compressed images are decompressed before any further color processing,
+     * interleaving or conversion is performed. Decompression is multi-threaded and
+     * defaults to utilizing one less than the number of concurrent threads supported by
+     * the system. The default number of decompression threads can be set with
+     * SetNumDecompressionThreads().
+     *
+     * Note not all the supported image pixel formats described in the class description
+     * are supported in this function.
+     *
+     * List of supported image pixel formats for the source image list:
+     *
+     * <ul>
+     * <li> PixelFormat_R12
+     * <li> PixelFormat_GR12
+     * <li> PixelFormat_GB12
+     * <li> PixelFormat_B12
+     * <li> PixelFormat_R12_Jpeg
+     * <li> PixelFormat_GR12_Jpeg
+     * <li> PixelFormat_GB12_Jpeg
+     * <li> PixelFormat_B12_Jpeg
+     * </ul>
+     *
+     * @see spinPixelFormatEnums
+     * @see spinImageReset
+     * @see spinImageProcessorSetNumDecompressionThreads
+     *
+     * @param hImageProcessor The image processor context
+     * @param hSrcImageList List of images from which to convert the images from.
+     * @param hDestImage The destination image in which the converted image data will be stored.
+     * @param destFormat Output format of the converted image.
+     */
+    SPINNAKERC_API spinImageProcessorConvertImageList(
+        spinImageProcessor hImageProcessor,
+        spinImageList hSrcImageList,
+        spinImage hDestImage,
+        spinPixelFormatEnums destFormat);
+
+    /**
+     * Applies gamma correction to the source image and stores the result in the destination image.
+     *
+     * @param hImageProcessor The image processor context
+     * @param hSrcImage The source image from which to apply gamma on.
+     * @param hDestImage The destination image in which the gamma applied image data will be stored.
+     * @param gamma Gamma value to apply. A value between 0.5 and 4 is acceptable. (Default assuming
+     * image-to-screen)
+     * @param applyGammaInverse Converts a gamma corrected source image back to the original image using the inverse
+     * of the gamma value (used for applying screen-to-image gamma)
+     */
+    SPINNAKERC_API spinImageProcessorApplyGamma(
+        spinImageProcessor hImageProcessor,
+        spinImage hSrcImage,
+        spinImage hDestImage,
+        float gamma,
+        bool8_t applyGammaInverse);
+
+    /*@}*/
+
+    /**
      * @defgroup CEvent Event Access
      *
      * @brief The functions in this section allow for the creation and
@@ -1745,88 +2264,117 @@ extern "C"
     /*@{*/
 
     /**
-     * Creates a device event
+     * Creates a device event handler
      * @see spinError
      *
-     * @param phDeviceEvent The device event handle pointer in which the device event context is created
+     * @param phDeviceEventHandler The device event handler pointer in which the device event context is created
      * @param pFunction The function to be called at device event occurrences; signature to match:
      * void(*spinDeviceEventFunction)(const spinDeviceEventData hEventData, const char* pEventName, void* pUserData)
      * @param pUserData Properties that can be passed into the event function
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinDeviceEventCreate(
-        spinDeviceEvent* phDeviceEvent,
+    SPINNAKERC_API spinDeviceEventHandlerCreate(
+        spinDeviceEventHandler* phDeviceEventHandler,
         spinDeviceEventFunction pFunction,
         void* pUserData);
 
     /**
-     * Destroys a device event
+     * Destroys a device event handler
      * @see spinError
      *
-     * @param hDeviceEvent The device event to destroy
+     * @param hDeviceEventHandler The device event handler to destroy
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinDeviceEventDestroy(spinDeviceEvent hDeviceEvent);
+    SPINNAKERC_API spinDeviceEventHandlerDestroy(spinDeviceEventHandler hDeviceEventHandler);
 
     /**
-     * Creates an image event
+     * Creates an image event handler
      * @see spinError
      *
-     * @param phImageEvent The image event handle pointer in which the image event context is created
+     * @param phImageEventHandler The image event handler pointer in which the image event context is created
      * @param pFunction The function to be called at image event occurrences; signature to match:
      * void(*spinImageEventFunction)(const spinImage hImage, void* pUserData)
      * @param pUserData Properties that can be passed into the event function
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinImageEventCreate(
-        spinImageEvent* phImageEvent,
+    SPINNAKERC_API spinImageEventHandlerCreate(
+        spinImageEventHandler* phImageEventHandler,
         spinImageEventFunction pFunction,
         void* pUserData);
 
     /**
-     * Destroys an image event
+     * Destroys an image event handler
      * @see spinError
      *
-     * @param hImageEvent The image event to destroy
+     * @param hImageEventHandler The image event handler to destroy
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinImageEventDestroy(spinImageEvent hImageEvent);
+    SPINNAKERC_API spinImageEventHandlerDestroy(spinImageEventHandler hImageEventHandler);
 
     /**
-     * Creates an arrival event
+     * Creates an image list event handler
      * @see spinError
      *
-     * @param phArrivalEvent The arrival event handle pointer in which the arrival event context is created
+     * @param phImageListEventHandler The image list event handler pointer in which the image list event context is
+     * created
+     * @param pFunction The function to be called at image list event occurrences; signature to match:
+     * void(*spinImageListEventFunction)(const spinListImage hImage, void* pUserData)
+     * @param pUserData Properties that can be passed into the event function
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListEventHandlerCreate(
+        spinImageListEventHandler* phImageEventHandler,
+        spinImageListEventFunction pFunction,
+        void* pUserData);
+
+    /**
+     * Destroys an image list event handler
+     * @see spinError
+     *
+     * @param hImageListEventHandler The image list event handler to destroy
+     *
+     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
+     */
+    SPINNAKERC_API spinImageListEventHandlerDestroy(spinImageListEventHandler hImageListEventHandler);
+
+    /**
+     * Creates a device arrival event handler
+     * @see spinError
+     *
+     * @param phDeviceArrivalEventHandler The device arrival event handler pointer in which the device arrival event
+     * context is created
      * @param pFunction The function to be called at device event occurrences; signature to match:
      * void(*spinArrivalEventFunction)(void* pUserData)
      * @param pUserData Properties that can be passed into the event function
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinArrivalEventCreate(
-        spinArrivalEvent* phArrivalEvent,
+    SPINNAKERC_API spinDeviceArrivalEventHandlerCreate(
+        spinDeviceArrivalEventHandler* phDeviceArrivalEventHandler,
         spinArrivalEventFunction pFunction,
         void* pUserData);
 
     /**
-     * Destroys an arrival event
+     * Destroys a device arrival event handler
      * @see spinError
      *
-     * @param hArrivalEvent The arrival event to destroy
+     * @param hDeviceArrivalEventHandler The device arrival event handler to destroy
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinArrivalEventDestroy(spinArrivalEvent hArrivalEvent);
+    SPINNAKERC_API spinDeviceArrivalEventHandlerDestroy(spinDeviceArrivalEventHandler hDeviceArrivalEventHandler);
 
     /**
-    * Creates a removal event
+    * Creates a device removal event handler
     * @see spinError
     *
-    * @param phRemovalEvent The removal event handle pointer in which the removal event context is created
+    * @param phDeviceRemovalEventHandler The device removal event handler pointer in which the device removal event
+    context is created
     * @param pFunction The function to be called at device event occurrences; signature to match:
     void(*spinRemovalEventFunction)(uint64_t deviceSerialNumber, void* pUserData)
 
@@ -1834,26 +2382,27 @@ extern "C"
     *
     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
     */
-    SPINNAKERC_API spinRemovalEventCreate(
-        spinRemovalEvent* phRemovalEvent,
+    SPINNAKERC_API spinDeviceRemovalEventHandlerCreate(
+        spinDeviceRemovalEventHandler* phDeviceRemovalEventHandler,
         spinRemovalEventFunction pFunction,
         void* pUserData);
 
     /**
-     * Destroys a removal event
+     * Destroys a device removal event handler
      * @see spinError
      *
-     * @param hRemovalEvent The removal event to destroy
+     * @param hDeviceRemovalEventHandler The device removal event handler to destroy
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinRemovalEventDestroy(spinRemovalEvent hRemovalEvent);
+    SPINNAKERC_API spinDeviceRemovalEventHandlerDestroy(spinDeviceRemovalEventHandler hDeviceRemovalEventHandler);
 
     /**
-     * Creates an interface event (both arrival and removal)
+     * Creates an interface event handler (both device arrival and device removal)
      * @see spinError
      *
-     * @param phInterfaceEvent The interface event handle pointer in which the interface event context is created
+     * @param phInterfaceEventHandler The interface event handler pointer in which the interface event context is
+     * created
      * @param pArrivalFunction The function to be called at arrival event occurrences; signature to match:
      * void(*spinArrivalEventFunction)(void* pUserData)
      * @param hRemovalFunction The function to be called at removal event occurrences; signature to match:
@@ -1862,44 +2411,47 @@ extern "C"
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceEventCreate(
-        spinInterfaceEvent* phInterfaceEvent,
+    SPINNAKERC_API spinInterfaceEventHandlerCreate(
+        spinInterfaceEventHandler* phInterfaceEventHandler,
         spinArrivalEventFunction pArrivalFunction,
         spinRemovalEventFunction pRemovalFunction,
         void* pUserData);
 
     /**
-     * Destroys an interface event (both arrival and removal)
+     * Destroys an interface event handler (both device arrival and device removal)
      * @see spinError
      *
-     * @param hInterfaceEvent The interface event to destroy
+     * @param hInterfaceEventHandler The interface event handler to destroy
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinInterfaceEventDestroy(spinInterfaceEvent hInterfaceEvent);
+    SPINNAKERC_API spinInterfaceEventHandlerDestroy(spinInterfaceEventHandler hInterfaceEventHandler);
 
     /**
-     * Creates a log event
+     * Creates a log event handler
      * @see spinError
      *
-     * @param phLogEvent The log event handle pointer in which the log event context is created
+     * @param phLogEventHandler The log event handler pointer in which the log event context is created
      * @param pFunction The function to be called at device event occurrences; signature to match:
      * void(*spinLogEventFunction)(const spinLogEventData hEventData, void* pUserData)
      * @param pUserData Properties that can be passed into the event function
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinLogEventCreate(spinLogEvent* phLogEvent, spinLogEventFunction pFunction, void* pUserData);
+    SPINNAKERC_API spinLogEventHandlerCreate(
+        spinLogEventHandler* phLogEventHandler,
+        spinLogEventFunction pFunction,
+        void* pUserData);
 
     /**
-     * Destroys a log event
+     * Destroys a log event handler
      * @see spinError
      *
-     * @param hLogEvent The log event to destroy
+     * @param hLogEventHandler The log event handler to destroy
      *
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
-    SPINNAKERC_API spinLogEventDestroy(spinLogEvent hLogEvent);
+    SPINNAKERC_API spinLogEventHandlerDestroy(spinLogEventHandler hLogEventHandler);
     /*@}*/
 
     /**
@@ -2274,101 +2826,6 @@ extern "C"
      * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
      */
     SPINNAKERC_API spinDeviceEventGetName(spinDeviceEventData hDeviceEventData, char* pBuf, size_t* pBufLen);
-
-    /*@}*/
-
-    /**
-     * @defgroup CAVIRecorder AVIRecorder Access
-     *
-     * @brief The functions in this section provide access to AVI recording
-     * capabilities, which include opening, building, and closing video
-     * files.
-     *
-     * NOTE: This class is deprecated and replaced by SpinVideo. Refer to SpinVideoC.h instead.
-     */
-    /*@{*/
-
-    /*
-     * Opens an empty video file to create an uncompressed AVI video
-     * @see spinError
-     *
-     * @param phRecorder The AVI recorder handle pointer in which the AVI recorder is returned
-     * @param pName The filename to save the video as; do not include the extension
-     * @param option The video options related to saving as uncompressed AVI; includes frame rate
-     *
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API_DEPRECATED(
-        "spinAVIRecorderOpenUncompressed is deprecated, use spinVideoOpenUncompressed instead.",
-        spinAVIRecorderOpenUncompressed(spinAVIRecorder* phRecorder, const char* pName, spinAVIOption option));
-
-    /*
-     * Opens an empty video file to create an MJPG file
-     * @see spinError
-     *
-     * @param phRecorder The AVI recorder handle pointer in which the AVI recorder is returned
-     * @param pName The filename to save the video as; do not include the extension
-     * @param option The video options related to saving as MJPG; includes frame rate and quality
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API_DEPRECATED(
-        "spinAVIRecorderOpenMJPG is deprecated, use spinVideoOpenMJPG instead.",
-        spinAVIRecorderOpenMJPG(spinAVIRecorder* phRecorder, const char* pName, spinMJPGOption option));
-
-    /*
-     * Opens an empty video file to create an H264 MP4 file
-     * @see spinError
-     *
-     * @param phRecorder The AVI recorder handle pointer in which the AVI recorder is returned
-     * @param pName The filename to save the video as; do not include the extension
-     * @param option The video options related to saving as MJPG; includes frame rate, bitrate, height, and width
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API_DEPRECATED(
-        "spinAVIRecorderOpenH264 is deprecated, use spinVideoOpenH264 instead.",
-        spinAVIRecorderOpenH264(spinAVIRecorder* phRecorder, const char* pName, spinH264Option option));
-
-    /*
-     * Appends an image to the end of an open video file
-     * @see spinError
-     *
-     * @param hRecorder The AVI recorder to append the image to
-     * @param hImage The image to append
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API_DEPRECATED(
-        "spinAVIRecorderAppend is deprecated, use spinVideoAppend instead.",
-        spinAVIRecorderAppend(spinAVIRecorder hRecorder, spinImage hImage));
-
-    /**
-     * Set the maximum file size (in megabytes) of a AVI/MP4 file. A new AVI/MP4 file
-     * is created automatically when file size limit is reached. Setting
-     * a maximum size of 0 indicates no limit on file size.
-     *
-     * @param spinAVIRecorder The AVI recorder to append the image to
-     * @param size The maximum AVI file size in MB.
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API_DEPRECATED(
-        "spinAVISetMaximumSize is deprecated, use spinVideoSetMaximumFileSize instead.",
-        spinAVISetMaximumSize(spinAVIRecorder hRecorder, unsigned int size));
-
-    /*
-     * Closes a video file to complete its creation
-     * @see spinError
-     *
-     * @param hRecorder The AVI recorder to close
-     *
-     * @return spinError The error code; returns SPINNAKER_ERR_SUCCESS (or 0) for no error
-     */
-    SPINNAKERC_API_DEPRECATED(
-        "spinAVIRecorderClose is deprecated, use spinVideoClose instead.",
-        spinAVIRecorderClose(spinAVIRecorder hRecorder));
 
     /*@}*/
 

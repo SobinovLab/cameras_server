@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,8 +15,8 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_EVENT_H
-#define PGR_SPINNAKER_EVENT_H
+#ifndef FLIR_SPINNAKER_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_EVENT_HANDLER_H
 
 #include "SpinnakerDefs.h"
 #include "SpinnakerPlatform.h"
@@ -25,26 +25,26 @@
 namespace Spinnaker
 {
     /**
-     *  @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     *  @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
     /*@{*/
 
     /**
-     *  @defgroup Event_h Event Class
+     *  @defgroup EventHandler_h EventHandler Class
      */
     /*@{*/
 
     /**
-     * @brief The base class for all event types.
+     * @brief The base class for all event handler types.
      */
 
-    class SPINNAKER_API Event
+    class SPINNAKER_API EventHandler
     {
       public:
         /**
          * Virtual Destructor
          */
-        virtual ~Event();
+        virtual ~EventHandler();
 
         /**
          * Sets the event type
@@ -77,11 +77,13 @@ namespace Spinnaker
         const size_t GetEventPayloadDataSize();
 
       protected:
-        Event();
-        Event& operator=(const Event&);
+        EventHandler();
+        EventHandler& operator=(const EventHandler&);
+        friend class CallbackHandlerInternal;
         friend class EventProcessor;
         friend class IDataStream;
         friend class Stream;
+        friend class ImageSetInspector;
         struct EventData;
         EventData* m_pEventData;
         void SetEventPayload(uint8_t* offset, size_t length);
@@ -92,4 +94,4 @@ namespace Spinnaker
     /*@}*/
 } // namespace Spinnaker
 
-#endif // PGR_SPINNAKER_EVENT_H
+#endif // FLIR_SPINNAKER_EVENT_HANDLER_H

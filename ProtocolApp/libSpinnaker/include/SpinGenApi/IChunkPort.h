@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -59,7 +59,9 @@ namespace Spinnaker
         /**
          * Address of a int64_t pseudo register containing the length of the chunk
          */
+#ifndef CHUNK_LENGTH_REGISTER
 #define CHUNK_LENGTH_REGISTER (GC_INT64_MAX - 15)
+#endif
 
         /**
          * Lenght of the CHUNK_LENGTH_REGISTER pseudo register

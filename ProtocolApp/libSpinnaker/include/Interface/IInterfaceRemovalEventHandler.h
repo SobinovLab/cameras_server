@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,25 +15,25 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef FLIR_SPINNAKER_IARRIVALEVENT_H
-#define FLIR_SPINNAKER_IARRIVALEVENT_H
+#ifndef FLIR_SPINNAKER_IINTERFACE_REMOVAL_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_IINTERFACE_REMOVAL_EVENT_HANDLER_H
 
-#include "Event.h"
+#include "EventHandler.h"
 #include "SpinnakerPlatform.h"
 
 namespace Spinnaker
 {
-    class IArrivalEvent : public virtual Event
+    class SPINNAKER_API IInterfaceRemovalEventHandler : public virtual EventHandler
     {
       public:
-        virtual ~IArrivalEvent(){};
-        virtual void OnDeviceArrival(uint64_t serialNumber) = 0;
+        virtual ~IInterfaceRemovalEventHandler(){};
+        virtual void OnInterfaceRemoval(InterfacePtr pInterface) = 0;
 
       protected:
-        IArrivalEvent(){};
-        IArrivalEvent(const IArrivalEvent&){};
-        IArrivalEvent& operator=(const IArrivalEvent&);
+        IInterfaceRemovalEventHandler(){};
+        IInterfaceRemovalEventHandler(const IInterfaceRemovalEventHandler&){};
+        IInterfaceRemovalEventHandler& operator=(const IInterfaceRemovalEventHandler&);
     };
 } // namespace Spinnaker
 
-#endif /* FLIR_SPINNAKER_IARRIVALEVENT_H */
+#endif // FLIR_SPINNAKER_IINTERFACE_REMOVAL_EVENT_HANDLER_H

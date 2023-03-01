@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -70,22 +70,35 @@
 #include "Camera.h"
 #include "CameraPtr.h"
 #include "Image.h"
+#include "ImageProcessor.h"
 #include "ImagePtr.h"
 #include "ImageStatistics.h"
+#include "ImageList.h"
 
 /**
- * Spinnaker Event Class Includes
+ * Spinnaker EventHandler Class Includes
  */
-#include "Event.h"
-#include "InterfaceEvent.h"
-#include "ArrivalEvent.h"
-#include "RemovalEvent.h"
-#include "DeviceEvent.h"
-#include "ImageEvent.h"
-#include "InterfaceArrivalEvent.h"
-#include "InterfaceRemovalEvent.h"
-#include "LoggingEvent.h"
+#include "EventHandler.h"
+#include "InterfaceEventHandler.h"
+#include "DeviceArrivalEventHandler.h"
+#include "DeviceRemovalEventHandler.h"
+#include "DeviceEventHandler.h"
+#include "ImageEventHandler.h"
+#include "ImageListEventHandler.h"
+#include "InterfaceArrivalEventHandler.h"
+#include "InterfaceRemovalEventHandler.h"
+#include "SystemEventHandler.h"
+#include "LoggingEventHandler.h"
 #include "LoggingEventDataPtr.h"
+
+/**
+ * Spinnaker Utility Class Includes
+ */
+#include "DeviceEventUtility.h"
+#include "ImageUtility.h"
+#include "ImageUtilityCCM.h"
+#include "ImageUtilityHeatmap.h"
+#include "ImageUtilityPolarization.h"
 
 /*@}*/
 

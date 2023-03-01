@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -44,19 +44,19 @@ namespace Spinnaker
     {
       public:
         //! Default constructor
-        SystemPtr();
+        SystemPtr(){};
 
         //! Copy constructor
-        SystemPtr(const int /*nMustBeNull*/);
+        SystemPtr(const int /*nMustBeNull*/){};
 
         //! Copy constructor
-        SystemPtr(const long /*nMustBeNull*/);
+        SystemPtr(const long /*nMustBeNull*/){};
 
         //! Copy constructor
-        SystemPtr(const std::nullptr_t /*nullPtr*/);
+        SystemPtr(const std::nullptr_t /*nullPtr*/){};
 
         //! Virtual destructor
-        virtual ~SystemPtr(void);
+        virtual ~SystemPtr(void){};
     };
 
     /*@}*/

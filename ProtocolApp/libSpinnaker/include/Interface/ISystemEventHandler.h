@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,59 +15,29 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_IMAGEEVENT_H
-#define PGR_SPINNAKER_IMAGEEVENT_H
+#ifndef FLIR_SPINNAKER_ISYSTEM_EVENT_H
+#define FLIR_SPINNAKER_ISYSTEM_EVENT_H
 
-#include "Interface/IImageEvent.h"
+#include "EventHandler.h"
+#include "InterfaceArrivalEventHandler.h"
+#include "InterfaceRemovalEventHandler.h"
+#include "SpinnakerPlatform.h"
 
 namespace Spinnaker
 {
-    /**
-     *  @defgroup SpinnakerEventClasses Spinnaker Event Classes
-     */
-
-    /*@{*/
-
-    /**
-     *  @defgroup ImageEvent_h ImageEvent Class
-     */
-
-    /*@{*/
-
-    /**
-     * @brief A handler for capturing image arrival events.
-     */
-
-    class SPINNAKER_API ImageEvent : public IImageEvent
+    class SPINNAKER_API ISystemEventHandler : public virtual IInterfaceArrivalEventHandler,
+                                              public virtual IInterfaceRemovalEventHandler
     {
       public:
-        /**
-         * Default Constructor
-         */
-        ImageEvent();
-
-        /**
-         * Virtual Destructor
-         */
-        virtual ~ImageEvent();
-
-        /**
-         * Image event callback
-         *
-         * @param image The ImagePtr object
-         */
-        virtual void OnImageEvent(ImagePtr image) = 0;
+        virtual ~ISystemEventHandler(){};
+        virtual void OnInterfaceArrival(InterfacePtr pInterface) = 0;
+        virtual void OnInterfaceRemoval(InterfacePtr pInterface) = 0;
 
       protected:
-        /**
-         * Assignment operator.
-         */
-        ImageEvent& operator=(const ImageEvent&);
+        ISystemEventHandler(){};
+        ISystemEventHandler(const ISystemEventHandler&){};
+        ISystemEventHandler& operator=(const ISystemEventHandler&);
     };
-
-    /*@}*/
-
-    /*@}*/
 } // namespace Spinnaker
 
-#endif // PGR_SPINNAKER_IMAGEEVENT_H
+#endif // FLIR_SPINNAKER_ISYSTEM_EVENT_H

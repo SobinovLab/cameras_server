@@ -400,7 +400,7 @@ void FlirCameras::_set_camera_names()
 
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
-		buf = "cam" + spkr_camera_list[i]->GetUniqueID();
+		buf = "cam" + spkr_camera_list[i]->DeviceSerialNumber.GetValue();
 		camera_names.push_back(buf);
 	}
 }
@@ -1285,16 +1285,18 @@ void FlirFrame::save_image_cv2(const std::string filename)
 {
 	cv::Mat cvmat(image->GetHeight() + image->GetYPadding(), image->GetWidth() + image->GetXPadding(), CV_8UC3);
 
-	Spinnaker::ImagePtr imageconv = image->Convert(Spinnaker::PixelFormat_BGR8);
+	Spinnaker::ImageProcessor ip;
+
+	Spinnaker::ImagePtr imageconv = ip.Convert(image, Spinnaker::PixelFormat_BGR8);
 
 	cvmat.data = (uchar*)imageconv->GetData();
-	cv::imwrite(filename, cvmat);
-	//imageconv->Release();
+	// cv::imwrite(filename, cvmat);
 }
 
 void FlirFrame::save_image(const std::string filename)
 {
 	save_image_cv2(filename);
+	// save_image_spinnaker(filename);
 }
 
 Spinnaker::ImagePtr FlirFrame::get_image()

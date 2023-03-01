@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2022 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,61 +15,59 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_INTERFACEEVENT_H
-#define PGR_SPINNAKER_INTERFACEEVENT_H
+#ifndef FLIR_SPINNAKER_IMAGE_LIST_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_IMAGE_LIST_EVENT_HANDLER_H
 
-#include "Interface/IInterfaceEvent.h"
+#include "Interface/IImageListEventHandler.h"
 
 namespace Spinnaker
 {
     /**
-     * @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     *  @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
+
     /*@{*/
 
     /**
-     *  @defgroup InterfaceEvent_h InterfaceEvent Class
+     *  @defgroup ImageListEventHandler_h ImageListEventHandler Class
      */
+
     /*@{*/
 
     /**
-     * @brief A handler to device arrival and removal events on all interfaces.
+     * @brief A handler for capturing image list arrival events.
      */
 
-    class SPINNAKER_API InterfaceEvent : public IInterfaceEvent
+    class SPINNAKER_API ImageListEventHandler : public IImageListEventHandler
     {
       public:
         /**
-         * Default constructor.
+         * Default Constructor
          */
-        InterfaceEvent();
+        ImageListEventHandler();
 
         /**
-         * Virtual destructor.
+         * Virtual Destructor
          */
-        virtual ~InterfaceEvent();
-
-        /**
-         * Device arrival event callback.
-         */
-        virtual void OnDeviceArrival(uint64_t serialNumber) = 0;
-
-        /**
-         * Callback to the device removal event.
-         *
-         * @param serialNumber The serial number of the removed device
-         */
-        virtual void OnDeviceRemoval(uint64_t serialNumber) = 0;
+        virtual ~ImageListEventHandler();
 
       protected:
         /**
          * Assignment operator.
          */
-        InterfaceEvent& operator=(const InterfaceEvent&);
+        ImageListEventHandler& operator=(const ImageListEventHandler&);
+
+        /**
+         * Image list event callback
+         *
+         * @param image The ImageList object
+         */
+        virtual void OnImageListEvent(ImageList imageList) = 0;
     };
+
     /*@}*/
 
     /*@}*/
 } // namespace Spinnaker
 
-#endif // PGR_SPINNAKER_INTERFACEEVENT_H
+#endif // FLIR_SPINNAKER_IMAGE_LIST_EVENT_HANDLER_H

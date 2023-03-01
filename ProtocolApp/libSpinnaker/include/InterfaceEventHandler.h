@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,70 +15,63 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_DEVICEEVENT_H
-#define PGR_SPINNAKER_DEVICEEVENT_H
+#ifndef FLIR_SPINNAKER_INTERFACE_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_INTERFACE_EVENT_HANDLER_H
 
-#include "Interface/IDeviceEvent.h"
+#include "Interface/IInterfaceEventHandler.h"
 
 namespace Spinnaker
 {
     /**
-     *  @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     * @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
     /*@{*/
 
     /**
-     *  @defgroup DeviceEvent_h DeviceEvent Class
+     *  @defgroup InterfaceEventHandler_h InterfaceEventHandler Class
      */
     /*@{*/
 
     /**
-     * @brief A handler to device events.
+     * @brief A handler to device arrival and removal events on all interfaces.
      */
 
-    class SPINNAKER_API DeviceEvent : public IDeviceEvent
+    class SPINNAKER_API InterfaceEventHandler : public IInterfaceEventHandler
     {
       public:
         /**
          * Default constructor.
          */
-        DeviceEvent();
+        InterfaceEventHandler();
 
         /**
          * Virtual destructor.
          */
-        virtual ~DeviceEvent();
+        virtual ~InterfaceEventHandler();
 
         /**
-         * Device event callback.
-         *
-         * @param eventName The name of the event
+         * Device arrival event callback.
+         * 
+         * @param pCamera Reference tracked pointer to Camera object of the device attached to the system
          */
-        virtual void OnDeviceEvent(Spinnaker::GenICam::gcstring eventName) = 0;
+        virtual void OnDeviceArrival(CameraPtr pCamera) = 0;
 
         /**
-         * Get the ID of the device event.
+         * Callback to the device removal event.
          *
-         * @return The device event ID
+         * @param pCamera Reference tracked pointer to Camera object of the device removed from the system
          */
-        uint64_t GetDeviceEventId() const;
-
-        /**
-         * Get the name of the device event.
-         *
-         * @return The device event name
-         */
-        GenICam::gcstring GetDeviceEventName() const;
+        virtual void OnDeviceRemoval(CameraPtr pCamera) = 0;
 
       protected:
         /**
          * Assignment operator.
          */
-        DeviceEvent& operator=(const DeviceEvent&);
+        InterfaceEventHandler& operator=(const InterfaceEventHandler&);
     };
     /*@}*/
 
     /*@}*/
 } // namespace Spinnaker
 
-#endif // PGR_SPINNAKER_DEVICEEVENT_H
+#endif // FLIR_SPINNAKER_INTERFACE_EVENT_HANDLER_H

@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -120,6 +120,9 @@ namespace Spinnaker
              * Set the maximum file size (in megabytes) of a AVI/MP4 file. A new video file
              * is created automatically when file size limit is reached. Setting
              * a maximum size of 0 indicates no limit on file size.
+             *
+             * Note that this size serves only as a hint and can still be slightly exceeded
+             * in some cases after the video trailer is written.
              *
              * @param size The maximum video file size in MB.
              *

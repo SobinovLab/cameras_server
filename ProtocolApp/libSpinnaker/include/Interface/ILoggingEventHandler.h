@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,29 +15,29 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_ILOGGINGEVENT_H
-#define PGR_SPINNAKER_ILOGGINGEVENT_H
+#ifndef FLIR_SPINNAKER_ILOGGING_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_ILOGGING_EVENT_HANDLER_H
 
 #include "SpinnakerDefs.h"
 #include "SpinnakerPlatform.h"
-#include "Event.h"
+#include "EventHandler.h"
 #include "LoggingEventDataPtr.h"
 
 namespace Spinnaker
 {
     class LoggingEventDataPtr;
 
-    class ILoggingEvent : public virtual Event
+    class SPINNAKER_API ILoggingEventHandler : public virtual EventHandler
     {
       public:
-        virtual ~ILoggingEvent(){};
+        virtual ~ILoggingEventHandler(){};
         virtual void OnLogEvent(LoggingEventDataPtr eventPtr) = 0;
 
       protected:
-        ILoggingEvent(){};
-        ILoggingEvent(const ILoggingEvent&){};
-        ILoggingEvent& operator=(const ILoggingEvent&);
+        ILoggingEventHandler(){};
+        ILoggingEventHandler(const ILoggingEventHandler&){};
+        ILoggingEventHandler& operator=(const ILoggingEventHandler&);
     };
 } // namespace Spinnaker
 
-#endif /* PGR_SPINNAKER_ILOGGINGEVENT_H */
+#endif /* FLIR_SPINNAKER_ILOGGING_EVENT_HANDLER_H */

@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,53 +15,53 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef FLIR_SPINNAKER_INTERFACE_ARRIVAL_EVENT_H
-#define FLIR_SPINNAKER_INTERFACE_ARRIVAL_EVENT_H
+#ifndef FLIR_SPINNAKER_DEVICE_ARRIVAL_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_DEVICE_ARRIVAL_EVENT_HANDLER_H
 
-#include "Interface/IInterfaceArrivalEvent.h"
+#include "Interface/IDeviceArrivalEventHandler.h"
 
 namespace Spinnaker
 {
     /**
-     *  @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     *  @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
 
     /*@{*/
 
     /**
-     *  @defgroup InterfaceArrivalEvent_h InterfaceArrivalEvent Class
+     *  @defgroup DeviceArrivalEventHandler_h DeviceArrivalEventHandler Class
      */
 
     /*@{*/
 
     /**
-     * @brief An event handler for capturing the interface arrival event.
+     * @brief An event handler for capturing the device arrival event.
      */
-    class SPINNAKER_API InterfaceArrivalEvent : public IInterfaceArrivalEvent
+    class SPINNAKER_API DeviceArrivalEventHandler : public IDeviceArrivalEventHandler
     {
       public:
         /**
          * Default constructor.
          */
-        InterfaceArrivalEvent();
+        DeviceArrivalEventHandler();
 
         /**
          * Virtual destructor.
          */
-        virtual ~InterfaceArrivalEvent();
+        virtual ~DeviceArrivalEventHandler();
 
         /**
-         * Interface arrival event callback.
-         *
-         * @param interfaceID The ID of the interface that arrived
+         * Callback to the device arrival event.
+         * 
+         * @param pCamera Reference tracked CameraPtr object of the camera attached to the system
          */
-        virtual void OnInterfaceArrival(std::string interfaceID) = 0;
+        virtual void OnDeviceArrival(CameraPtr pCamera) = 0;
 
       protected:
         /**
          * Assignment operator.
          */
-        InterfaceArrivalEvent& operator=(const InterfaceArrivalEvent&);
+        DeviceArrivalEventHandler& operator=(const DeviceArrivalEventHandler&);
     };
 
     /*@}*/
@@ -69,4 +69,4 @@ namespace Spinnaker
     /*@}*/
 } // namespace Spinnaker
 
-#endif // FLIR_SPINNAKER_INTERFACE_ARRIVAL_EVENT_H
+#endif // FLIR_SPINNAKER_DEVICE_ARRIVAL_EVENT_HANDLER_H

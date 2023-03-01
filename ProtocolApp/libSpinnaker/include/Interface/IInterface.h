@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -21,7 +21,7 @@
 #include "SpinnakerPlatform.h"
 #include "SpinnakerDefs.h"
 #include "CameraList.h"
-#include "Event.h"
+#include "EventHandler.h"
 #include "TransportLayerInterface.h"
 
 namespace Spinnaker
@@ -48,8 +48,8 @@ namespace Spinnaker
         virtual CameraList GetCameras(bool updateCameras = true) const = 0;
         virtual bool UpdateCameras() = 0;
         virtual GenApi::INodeMap& GetTLNodeMap() const = 0;
-        virtual void RegisterEvent(Event& evtToRegister) = 0;
-        virtual void UnregisterEvent(Event& evtToUnregister) = 0;
+        virtual void RegisterEventHandler(EventHandler& evtHandlerToRegister) = 0;
+        virtual void UnregisterEventHandler(EventHandler& evtHandlerToUnregister) = 0;
         virtual bool IsInUse() const = 0;
         virtual void SendActionCommand(
             unsigned int deviceKey,
@@ -68,7 +68,7 @@ namespace Spinnaker
 
       protected:
         friend class InterfaceInternal;
-        friend class SystemImpl;
+        friend class ProducerImpl;
         struct InterfaceData; // Forward declaration
         InterfaceData* m_pInterfaceData;
 

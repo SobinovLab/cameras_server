@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -23,13 +23,13 @@
 #include "InterfaceList.h"
 #include "CameraList.h"
 #include "TransportLayerSystem.h"
-#include "LoggingEvent.h"
-#include "Event.h"
+#include "LoggingEventHandler.h"
+#include "EventHandler.h"
 
 namespace Spinnaker
 {
     // Forward declaration of implementation class
-    class LoggingEvent;
+    class LoggingEventHandler;
     /**
      * @defgroup SpinnakerClasses Spinnaker Classes
      */
@@ -51,16 +51,14 @@ namespace Spinnaker
 
         virtual void ReleaseInstance() = 0;
         virtual InterfaceList GetInterfaces(bool updateInterface = true) = 0;
+        virtual void UpdateInterfaceList() = 0;
         virtual CameraList GetCameras(bool updateInterfaces = true, bool updateCameras = true) = 0;
         virtual bool UpdateCameras(bool updateInterfaces = true) = 0;
-        virtual void UpdateInterfaceList() = 0;
-        virtual void RegisterEvent(Event& evtToRegister) = 0;
-        virtual void UnregisterEvent(Event& evtToUnregister) = 0;
-        virtual void RegisterInterfaceEvent(Event& evtToRegister, bool updateInterface = true) = 0;
-        virtual void UnregisterInterfaceEvent(Event& evtToUnregister) = 0;
-        virtual void RegisterLoggingEvent(LoggingEvent& handler) = 0;
-        virtual void UnregisterAllLoggingEvent() = 0;
-        virtual void UnregisterLoggingEvent(LoggingEvent& handler) = 0;
+        virtual void RegisterEventHandler(EventHandler& evtHandlerToRegister, bool updateInterface = false) = 0;
+        virtual void UnregisterEventHandler(EventHandler& evtHandlerToUnregister) = 0;
+        virtual void RegisterLoggingEventHandler(LoggingEventHandler& handler) = 0;
+        virtual void UnregisterAllLoggingEventHandlers() = 0;
+        virtual void UnregisterLoggingEventHandler(LoggingEventHandler& handler) = 0;
         virtual void SetLoggingEventPriorityLevel(SpinnakerLogLevel level) = 0;
         virtual SpinnakerLogLevel GetLoggingEventPriorityLevel() = 0;
         virtual bool IsInUse() = 0;

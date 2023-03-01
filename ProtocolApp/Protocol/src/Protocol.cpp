@@ -297,6 +297,7 @@ void Protocol::runTrial(const int trialNum)
 	sprintf(buf_c, "Recording and saving %.3f seconds took %.3f seconds.\n",
 		params.cs_recordingPeriod, (double) time_elapsed / 1e3);
 	OutputDebugString(buf_c);
+	logInfo(buf_c);
 }
 
 void Protocol::breakTrial()

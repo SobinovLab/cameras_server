@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,26 +15,25 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef PGR_SPINNAKER_IIMAGEEVENT_H
-#define PGR_SPINNAKER_IIMAGEEVENT_H
+#ifndef FLIR_SPINNAKER_IDEVICE_REMOVAL_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_IDEVICE_REMOVAL_EVENT_HANDLER_H
 
-#include "Event.h"
-#include "Spinnaker.h"
+#include "EventHandler.h"
 #include "SpinnakerPlatform.h"
 
 namespace Spinnaker
 {
-    class IImageEvent : public virtual Event
+    class SPINNAKER_API IDeviceRemovalEventHandler : public virtual EventHandler
     {
       public:
-        virtual ~IImageEvent(){};
-        virtual void OnImageEvent(ImagePtr image) = 0;
+        virtual ~IDeviceRemovalEventHandler(){};
+        virtual void OnDeviceRemoval(CameraPtr pCamera) = 0;
 
       protected:
-        IImageEvent(){};
-        IImageEvent(const IImageEvent&){};
-        IImageEvent& operator=(const IImageEvent&);
+        IDeviceRemovalEventHandler(){};
+        IDeviceRemovalEventHandler(const IDeviceRemovalEventHandler&){};
+        IDeviceRemovalEventHandler& operator=(const IDeviceRemovalEventHandler&);
     };
 } // namespace Spinnaker
 
-#endif /* PGR_SPINNAKER_IIMAGEEVENT_H */
+#endif /* FLIR_SPINNAKER_IDEVICE_REMOVAL_EVENT_HANDLER_H */

@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -15,54 +15,55 @@
 // THIS SOFTWARE OR ITS DERIVATIVES.
 //=============================================================================
 
-#ifndef FLIR_SPINNAKER_INTERFACE_REMOVAL_EVENT_H
-#define FLIR_SPINNAKER_INTERFACE_REMOVAL_EVENT_H
+#ifndef FLIR_SPINNAKER_INTERFACE_REMOVAL_EVENT_HANDLER_H
+#define FLIR_SPINNAKER_INTERFACE_REMOVAL_EVENT_HANDLER_H
 
-#include "Interface/IInterfaceRemovalEvent.h"
+#include "Interface/IInterfaceRemovalEventHandler.h"
 
 namespace Spinnaker
 {
     /**
-     * @defgroup SpinnakerEventClasses Spinnaker Event Classes
+     * @defgroup SpinnakerEventClasses Spinnaker EventHandler Classes
      */
 
     /*@{*/
 
     /**
-     *  @defgroup InterfaceRemovalEvent_h InterfaceRemovalEvent Class
+     *  @defgroup InterfaceRemovalEventHandler_h InterfaceRemovalEventHandler Class
      */
 
     /*@{*/
 
     /**
-     * @brief An event handler for capturing the interface removal event.
+     * @brief An event handler for capturing the interface removal event. Note that only GEV interface removals are
+     * currently handled.
      */
 
-    class SPINNAKER_API InterfaceRemovalEvent : public IInterfaceRemovalEvent
+    class SPINNAKER_API InterfaceRemovalEventHandler : public IInterfaceRemovalEventHandler
     {
       public:
         /**
          * Default Constructor
          */
-        InterfaceRemovalEvent();
+        InterfaceRemovalEventHandler();
 
         /**
          * Virtual Destructor
          */
-        virtual ~InterfaceRemovalEvent();
+        virtual ~InterfaceRemovalEventHandler();
 
         /**
-         * Interface removal event callback.
+         * Interface removal event callback. Note that only GEV interface removals are currently handled.
          *
-         * @param interfaceID The ID of the interface removed
+         * @param pInterface Reference tracked pointer to Interface object of the adapter removed from the system
          */
-        virtual void OnInterfaceRemoval(std::string interfaceID) = 0;
+        virtual void OnInterfaceRemoval(InterfacePtr pInterface) = 0;
 
       protected:
         /**
          * Assignment operator.
          */
-        InterfaceRemovalEvent& operator=(const InterfaceRemovalEvent&);
+        InterfaceRemovalEventHandler& operator=(const InterfaceRemovalEventHandler&);
     };
 
     /*@}*/
@@ -70,4 +71,4 @@ namespace Spinnaker
     /*@}*/
 } // namespace Spinnaker
 
-#endif // FLIR_SPINNAKER_INTERFACE_REMOVAL_EVENT_H
+#endif // FLIR_SPINNAKER_INTERFACE_REMOVAL_EVENT_HANDLER_H

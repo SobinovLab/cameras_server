@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -20,7 +20,6 @@
 
 #include "SpinnakerPlatform.h"
 #include "Types.h"
-
 #include "IPortRecorder.h"
 #include "PortNode.h"
 #include "PortReplay.h"
@@ -72,6 +71,21 @@ namespace Spinnaker
              * overload SetReference for Value
              */
             virtual void SetReference(IPort* pBase);
+
+            virtual void Replay(IPortWriteList* pPortRecorder, bool Invalidate = true)
+            {
+                return PortReplay::Replay(pPortRecorder, Invalidate);
+            }
+
+            virtual void Read(void* pBuffer, int64_t Address, int64_t Length)
+            {
+                return PortReplay::Read(pBuffer, Address, Length);
+            }
+
+            virtual void Write(const void* pBuffer, int64_t Address, int64_t Length)
+            {
+                return PortReplay::Write(pBuffer, Address, Length);
+            }
 
           private:
             void* m_pPortRecorder;

@@ -1,5 +1,5 @@
 //=============================================================================
-// Copyright (c) 2001-2019 FLIR Systems, Inc. All Rights Reserved.
+// Copyright (c) 2001-2021 FLIR Systems, Inc. All Rights Reserved.
 //
 // This software is the confidential and proprietary information of FLIR
 // Integrated Imaging Solutions, Inc. ("Confidential Information"). You
@@ -270,8 +270,12 @@ typedef double float64_t;
 #define GCBASE_API            __declspec(dllexport)
 #define GCBASE_RTTI_CLASS_API __declspec(dllexport)
 #else
-#define GCBASE_API            __declspec(dllimport)
+#ifndef GCBASE_API
+#define GCBASE_API __declspec(dllimport)
+#endif
+#ifndef GCBASE_RTTI_CLASS_API
 #define GCBASE_RTTI_CLASS_API __declspec(dllimport)
+#endif
 #endif
 #elif defined(__GNUC__)
 #ifdef GCBASE_EXPORTS
