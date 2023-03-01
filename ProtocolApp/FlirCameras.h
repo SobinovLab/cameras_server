@@ -16,7 +16,11 @@
 #include <string>
 #include <fstream>
 
+#include <opencv2/opencv.hpp>
+
 #include "Spinnaker.h"
+#include "SpinGenApi/SpinnakerGenApi.h"
+#include "SpinVideo.h"
 
 #include "Times.h"
 #include "Logger.h"
@@ -25,8 +29,10 @@
 
 #ifdef _DEBUG
 #pragma comment(lib, "Spinnakerd_v140.lib")
+#pragma comment(lib, "SpinVideod_v140.lib")
 #else
 #pragma comment(lib, "Spinnaker_v140.lib")
+#pragma comment(lib, "SpinVideo_v140.lib")
 #endif
 
 
@@ -48,7 +54,12 @@ public:
 
 	// save to file
 	// full filename
+	void save_image_spinnaker(const std::string filename);
+	void save_image_cv2(const std::string filename);
 	void save_image(const std::string filename);
+
+	// get for video
+	Spinnaker::ImagePtr get_image();
 
 	// call when done using
 	void release();
@@ -65,7 +76,7 @@ class FlirCamerasSavingBuffer
 {
 public:
 	// dn has to end with separator '/'
-	FlirCamerasSavingBuffer(const std::string cn, const std::string dn);
+	FlirCamerasSavingBuffer(const std::string cn, const std::string dn, const float framerate);
 	~FlirCamerasSavingBuffer();
 
 	void add(const FlirFrame& flirFrame);
@@ -81,6 +92,7 @@ private:
 
 	const std::string camera_name;
 	const std::string dirname;
+	const float framerate;
 	
 	void start();  // runs at creation
 

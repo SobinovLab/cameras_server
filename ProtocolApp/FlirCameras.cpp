@@ -700,7 +700,8 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 	vector< shared_ptr<FlirCamerasSavingBuffer>> saving_buffers;
 	for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++) {
 		saving_buffers.push_back(
-			make_shared<FlirCamerasSavingBuffer>(camera_names[camera_i], output_dirnames[camera_i]));
+			make_shared<FlirCamerasSavingBuffer>(
+				camera_names[camera_i], output_dirnames[camera_i], static_cast<float> (framerate)));
 	}
 
 	sprintf_s(buf, "Cameras starting continuous recording trial %s", trial_name.c_str());
@@ -1113,7 +1114,10 @@ void FlirCameras::set_pixelformat_rg8()
 
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
-		spkr_camera_list[i]->PixelFormat.SetValue(Spinnaker::PixelFormat_BayerRG8);
+		 spkr_camera_list[i]->PixelFormat.SetValue(Spinnaker::PixelFormat_BayerRG8);
+
+		 // opencv conversion
+		 // spkr_camera_list[i]->PixelFormat.SetValue(Spinnaker::PixelFormat_BGR8);
 	}
 
 	if (MY_DEBUG_VERBOSITY)
@@ -1259,7 +1263,7 @@ UINT64 FlirFrame::get_frame_id()
 	return image->GetFrameID();
 }
 
-void FlirFrame::save_image(const std::string filename)
+void FlirFrame::save_image_spinnaker(const std::string filename)
 {
 	Spinnaker::JPEGOption jpegoption;
 	// Could not see the difference between 100% JPEG and the default 75% in the optput images
@@ -1274,6 +1278,28 @@ void FlirFrame::save_image(const std::string filename)
 		string buf = "Image saving error. Image " + buf + " Error: " + me.what();
 		logError(buf.c_str());
 	}
+
+}
+
+void FlirFrame::save_image_cv2(const std::string filename)
+{
+	cv::Mat cvmat(image->GetHeight() + image->GetYPadding(), image->GetWidth() + image->GetXPadding(), CV_8UC3);
+
+	Spinnaker::ImagePtr imageconv = image->Convert(Spinnaker::PixelFormat_BGR8);
+
+	cvmat.data = (uchar*)imageconv->GetData();
+	cv::imwrite(filename, cvmat);
+	//imageconv->Release();
+}
+
+void FlirFrame::save_image(const std::string filename)
+{
+	save_image_cv2(filename);
+}
+
+Spinnaker::ImagePtr FlirFrame::get_image()
+{
+	return image;
 }
 
 void FlirFrame::release()
@@ -1290,8 +1316,8 @@ void FlirFrame::release()
 	}
 }
 
-FlirCamerasSavingBuffer::FlirCamerasSavingBuffer(std::string cn, std::string dn) :
-	camera_name(cn), dirname(dn)
+FlirCamerasSavingBuffer::FlirCamerasSavingBuffer(std::string cn, std::string dn, float fr) :
+	camera_name(cn), dirname(dn), framerate(fr)
 {
 	start();
 }
@@ -1313,7 +1339,11 @@ void FlirCamerasSavingBuffer::start()
 		return;
 	}
 
+	// IMAGES
 	looping_thread = new thread(&FlirCamerasSavingBuffer::saving_loop_images, this);
+
+	// VIDEOS
+	//looping_thread = new thread(&FlirCamerasSavingBuffer::saving_loop_videos, this);
 }
 
 void FlirCamerasSavingBuffer::stop_wait()
@@ -1342,6 +1372,7 @@ void FlirCamerasSavingBuffer::saving_loop_images()
 	ofstream fo(timestamps_filename);
 	fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
 
+	// buffers
 	string filename;
 	UINT64 time_start;
 	char buf_c[MY_CHARBUF_SIZE];
@@ -1357,9 +1388,10 @@ void FlirCamerasSavingBuffer::saving_loop_images()
 
 			// SAVE
 			filename = dirname + ff.image_filename(camera_name, time_start);
+
 			ff.save_image(filename);
 
-			// write to ofstream
+			// write to log
 			fo << ff.get_frame_id();
 			sprintf(buf_c, "%.3f", ff.get_time_stamp() / 1.E6);  // can get nanoseconds, but why?
 			fo << ", " << buf_c;
@@ -1372,6 +1404,78 @@ void FlirCamerasSavingBuffer::saving_loop_images()
 		else if (stop_request)
 			break;
 	}
+
+	// clear up residual
+	release_clear_queue();
+}
+
+void FlirCamerasSavingBuffer::saving_loop_videos()
+{
+	// timestamps file
+	string timestamps_filename = dirname + camera_name + ".csv";
+	ofstream fo(timestamps_filename);
+	fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
+
+	// video
+	string video_filename = dirname + camera_name;
+	Spinnaker::Video::SpinVideo video; 
+	video.SetMaximumFileSize(0);
+
+	//// Uncompressed AVI
+	//Spinnaker::Video::AVIOption option;
+
+	// MPEG
+	Spinnaker::Video::MJPGOption option; 
+	option.quality = 75;
+
+	//// H264
+	//Spinnaker::Video::H264Option option;
+	//option.bitrate = 50 * 1000 * 1000; 
+	//option.height = 1536;  // TODO hardcoded
+	//option.width = 2048;
+
+	// common options
+	option.frameRate = framerate; 
+
+	try {
+		video.Open(video_filename.c_str(), option);
+	}
+	catch (const Spinnaker::Exception& me) { 
+		string buf = string("Video opening error: ") + me.what();
+		logError(buf.c_str());
+	}
+
+	// buffers
+	UINT64 time_start;
+	char buf_c[MY_CHARBUF_SIZE];
+	bool first_frame = true;
+	while (!terminate) {
+		if (!q.empty()) {
+			FlirFrame ff(q.dequeue());
+
+			if (first_frame) {
+				first_frame = false;
+				time_start = ff.get_time_stamp();
+			}
+
+			// add to video
+			video.Append(ff.get_image());
+
+			// write to log
+			fo << ff.get_frame_id();
+			sprintf(buf_c, "%.3f", ff.get_time_stamp() / 1.E6);  // can get nanoseconds, but why?
+			fo << ", " << buf_c;
+			fo << ", " << ff.get_global_time_stamp();
+			fo << "\n";
+
+			// release data
+			ff.release();
+		}
+		else if (stop_request)
+			break;
+	}
+
+	video.Close();
 
 	// clear up residual
 	release_clear_queue();

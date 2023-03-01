@@ -250,6 +250,9 @@ int Protocol::launchTrial()
 // Assumes cameras are initialized - for parallel threading
 void Protocol::runTrial(const int trialNum)
 {
+	// time it
+	auto time_start = Times::getCurrentTime();
+
 	// lock
 	capturing = true;
 	enableStartRecordingButtons(false);
@@ -288,6 +291,12 @@ void Protocol::runTrial(const int trialNum)
 	enableParameterButtons(true);
 	updateParamsOnGui();  // updating trial #
 	capturing = false;
+
+	auto time_elapsed = Times::getElapsedMilliSecsSince(time_start);
+	char buf_c[2000];
+	sprintf(buf_c, "Recording and saving %.3f seconds took %.3f seconds.\n",
+		params.cs_recordingPeriod, (double) time_elapsed / 1e3);
+	OutputDebugString(buf_c);
 }
 
 void Protocol::breakTrial()
