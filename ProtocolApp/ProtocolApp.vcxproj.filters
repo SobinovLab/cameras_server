@@ -37,6 +37,12 @@
     <Filter Include="Source Files\utilities">
       <UniqueIdentifier>{3d5629ce-8436-4d4f-8a61-902eb20e8e71}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\cameras">
+      <UniqueIdentifier>{f13d6596-9939-49b8-9584-995c9d91dac1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\cameras">
+      <UniqueIdentifier>{3d5629ce-8436-4d4f-8a61-902eb20e8e71}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Resource.h">
@@ -60,8 +66,8 @@
     <ClInclude Include="targetver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="FlirCameras.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Cameras\FlirCameras.h">
+      <Filter>Header Files\cameras</Filter>
     </ClInclude>
     <ClInclude Include="CameraServer\CameraServer.h">
       <Filter>Header Files\CameraServer</Filter>
@@ -87,6 +93,12 @@
     <ClInclude Include="utilities\SharedQueue.h">
       <Filter>Header Files\utilities</Filter>
     </ClInclude>
+    <ClInclude Include="cameras\Frame.h">
+      <Filter>Header Files\cameras</Filter>
+    </ClInclude>
+    <ClInclude Include="cameras\FrameSavingBuffer.h">
+      <Filter>Header Files\cameras</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ProtocolApp.cpp">
@@ -104,8 +116,8 @@
     <ClCompile Include="stdafx.cpp">
       <Filter>Header Files</Filter>
     </ClCompile>
-    <ClCompile Include="FlirCameras.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="Cameras\FlirCameras.cpp">
+      <Filter>Source Files\cameras</Filter>
     </ClCompile>
     <ClCompile Include="CameraServer\cameras_messages.grpc.pb.cc">
       <Filter>Source Files\CameraServer</Filter>
@@ -127,6 +139,12 @@
     </ClCompile>
     <ClCompile Include="utilities\Directories.cpp">
       <Filter>Source Files\utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="cameras\Frame.cpp">
+      <Filter>Source Files\cameras</Filter>
+    </ClCompile>
+    <ClCompile Include="cameras\FrameSavingBuffer.cpp">
+      <Filter>Source Files\cameras</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

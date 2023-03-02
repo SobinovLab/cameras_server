@@ -73,7 +73,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;HMI_API_DYNAMIC;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>.\;.\Protocol\;.\utilities\;$(NIDAQ_HOME)\NI-DAQ\DAQmx ANSI C Dev\include;$(MCHP_HMI_API_PATH)\include;.\libSpinnaker\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Protocol\;.\cameras;.\utilities\;$(NIDAQ_HOME)\NI-DAQ\DAQmx ANSI C Dev\include;$(MCHP_HMI_API_PATH)\include;.\libSpinnaker\include</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>stdafx.h</ForcedIncludeFiles>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <WholeProgramOptimization>false</WholeProgramOptimization>
@@ -121,7 +121,7 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;HMI_API_DYNAMIC;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>.\;.\Protocol\;.\libSpinnaker\include;.\utilities\;.\CameraServer</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Protocol\;.\libSpinnaker\include;.\cameras;.\utilities\;.\CameraServer</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>stdafx.h</ForcedIncludeFiles>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <WholeProgramOptimization>false</WholeProgramOptimization>
@@ -164,7 +164,9 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
     <ClInclude Include="CameraServer\CameraServer.h" />
     <ClInclude Include="CameraServer\cameras_messages.grpc.pb.h" />
     <ClInclude Include="CameraServer\cameras_messages.pb.h" />
-    <ClInclude Include="FlirCameras.h" />
+    <ClInclude Include="cameras\FlirCameras.h" />
+    <ClInclude Include="cameras\Frame.h" />
+    <ClInclude Include="cameras\FrameSavingBuffer.h" />
     <ClInclude Include="ProtocolApp.h" />
     <ClInclude Include="ProtocolAppDlg.h" />
     <ClInclude Include="Protocol\Protocol.h" />
@@ -182,8 +184,10 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
     <ClCompile Include="CameraServer\CameraServer.cpp" />
     <ClCompile Include="CameraServer\cameras_messages.grpc.pb.cc" />
     <ClCompile Include="CameraServer\cameras_messages.pb.cc" />
+    <ClCompile Include="cameras\Frame.cpp" />
+    <ClCompile Include="cameras\FrameSavingBuffer.cpp" />
     <ClCompile Include="utilities\Directories.cpp" />
-    <ClCompile Include="FlirCameras.cpp" />
+    <ClCompile Include="cameras\FlirCameras.cpp" />
     <ClCompile Include="ProtocolApp.cpp" />
     <ClCompile Include="ProtocolAppDlg.cpp" />
     <ClCompile Include="Protocol\src\Protocol.cpp" />

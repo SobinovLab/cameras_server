@@ -697,15 +697,24 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 		output_dirnames.push_back(dirname);
 	}
 
-	vector< shared_ptr<FlirCamerasSavingBuffer>> saving_buffers;
+	vector< shared_ptr<FrameSavingBuffer>> saving_buffers;
 	for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++) {
 		saving_buffers.push_back(
-			make_shared<FlirCamerasSavingBuffer>(
-				camera_names[camera_i], output_dirnames[camera_i], static_cast<float> (framerate)));
+			make_shared<FrameSavingBuffer>(
+				camera_names[camera_i], output_dirnames[camera_i], static_cast<float> (framerate),
+				spkr_camera_list[camera_i]->Width.GetValue(),
+				spkr_camera_list[camera_i]->Height.GetValue()
+				));
 	}
 
 	sprintf_s(buf, "Cameras starting continuous recording trial %s", trial_name.c_str());
 	logInfo(buf);
+
+	// image transfer buffer
+	cv::Mat cvmat;
+	bool bFirstImage = true;
+	Spinnaker::ImageProcessor ip;
+	Spinnaker::ImagePtr conv_image;
 
 	// trigger
 	if (reference_cam_ind >= 0)
@@ -729,7 +738,25 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 			}
 
 			if (image.IsValid() && !image->IsIncomplete()) {
-				saving_buffers[camera_i]->add(FlirFrame(image, Times::getCurrentTimeInMilliSecs()));
+				if (bFirstImage) {
+					bFirstImage = false;
+					cvmat = cv::Mat(
+						image->GetHeight() + image->GetYPadding(), 
+						image->GetWidth() + image->GetXPadding(), CV_8UC3);
+				}
+
+				// convert
+				conv_image = ip.Convert(image, Spinnaker::PixelFormat_BGR8);
+				cvmat.data = (uchar*)conv_image->GetData();
+
+				// export
+				saving_buffers[camera_i]->add(
+					Frame(
+						cvmat.clone(), 
+						Times::getCurrentTimeInMilliSecs(), 
+						image->GetTimeStamp(), 
+						image->GetFrameID()));
+				image->Release();
 			}
 			else
 				image->Release();
@@ -1214,278 +1241,4 @@ int FlirCameras::set_capture_one_camera_settings(const unsigned int camnum, cons
 		logInfo("One camera recording settings set.");
 
 	return 0;
-}
-
-FlirFrame::FlirFrame(Spinnaker::ImagePtr im, const UINT64 gts) :
-	image(im), global_time_stamp(gts)
-{
-
-}
-
-FlirFrame::FlirFrame(const FlirFrame& ff) :
-	image(ff.image), global_time_stamp(ff.global_time_stamp)
-{
-}
-
-FlirFrame::~FlirFrame()
-{
-
-}
-
-std::string FlirFrame::image_filename(const std::string camera_name, const UINT64 time_start, const std::string ext)
-{
-	char buf[MY_CHARBUF_SIZE];
-	sprintf(buf, "%s_%.4f_image%llu%s", 
-		camera_name.c_str(), 
-		(image->GetTimeStamp() - time_start) / 1.E6, 
-		image->GetFrameID(), 
-		ext.c_str());
-	return buf;
-}
-
-UINT64 FlirFrame::get_time_stamp()
-{
-	return image->GetTimeStamp();
-}
-
-UINT64 FlirFrame::get_time_stamp_from(const UINT64 time_stamp)
-{
-	return image->GetTimeStamp() - time_stamp;
-}
-
-UINT64 FlirFrame::get_global_time_stamp()
-{
-	return global_time_stamp;
-}
-
-UINT64 FlirFrame::get_frame_id()
-{
-	return image->GetFrameID();
-}
-
-void FlirFrame::save_image_spinnaker(const std::string filename)
-{
-	Spinnaker::JPEGOption jpegoption;
-	// Could not see the difference between 100% JPEG and the default 75% in the optput images
-	//jpegoption.quality = 100;
-
-	try
-	{
-		image->Save(filename.c_str(), jpegoption);
-	}
-	catch (const Spinnaker::Exception& me)
-	{
-		string buf = "Image saving error. Image " + buf + " Error: " + me.what();
-		logError(buf.c_str());
-	}
-
-}
-
-void FlirFrame::save_image_cv2(const std::string filename)
-{
-	cv::Mat cvmat(image->GetHeight() + image->GetYPadding(), image->GetWidth() + image->GetXPadding(), CV_8UC3);
-
-	Spinnaker::ImageProcessor ip;
-
-	Spinnaker::ImagePtr imageconv = ip.Convert(image, Spinnaker::PixelFormat_BGR8);
-
-	cvmat.data = (uchar*)imageconv->GetData();
-	// cv::imwrite(filename, cvmat);
-}
-
-void FlirFrame::save_image(const std::string filename)
-{
-	save_image_cv2(filename);
-	// save_image_spinnaker(filename);
-}
-
-Spinnaker::ImagePtr FlirFrame::get_image()
-{
-	return image;
-}
-
-void FlirFrame::release()
-{
-	// if the camera was reset, the image buffer is wiped
-	try
-	{
-		image->Release();
-	}
-	catch (const Spinnaker::Exception& me)
-	{
-		string buf = "Image releasing error. Image " + buf + " Error: " + me.what();
-		logError(buf.c_str());
-	}
-}
-
-FlirCamerasSavingBuffer::FlirCamerasSavingBuffer(std::string cn, std::string dn, float fr) :
-	camera_name(cn), dirname(dn), framerate(fr)
-{
-	start();
-}
-
-FlirCamerasSavingBuffer::~FlirCamerasSavingBuffer()
-{
-	stop_terminate();
-}
-
-void FlirCamerasSavingBuffer::add(const FlirFrame& flirFrame)
-{
-	q.enqueue(flirFrame);
-}
-
-void FlirCamerasSavingBuffer::start()
-{
-	if (looping_thread) {
-		logError("Cannot start camera saving buffer. Terminate first.");
-		return;
-	}
-
-	// IMAGES
-	looping_thread = new thread(&FlirCamerasSavingBuffer::saving_loop_images, this);
-
-	// VIDEOS
-	//looping_thread = new thread(&FlirCamerasSavingBuffer::saving_loop_videos, this);
-}
-
-void FlirCamerasSavingBuffer::stop_wait()
-{
-	if (!looping_thread)
-		return;
-
-	looping_thread->join();
-	looping_thread = nullptr;
-}
-
-void FlirCamerasSavingBuffer::stop_terminate()
-{
-	if (!looping_thread)
-		return;
-
-	terminate = true;
-	looping_thread->join();
-	looping_thread = nullptr;
-}
-
-void FlirCamerasSavingBuffer::saving_loop_images()
-{
-	// timestamps file
-	string timestamps_filename = dirname + camera_name + ".csv";
-	ofstream fo(timestamps_filename);
-	fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
-
-	// buffers
-	string filename;
-	UINT64 time_start;
-	char buf_c[MY_CHARBUF_SIZE];
-	bool first_frame = true;
-	while (!terminate) {
-		if (!q.empty()) {
-			FlirFrame ff(q.dequeue());
-
-			if (first_frame) {
-				first_frame = false;
-				time_start = ff.get_time_stamp();
-			}
-
-			// SAVE
-			filename = dirname + ff.image_filename(camera_name, time_start);
-
-			ff.save_image(filename);
-
-			// write to log
-			fo << ff.get_frame_id();
-			sprintf(buf_c, "%.3f", ff.get_time_stamp() / 1.E6);  // can get nanoseconds, but why?
-			fo << ", " << buf_c;
-			fo << ", " << ff.get_global_time_stamp();
-			fo << "\n";
-
-			// release data
-			ff.release();
-		}
-		else if (stop_request)
-			break;
-	}
-
-	// clear up residual
-	release_clear_queue();
-}
-
-void FlirCamerasSavingBuffer::saving_loop_videos()
-{
-	// timestamps file
-	string timestamps_filename = dirname + camera_name + ".csv";
-	ofstream fo(timestamps_filename);
-	fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
-
-	// video
-	string video_filename = dirname + camera_name;
-	Spinnaker::Video::SpinVideo video; 
-	video.SetMaximumFileSize(0);
-
-	//// Uncompressed AVI
-	//Spinnaker::Video::AVIOption option;
-
-	// MPEG
-	Spinnaker::Video::MJPGOption option; 
-	option.quality = 75;
-
-	//// H264
-	//Spinnaker::Video::H264Option option;
-	//option.bitrate = 50 * 1000 * 1000; 
-	//option.height = 1536;  // TODO hardcoded
-	//option.width = 2048;
-
-	// common options
-	option.frameRate = framerate; 
-
-	try {
-		video.Open(video_filename.c_str(), option);
-	}
-	catch (const Spinnaker::Exception& me) { 
-		string buf = string("Video opening error: ") + me.what();
-		logError(buf.c_str());
-	}
-
-	// buffers
-	UINT64 time_start;
-	char buf_c[MY_CHARBUF_SIZE];
-	bool first_frame = true;
-	while (!terminate) {
-		if (!q.empty()) {
-			FlirFrame ff(q.dequeue());
-
-			if (first_frame) {
-				first_frame = false;
-				time_start = ff.get_time_stamp();
-			}
-
-			// add to video
-			video.Append(ff.get_image());
-
-			// write to log
-			fo << ff.get_frame_id();
-			sprintf(buf_c, "%.3f", ff.get_time_stamp() / 1.E6);  // can get nanoseconds, but why?
-			fo << ", " << buf_c;
-			fo << ", " << ff.get_global_time_stamp();
-			fo << "\n";
-
-			// release data
-			ff.release();
-		}
-		else if (stop_request)
-			break;
-	}
-
-	video.Close();
-
-	// clear up residual
-	release_clear_queue();
-}
-
-void FlirCamerasSavingBuffer::release_clear_queue()
-{
-	while (!q.empty()) {
-		q.dequeue().release();
-	}
 }
