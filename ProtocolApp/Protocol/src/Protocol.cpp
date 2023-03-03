@@ -279,7 +279,8 @@ void Protocol::runTrial(const int trialNum)
 
 	enableStopRecordingButtons(true);
 	//_cameras.synced_capture_async(numframes, params.cs_framerate, trial_name, true);
-	_cameras.synced_capture_bq(numframes, params.cs_framerate, trial_name, true);
+	//_cameras.synced_capture_bq(numframes, params.cs_framerate, trial_name, true);
+	_cameras.synced_capture_bq_cp(params.cs_recordingPeriod, params.cs_framerate, trial_name);
 
 	// log
 	log_finishedRecording = Times::getCurrentTimeInMilliSecs();

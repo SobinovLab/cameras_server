@@ -6,6 +6,9 @@
 #define MY_CHARBUF_SIZE 1000
 
 using namespace std;
+using namespace Spinnaker; 
+using namespace Spinnaker::GenApi; 
+using namespace Spinnaker::GenICam;
 
 
 FlirCameras::FlirCameras()
@@ -671,7 +674,7 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 		return;
 	}
 
-	logInfo("Starting continuous synced capture");
+	logInfo("Starting continuous synced capture using buffered capture queue.");
 
 	// atomic state variables
 	_stop_continuous_capture.store(false);
@@ -716,6 +719,7 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 	Spinnaker::ImageProcessor ip;
 	Spinnaker::ImagePtr conv_image;
 
+	bool image_acquired;
 	// trigger
 	if (reference_cam_ind >= 0)
 		spkr_camera_list[reference_cam_ind]->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
@@ -727,9 +731,11 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 		}
 		for (unsigned int camera_i = 0; camera_i < camera_list_size; camera_i++)
 		{
+			image_acquired = false;
 			try
 			{
 				image = spkr_camera_list[camera_i]->GetNextImage(bnigt);
+				image_acquired = true;
 			}
 			catch (const Spinnaker::Exception& me)
 			{
@@ -737,7 +743,7 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 				continue;
 			}
 
-			if (image.IsValid() && !image->IsIncomplete()) {
+			if (image_acquired && image.IsValid() && !image->IsIncomplete()) {
 				if (bFirstImage) {
 					bFirstImage = false;
 					cvmat = cv::Mat(
@@ -789,6 +795,130 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 void FlirCameras::synced_capture_bq(const double framerate, const std::string trial_name, const bool make_csv)
 {
 	synced_capture_bq(ULLONG_MAX, framerate, trial_name, make_csv);
+}
+
+void FlirCameras::synced_capture_bq_cp_thread(
+	Spinnaker::CameraPtr pCam, const std::string camera_name, const std::string output_dirname,
+	const double framerate, const UINT64 bnigt)
+{
+	Spinnaker::ImagePtr image;
+	FrameSavingBuffer fsb(
+		camera_name, output_dirname, static_cast<float> (framerate),
+		pCam->Width.GetValue(),
+		pCam->Height.GetValue()
+	);
+
+	// image transfer buffer
+	cv::Mat cvmat;
+	bool bFirstImage = true;
+	Spinnaker::ImageProcessor ip;
+	Spinnaker::ImagePtr conv_image;
+
+	while (!_stop_continuous_capture)
+	{
+
+		try
+		{
+			image = pCam->GetNextImage(bnigt);
+		}
+		catch (const Spinnaker::Exception& me)
+		{
+			logError(me.what());
+			continue;
+		}
+
+		if (image.IsValid() && !image->IsIncomplete()) {
+			if (bFirstImage) {
+				bFirstImage = false;
+				cvmat = cv::Mat(
+					image->GetHeight() + image->GetYPadding(),
+					image->GetWidth() + image->GetXPadding(), CV_8UC3);
+			}
+
+			// convert
+			conv_image = ip.Convert(image, Spinnaker::PixelFormat_BGR8);
+			cvmat.data = (uchar*)conv_image->GetData();
+
+			// export
+			fsb.add(Frame(
+				cvmat.clone(),
+				Times::getCurrentTimeInMilliSecs(),
+				image->GetTimeStamp(),
+				image->GetFrameID()));
+		}
+
+		// release
+		image->Release();
+	}
+	fsb.stop_request = true;
+	fsb.stop_wait();
+}
+
+void FlirCameras::synced_capture_bq_cp(const double period, const double framerate, const std::string trial_name)
+{
+	if (!isInitialized()) {
+		logError("Cameras not initialized, cannot capture.");
+		return;
+	}
+
+	logInfo("Starting continuous synced capture using buffered capture queue for each camera.");
+
+	// atomic state variables
+	_stop_continuous_capture.store(false);
+	_imagesDoneSaving.store(false);
+
+	// local variables
+	char buf[MY_CHARBUF_SIZE];
+	unsigned int camera_list_size = spkr_camera_list.GetSize();
+	UINT64 bnigt = estimate_best_next_image_grab_timeout(framerate);
+
+	// make dirs for output
+	vector<string> output_dirnames;
+	for (size_t camera_i = 0; camera_i < camera_list_size; camera_i++) {
+		vector<string> nested_dirnames = _trialCameraDirectoryOrder(base_directory, camera_names[camera_i], trial_name);
+		string dirname = Directories::nestedDirnamesToString(nested_dirnames);
+		if (Directories::createDirectory(nested_dirnames, false) < 0) {
+			// could not make the directory
+			string reply = "Could not make directory " + dirname + ". Aborting capture.";
+			logError(reply.c_str());
+			return;
+		}
+		output_dirnames.push_back(dirname);
+	}
+
+	// start threads
+	vector<thread*> camera_threads;
+	for (size_t camera_i = 0; camera_i < camera_list_size; camera_i++) {
+		camera_threads.push_back(new thread(
+			&FlirCameras::synced_capture_bq_cp_thread,
+			this,
+			spkr_camera_list[camera_i],
+			camera_names[camera_i],
+			output_dirnames[camera_i],
+			framerate, bnigt
+		));
+	}
+
+	auto startTime = Times::getCurrentTime();
+	// trigger
+	if (reference_cam_ind >= 0)
+		spkr_camera_list[reference_cam_ind]->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
+	while (!Times::isTimeout(startTime, period))
+	{
+		if (_stop_continuous_capture)
+			break;
+		Sleep(5);
+	}
+	_stop_continuous_capture = true;
+	for (auto ct : camera_threads) {
+		ct->join();
+		delete ct;
+	}
+
+	// has to be afterwards because otherwise releases the buffer
+	_stop_acquisition_all_cameras();
+
+	_imagesDoneSaving.store(true);
 }
 
 void FlirCameras::capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate,
@@ -1151,6 +1281,51 @@ void FlirCameras::set_pixelformat_rg8()
 		logInfo("Pixel format set.");
 }
 
+void FlirCameras::set_performance_parameters()
+{
+	if (!isInitialized()) {
+		logError("Cameras not initialized, cannot set performance parameters.");
+		return;
+	}
+
+	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
+	{
+		Spinnaker::CameraPtr pCam = spkr_camera_list[i];
+
+		// Device Link Throughput Limit setting
+		CIntegerPtr ptrDeviceLinkThroughputLimit = pCam->GetNodeMap().GetNode("DeviceLinkThroughputLimit");
+		if (IsWritable(ptrDeviceLinkThroughputLimit))
+		{
+			// Set throughput close to the maximum limit 125000000  <- outdated example
+			const int64_t deviceLinkThroughputLimit = 499000000;  // check on PC
+			ptrDeviceLinkThroughputLimit->SetValue(deviceLinkThroughputLimit);
+		}
+
+		// Packet size, Packet delay setting
+		CIntegerPtr ptrPacketSize = pCam->GetNodeMap().GetNode("GevSCPSPacketSize");
+		if (IsWritable(ptrPacketSize))
+		{
+			// Set packet size to maximum value
+			const int64_t packetSize = 9000;
+			ptrPacketSize->SetValue(packetSize);
+		}
+
+		//CIntegerPtr ptrPacketDelay = pCam->GetNodeMap().GetNode("GevSCPD");
+		//if (!IsWritable(ptrPacketDelay))
+		//{
+		//	// Set packet delay 9000 by using formula packet delay x 8
+		//	// for BFS only, there is 8 bit internal tick
+		//	// for Gen 2 cameras , just use packet delay 9000
+		//	const int64_t packetDelay = 9000;
+		//	ptrPacketDelay->SetValue(packetDelay);
+		//}
+
+	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Performance parameters set.");
+}
+
 void FlirCameras::set_default_settings()
 {
 	this->set_framerate(30.0);
@@ -1159,6 +1334,8 @@ void FlirCameras::set_default_settings()
 	this->set_trigger_mode_off();
 	this->set_acquisition_mode_continuous();
 	this->set_pixelformat_rg8();
+	// doesn't do much
+	//this->set_performance_parameters();
 }
 /// <summary>
 /// Common settings for recording synchronized images from multiple cameras.

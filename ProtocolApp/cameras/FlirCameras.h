@@ -16,8 +16,8 @@
 #include <string>
 #include <fstream>
 
-
 #include "Spinnaker.h"
+#include "SpinGenApi/SpinnakerGenApi.h"
 
 #include "Times.h"
 #include "Logger.h"
@@ -94,6 +94,14 @@ class FlirCameras
 		void synced_capture_bq(const double framerate, const std::string trial_name = "",
 			const bool make_csv = false);
 
+		// one thread
+		void synced_capture_bq_cp_thread(
+			Spinnaker::CameraPtr pCam, const std::string camera_name, const std::string output_dirname,
+			const double framerate, const UINT64 bnigt);
+		// buffered queue capture parallel bw cameras
+		void synced_capture_bq_cp(const double period, const double framerate,
+			const std::string trial_name = "");
+
 		void capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate, 
 			const std::string trial_name, const bool make_csv = false);
 		void capture_one_camera(const unsigned int camnum, const unsigned int numimages, const double framerate, const bool make_csv = false);
@@ -128,6 +136,8 @@ class FlirCameras
 		void set_acquisition_mode_multiframe(const int numimages);
 
 		void set_pixelformat_rg8();
+
+		void set_performance_parameters();
 	private:
 		std::atomic<bool> _bIsInitialized = false;
 		// control variables set through functions
