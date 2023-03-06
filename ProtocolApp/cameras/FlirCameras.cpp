@@ -189,7 +189,7 @@ void FlirCameras::_init_all_cameras()
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++) {
 		if (!spkr_camera_list[i]->IsInitialized()) {
 			spkr_camera_list[i]->Init();
-			buf = "Camera " + spkr_camera_list[i]->GetUniqueID() + " initialized.";
+			buf = "Camera " + spkr_camera_list[i]->DeviceSerialNumber.GetValue() + " initialized.";
 			logInfo(buf.c_str());
 		}
 	}
@@ -211,7 +211,7 @@ void FlirCameras::_stop_acquisition_all_cameras()
 			try
 			{
 				spkr_camera_list[i]->EndAcquisition();
-				buf = "Camera " + spkr_camera_list[i]->GetUniqueID() + " stopped acquisition.";
+				buf = "Camera " + spkr_camera_list[i]->DeviceSerialNumber.GetValue() + " stopped acquisition.";
 				logInfo(buf.c_str());
 			}
 			catch (const Spinnaker::Exception& me)
@@ -312,26 +312,21 @@ int FlirCameras::set_reference_camera(const std::string serial)
 		return -1;
 	}
 
-	Spinnaker::CameraPtr c;
-	c = spkr_camera_list.GetBySerial(serial);
+	reference_cam_ind = -1;
+	reference_cam_serial = "";
 
-	if (!c.IsValid()) {
+	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++) {
+		if (serial == spkr_camera_list[i]->DeviceSerialNumber.GetValue().c_str()) {
+			reference_cam_serial = serial;
+			reference_cam_ind = i;
+			break;
+		}
+	}
+
+	if (reference_cam_ind < 0) {
 		logInfo("Reference camera set to None.");
-		reference_cam_ind = -1;
-		reference_cam_serial = "";
 	}
 	else {
-		reference_cam_serial = serial;
-
-		for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
-		{
-			if (serial == spkr_camera_list[i]->GetUniqueID().c_str())
-			{
-				reference_cam_ind = i;
-				break;
-			}
-		}
-
 		logInfo("Reference camera set.");
 	}
 
@@ -366,7 +361,7 @@ int FlirCameras::set_reference_camera_by_index(const int ind)
 		reference_cam_serial = "";
 	}
 	else {
-		reference_cam_serial = string(spkr_camera_list[ind]->GetUniqueID().c_str());
+		reference_cam_serial = string(spkr_camera_list[ind]->DeviceSerialNumber.GetValue().c_str());
 		reference_cam_ind = ind;
 	}
 
