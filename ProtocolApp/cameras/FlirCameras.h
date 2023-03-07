@@ -40,6 +40,7 @@ class FlirCameras
 
 		// data
 		std::vector<std::string> camera_names;
+		std::vector<std::string> camera_serials;
 
 		// init deinit
 		FlirCameras();

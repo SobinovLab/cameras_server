@@ -394,12 +394,14 @@ unsigned int FlirCameras::get_number_of_cameras()
 void FlirCameras::_set_camera_names()
 {
 	camera_names.clear();
+	camera_serials.clear();
 	string buf;
 
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
 		buf = "cam" + spkr_camera_list[i]->DeviceSerialNumber.GetValue();
 		camera_names.push_back(buf);
+		camera_serials.push_back(string(spkr_camera_list[i]->DeviceSerialNumber.GetValue()));
 	}
 }
 

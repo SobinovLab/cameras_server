@@ -403,7 +403,13 @@ void Protocol::addLineToCsvLog()
 	vector<string> nested_dirnames = processWorkingDirectory();
 	Directories::createDirectory(nested_dirnames);
 	_cameras.base_directory = Directories::nestedDirnamesToString(nested_dirnames);
-	string filename = Directories::nestedDirnamesToString(nested_dirnames) + "/trial_log.csv";
+
+	//string filename = Directories::nestedDirnamesToString(nested_dirnames) + "/trial_log.csv";
+	// BETTER filename from multiple PCs
+	string filename = Directories::nestedDirnamesToString(nested_dirnames) + "/trial_log";
+	for (string& cs : _cameras.camera_serials)
+		filename += "_" + cs;
+	filename += ".csv";
 
 	std::ofstream trialLogCsv;
 	if (experimental::filesystem::exists(filename)) {
