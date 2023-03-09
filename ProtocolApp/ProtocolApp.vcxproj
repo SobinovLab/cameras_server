@@ -202,6 +202,7 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
   </ItemGroup>
   <ItemGroup>
     <None Include="configuration\config.ini" />
+    <None Include="configuration\protocol_parameters.json" />
     <None Include="res\ProtocolApp.rc2" />
   </ItemGroup>
   <ItemGroup>

@@ -159,6 +159,7 @@
     <None Include="configuration\config.ini">
       <Filter>Configuration</Filter>
     </None>
+    <None Include="configuration\protocol_parameters.json" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\ProtocolApp.ico">

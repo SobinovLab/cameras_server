@@ -19,6 +19,8 @@
 #include "Spinnaker.h"
 #include "SpinGenApi/SpinnakerGenApi.h"
 
+#include <nlohmann/json.hpp>
+
 #include "Times.h"
 #include "Logger.h"
 #include "Directories.h"
@@ -46,7 +48,7 @@ class FlirCameras
 		FlirCameras();
 		~FlirCameras();
 
-		int init();
+		int init(std::string config_dir);
 		void release();
 		bool isInitialized();
 		bool areImagesDoneSaving();
@@ -124,10 +126,12 @@ class FlirCameras
 		void set_exposure_auto_continuous();
 		void set_exposure_time(const double time);
 		int set_exposure(const std::string exposure);
+		int set_exposure_single_camera(const std::string exposure, size_t i_cam);
 
 		void set_gain_auto();
 		void set_gain(const double gain);
 		int set_gain(const std::string gain);
+		int set_gain_single_camera(const std::string gain, size_t i_cam);
 
 		void set_trigger_mode_on();
 		void set_trigger_mode_off();
@@ -144,6 +148,11 @@ class FlirCameras
 		// control variables set through functions
 		std::atomic<bool> _stop_continuous_capture = false;
 		std::atomic<bool> _imagesDoneSaving = true;
+
+		// individual camera configs from the files
+		void readConfigDir(std::string config_dir);
+		std::vector<bool> _camera_gain_configured;
+		std::vector<bool> _camera_exposure_configured;
 
 		// Spinnaker controls
 		Spinnaker::SystemPtr spkr_system;

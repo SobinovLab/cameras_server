@@ -13,34 +13,55 @@
 #include <fstream>
 #include <sstream>
 
+#include <nlohmann/json.hpp>
+
+#include "Logger.h"
+
+
+typedef struct ProtocolParametersPreset_
+{
+	std::string name;
+	std::string outputFolder;
+	std::string ip;
+} ProtocolParametersPreset;
+
 
 class ProtocolParameters
 {
-	public:
-		ProtocolParameters();
-		ProtocolParameters(const ProtocolParameters & protocolParams);
-		virtual ~ProtocolParameters();
-		/**
-		*   Protocol Parameters
-		*/
-		CString exposure;  //microseconds
-		CString gain;
+private:
+	// default json file that populates ProtocolParameters
+	std::string default_protocol_parameters_json = "./configuration/protocol_parameters.json";
 
-		CString outputFolder;
+public:
+	ProtocolParameters();
 
-		// server configuration
-		CString cs_serverIp;
-		long cs_port;
-		double cs_framerate;
-		double cs_recordingPeriod;
+	int load_json();
+	int load_json(std::string filename);
 
-		int trialNum;
+	virtual ~ProtocolParameters();
+	/**
+	*   Protocol Parameters
+	*/
+	// default camera modes
+	double cs_framerate = 50;
+	double cs_recordingPeriod = 10;
+	// as string to allow "auto", etc
+	CString exposure = "2500";  //microseconds
+	CString gain = "20";
 
-		std::vector<CString> cs_presets;
-		std::vector<std::string> cs_preset_IPs;
+	CString outputFolder = "./data/";
 
-		virtual void init();
+	// server configuration
+	CString cs_serverIp = "localhost";
+	long cs_port = 63874;
 
-	private:
+	std::string camera_configs_dir = "./configuration/";
+
+	int trialNum = 0;
+
+	std::vector<ProtocolParametersPreset> presets;
+
+	virtual void init();
+
 
 };

@@ -21,7 +21,7 @@ int Protocol::initCameras()
 	}
 
 	// init cameras
-	if (_cameras.init() < 0)
+	if (_cameras.init(params.camera_configs_dir) < 0)
 		return -1;
 
 	if (_cameras.get_number_of_cameras() < 1) {

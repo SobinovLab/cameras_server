@@ -135,20 +135,20 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	m_protocol.cameraLstCtrl = &m_cameraLstCtrl;
 
 	//////// Fill the server presets and set a default
-	for (size_t i = 0; i < m_protocol.params.cs_presets.size(); i++)
-		m_serverPresetCtrl.AddString(m_protocol.params.cs_presets[i]);
+	for (auto& preset : m_protocol.params.presets)
+		m_serverPresetCtrl.AddString(preset.name.c_str());
 	// corrected Bin Li's search
 	bool presentIP;
-	for (int i = 0; i < m_protocol.params.cs_preset_IPs.size(); i++)
+	for (auto& preset : m_protocol.params.presets)
 	{
-		presentIP = MatchIP::matchIP(m_protocol.params.cs_preset_IPs[i]);
+		presentIP = MatchIP::matchIP(preset.ip);
 		if (presentIP) { // the list is sorted
-			m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, m_protocol.params.cs_presets[i]));
+			m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, preset.name.c_str()));
 			break;
 		}
 	}
-	if (!presentIP)
-		m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, m_protocol.params.cs_presets[0]));
+	if (!presentIP && !m_protocol.params.presets.empty())
+		m_serverPresetCtrl.SetCurSel(m_serverPresetCtrl.FindStringExact(0, m_protocol.params.presets[0].name.c_str()));
 
 	OnServerPresetSelectionChanged();
 
@@ -390,32 +390,18 @@ void CProtocolAppDlg::OnServerPresetSelectionChanged()
 	CString selectedText;
 	m_serverPresetCtrl.GetLBText(m_serverPresetCtrl.GetCurSel(), selectedText);
 
-	//if (selectedText == _T("PC1 (local)")) {
-	//	m_protocol.params.outputFolder = "D:/camera_data/";
-	//	m_protocol.params.cs_serverIp = "localhost";
-	//	m_protocol.params.cs_port = 63874;
-	//}
-	//else 
-	if (selectedText == _T("PC2")) {
-		m_protocol.params.outputFolder = "D:/camera_data/";
-		m_protocol.params.cs_serverIp = "205.208.87.108";
-		m_protocol.params.cs_port = 63874;
+	bool found = false;
+	for (auto& preset : m_protocol.params.presets) {
+		if (selectedText == preset.name.c_str()) {
+			found = true;
+			m_protocol.params.outputFolder = preset.outputFolder.c_str();
+			m_protocol.params.cs_serverIp = preset.ip.c_str();
+			break;
+		}
 	}
-	else if (selectedText == _T("PC3")) {
-		m_protocol.params.outputFolder = "D:/camera_data/";
-		m_protocol.params.cs_serverIp = "205.208.63.128";
-		m_protocol.params.cs_port = 63874;
-	}
-	else if (selectedText == _T("Anton")) {
-		m_protocol.params.outputFolder = "E:/camera_data/";
-		m_protocol.params.cs_serverIp = "localhost";
-		m_protocol.params.cs_port = 63874;
-		m_protocol.params.cs_framerate = 20;
-		m_protocol.params.cs_recordingPeriod = 5;
-	}
-	else {
+
+	if (!found)
 		AfxMessageBox(_T("Unimplemented preset was selected."));
-	}
 
 	UpdateData(FromVariablesToControls);
 }

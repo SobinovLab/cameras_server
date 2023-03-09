@@ -1,0 +1,32 @@
+{
+  "exposure": "2500",
+  "gain": "20",
+  "outputFolder": "./data/",
+  "ip": "localhost",
+  "port": 63874,
+  "framerate": 50,
+  "recordingPeriod": 10,
+  "camera_configs_dir":  "./configuration/",
+  "presets": {
+    "PC2": {
+      "ip": "205.208.87.108",
+      "outputFolder": "D:/camera_data/"
+    },
+    "PC3": {
+      "ip": "205.208.63.128",
+      "outputFolder": "D:/camera_data/"
+    },
+    "Anton": {
+      "ip": "localhost",
+      "outputFolder": "E:/camera_data/"
+    },
+    "Cameras1": {
+      "ip": "205.208.87.108",
+      "outputFolder": "E:/camera_data/"
+    },
+    "Cameras2": {
+      "ip": "205.208.63.128",
+      "outputFolder": "E:/camera_data/"
+    }
+  }
+}

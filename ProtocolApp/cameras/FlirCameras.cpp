@@ -9,6 +9,7 @@ using namespace std;
 using namespace Spinnaker; 
 using namespace Spinnaker::GenApi; 
 using namespace Spinnaker::GenICam;
+using json = nlohmann::json;
 
 
 FlirCameras::FlirCameras()
@@ -251,7 +252,7 @@ UINT64 FlirCameras::estimate_best_next_image_grab_timeout(const double framerate
 	return bnigt;
 }
 
-int FlirCameras::init()
+int FlirCameras::init(string config_dir)
 {
 	spkr_system = Spinnaker::System::GetInstance();
 	spkr_camera_list = spkr_system->GetCameras();
@@ -262,6 +263,11 @@ int FlirCameras::init()
 	this->_set_camera_names();
 	this->set_reference_camera();
 
+	// has to be done before setting default settings
+	_camera_exposure_configured.clear();
+	_camera_exposure_configured.resize(spkr_camera_list.GetSize(), false);
+	_camera_gain_configured.clear();
+	_camera_gain_configured.resize(spkr_camera_list.GetSize(), false);
 	// FIX hard to replicate:
 	// Sometimes it breaks randomly on setting the RGB parameters after wrong release last time, only powercycle helps
 	try
@@ -275,6 +281,8 @@ int FlirCameras::init()
 
 		return -1;
 	}
+
+	readConfigDir(config_dir);
 
 	return 0;
 }
@@ -303,6 +311,37 @@ void FlirCameras::waitUntilImagesFinishSaving(const long maxPeriodSecs)
 {
 	auto start = Times::getCurrentTime();
 	while (!_imagesDoneSaving && !Times::isTimeout(start, maxPeriodSecs)) {}
+}
+
+void FlirCameras::readConfigDir(std::string config_dir)
+{
+	for (size_t i_cam = 0; i_cam < spkr_camera_list.GetSize(); i_cam++) {
+		string filename = config_dir + camera_names[i_cam] + ".json";
+		if (!experimental::filesystem::exists(filename))
+			continue;
+		// TODO mark configured cameras
+
+		ifstream ifs(filename);
+		try {
+			json camera_json = json::parse(ifs);
+
+			// gain
+			if (camera_json.find("gain") != camera_json.end()) {
+				set_gain_single_camera(camera_json.at("gain"), i_cam);
+				_camera_gain_configured[i_cam] = true;
+			}
+			// exposure
+			if (camera_json.find("exposure") != camera_json.end()) {
+				set_exposure_single_camera(camera_json.at("exposure"), i_cam);
+				_camera_exposure_configured[i_cam] = true;
+			}
+		}
+		catch (const json::exception& e)
+		{
+			string buf = "Could not read camera config file " + filename + ". Error: " + string(e.what());
+			logError(buf.c_str());
+		}
+	}
 }
 
 int FlirCameras::set_reference_camera(const std::string serial)
@@ -1081,7 +1120,8 @@ void FlirCameras::set_exposure_auto_continuous()
 
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
-		spkr_camera_list[i]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Continuous);
+		if (!_camera_exposure_configured[i])
+			spkr_camera_list[i]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Continuous);
 	}
 
 	if (MY_DEBUG_VERBOSITY) 
@@ -1097,8 +1137,10 @@ void FlirCameras::set_exposure_time(const double time)
 
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
-		spkr_camera_list[i]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Off);
-		spkr_camera_list[i]->ExposureTime.SetValue(time);
+		if (!_camera_exposure_configured[i]) {
+			spkr_camera_list[i]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Off);
+			spkr_camera_list[i]->ExposureTime.SetValue(time);
+		}
 	}
 
 	if (MY_DEBUG_VERBOSITY) {
@@ -1125,6 +1167,24 @@ int FlirCameras::set_exposure(const string exposure)
 	return 0;
 }
 
+int FlirCameras::set_exposure_single_camera(const std::string exposure, size_t i_cam)
+{
+	if (exposure == "auto") {
+		spkr_camera_list[i_cam]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Continuous);
+	}
+	else {
+		double dexposure = atof(exposure.c_str());
+		if (dexposure <= 0) {
+			return -1; // either 0 exposure or not a number
+		}
+		else {
+			spkr_camera_list[i_cam]->ExposureAuto.SetValue(Spinnaker::ExposureAuto_Off);
+			spkr_camera_list[i_cam]->ExposureTime.SetValue(dexposure);
+		}
+	}
+	return 0;
+}
+
 void FlirCameras::set_gain_auto()
 {
 	if (!isInitialized()) {
@@ -1134,7 +1194,8 @@ void FlirCameras::set_gain_auto()
 
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
-		spkr_camera_list[i]->GainAuto.SetValue(Spinnaker::GainAuto_Continuous);
+		if (!_camera_gain_configured[i])
+			spkr_camera_list[i]->GainAuto.SetValue(Spinnaker::GainAuto_Continuous);
 	}
 
 	if (MY_DEBUG_VERBOSITY) 
@@ -1150,8 +1211,10 @@ void FlirCameras::set_gain(const double gain)
 
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
 	{
-		spkr_camera_list[i]->GainAuto.SetValue(Spinnaker::GainAuto_Off);
-		spkr_camera_list[i]->Gain.SetValue(gain);
+		if (!_camera_gain_configured[i]) {
+			spkr_camera_list[i]->GainAuto.SetValue(Spinnaker::GainAuto_Off);
+			spkr_camera_list[i]->Gain.SetValue(gain);
+		}
 	}
 
 	if (MY_DEBUG_VERBOSITY) {
@@ -1173,6 +1236,24 @@ int FlirCameras::set_gain(const string gain)
 		}
 		else {
 			this->set_gain(dgain);
+		}
+	}
+	return 0;
+}
+
+int FlirCameras::set_gain_single_camera(const std::string gain, size_t i_cam)
+{
+	if (gain == "auto") {
+		spkr_camera_list[i_cam]->GainAuto.SetValue(Spinnaker::GainAuto_Continuous);
+	}
+	else {
+		double dgain = atof(gain.c_str());
+		if (dgain <= 0) {
+			return -1; // either 0 gain or not a number
+		}
+		else {
+			spkr_camera_list[i_cam]->GainAuto.SetValue(Spinnaker::GainAuto_Off);
+			spkr_camera_list[i_cam]->Gain.SetValue(dgain);
 		}
 	}
 	return 0;
