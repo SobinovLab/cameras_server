@@ -31,17 +31,22 @@ class ProtocolParameters
 {
 private:
 	// attempt to load this one before loading the local relative copy
-	const std::string global_default_protocol_parameters_json = "C:/PrehensionProtocol/cameras_protocol_parameters.json";
+	const std::string global_default_directory = "C:/PrehensionProtocol/";
+	const std::string global_default_pp_filename = "cameras_protocol_parameters.json";
 	// default json file that populates ProtocolParameters
 	std::string default_protocol_parameters_json = "./configuration/protocol_parameters.json";
 
 public:
 	ProtocolParameters();
+	virtual ~ProtocolParameters();
+
+	virtual void init();
+
+	bool identify_pc(std::string& pc);
 
 	int load_json();
 	int load_json(std::string filename);
 
-	virtual ~ProtocolParameters();
 	/**
 	*   Protocol Parameters
 	*/
@@ -63,8 +68,6 @@ public:
 	int trialNum = 0;
 
 	std::vector<ProtocolParametersPreset> presets;
-
-	virtual void init();
 
 
 };

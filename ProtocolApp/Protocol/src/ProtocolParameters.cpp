@@ -8,10 +8,29 @@ ProtocolParameters::ProtocolParameters()
 	init();
 }
 
+bool ProtocolParameters::identify_pc(std::string& pc)
+{
+	if (!Directories::grep_one(global_default_directory, regex("PC=.*"), pc))
+		return false;
+
+	if (pc.size() > 3)
+		pc = pc.substr(3);
+	else
+		pc = "";
+
+	return true;
+}
+
 int ProtocolParameters::load_json()
 {
-	if (Directories::path_exists(global_default_protocol_parameters_json))
-		return load_json(global_default_protocol_parameters_json);
+	string gdppj, pc;
+	if (identify_pc(pc))
+		gdppj = global_default_directory + pc + "/" + global_default_pp_filename;
+	else
+		gdppj = global_default_directory + global_default_pp_filename;
+
+	if (Directories::path_exists(gdppj))
+		return load_json(gdppj);
 	return load_json(default_protocol_parameters_json);
 }
 
