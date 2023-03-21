@@ -25,5 +25,8 @@ public:
 
 	// returns a dirname that has incremental markers (N) until no such dir exists
 	static std::string ensureDirectoryDoesNotExist(const std::string dirname);
+
+	static std::string dirname(const std::string& filename);
+	static bool path_exists(const std::string& path);
 };
 

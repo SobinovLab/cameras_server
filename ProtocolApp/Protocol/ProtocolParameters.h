@@ -16,6 +16,7 @@
 #include <nlohmann/json.hpp>
 
 #include "Logger.h"
+#include "Directories.h"
 
 
 typedef struct ProtocolParametersPreset_
@@ -29,6 +30,8 @@ typedef struct ProtocolParametersPreset_
 class ProtocolParameters
 {
 private:
+	// attempt to load this one before loading the local relative copy
+	const std::string global_default_protocol_parameters_json = "C:/PrehensionProtocol/cameras_protocol_parameters.json";
 	// default json file that populates ProtocolParameters
 	std::string default_protocol_parameters_json = "./configuration/protocol_parameters.json";
 

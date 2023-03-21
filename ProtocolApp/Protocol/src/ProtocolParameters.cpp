@@ -10,6 +10,8 @@ ProtocolParameters::ProtocolParameters()
 
 int ProtocolParameters::load_json()
 {
+	if (Directories::path_exists(global_default_protocol_parameters_json))
+		return load_json(global_default_protocol_parameters_json);
 	return load_json(default_protocol_parameters_json);
 }
 
@@ -24,6 +26,8 @@ int ProtocolParameters::load_json(std::string filename)
 		logError(buf.c_str());
 		return -1;
 	}
+	buf = "Loading protocol parameters JSON file: " + filename + ".";
+	logInfo(buf.c_str());
 
 	// parse it
 	json pp_json;

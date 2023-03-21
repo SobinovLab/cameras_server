@@ -1,6 +1,7 @@
 #include "Directories.h"
 
 using namespace std;
+namespace fs = std::experimental::filesystem;
 
 
 std::string Directories::nestedDirnamesToString(const std::vector<std::string> nested_dirnames)
@@ -143,4 +144,14 @@ std::string Directories::ensureDirectoryDoesNotExist(const std::string _dirname)
 	}
 
 	return dirname;
+}
+
+std::string Directories::dirname(const std::string& filename)
+{
+	return fs::absolute(fs::path(filename)).parent_path().string();
+}
+
+bool Directories::path_exists(const std::string& path)
+{
+	return fs::exists(path);
 }
