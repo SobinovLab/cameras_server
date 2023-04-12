@@ -42,27 +42,20 @@ using camera server
 1 camera record for 10 seconds at 120 fps:
     1200 images
 
-add +1
-same PCIe:
-2 cameras record for 10 seconds at 120 fps:
-    1166 and 1138 images
-2 cameras record for 10 seconds at 110 fps:
-    1068 and 1063 images
-2 cameras record for 10 seconds at 100 fps:
-    973 and 967 images
-2 cameras record for 10 seconds at 90 fps:
-    898 and 893 images
-2 cameras record for 10 seconds at 80 fps:
-    799 and 793 images
-
 different PCIes:
 2 cameras record for 10 seconds at 120 fps:
-    1163 and 1134 images
+    821 and 815 images
 2 cameras record for 10 seconds at 80 fps:
-    798 and 793 images
+    800 and 793 images
 
 different PCIes:
 3 cameras record for 10 seconds at 120 fps:
-    1156, 1128, 1130 images
+    549, 540, 561 images
 3 cameras record for 10 seconds at 50 fps:
-    499, 499, 498 images
+    501, 500, 500 images
+
+different PCIes:
+4 cameras record for 10 seconds at 120 fps:
+    387, 385, 400, 389 images
+4 cameras record for 10 seconds at 50 fps:
+    393, 381, 391, 386 images
