@@ -36,7 +36,9 @@ void FrameSavingBuffer::start()
 	//looping_thread = new thread(&FrameSavingBuffer::saving_loop_images, this);
 
 	// VIDEOS
-	looping_thread = new thread(&FrameSavingBuffer::saving_loop_videos, this);
+	//looping_thread = new thread(&FrameSavingBuffer::saving_loop_videos, this);
+	// VIDEOS - fil in empty
+	looping_thread = new thread(&FrameSavingBuffer::saving_loop_videos_fill_in, this);
 }
 
 void FrameSavingBuffer::stop_wait()
@@ -137,6 +139,69 @@ void FrameSavingBuffer::saving_loop_videos()
 				first_frame = false;
 				time_start = ff.get_time_stamp();
 			}
+
+			// add to video
+			video << ff.get_image();
+
+			// write to log
+			fo << ff.get_frame_id();
+			sprintf(buf_c, "%.3f", ff.get_time_stamp() / 1.E6);  // can get nanoseconds, but why?
+			fo << ", " << buf_c;
+			fo << ", " << ff.get_global_time_stamp();
+			fo << "\n";
+
+			// release data
+			ff.release();
+		}
+		else if (stop_request)
+			break;
+	}
+
+	// clear up residual
+	release_clear_queue();
+}
+
+
+void FrameSavingBuffer::saving_loop_videos_fill_in()
+{
+	// timestamps file
+	string timestamps_filename = dirname + camera_name + ".csv";
+	ofstream fo(timestamps_filename);
+	fo << "Frame #, Time stamp (msec), Global Time Stamp (msec)\n";
+
+	// video
+	string video_filename = dirname + camera_name + ".mp4";
+	cv::VideoWriter video;
+	//int fourcc = cv::VideoWriter::fourcc('m', 'p', '4', 'v');     // Get Codec Type- Int form
+	int fourcc = cv::VideoWriter::fourcc('h', '2', '6', '4');     // Get Codec Type- Int form
+	// int fourcc = cv::VideoWriter::fourcc('h', '2', '6', '5');     // Get Codec Type- Int form -- not supported
+
+	// cv::Size S(2048, 1536);
+	cv::Size S(image_width, image_heigth);
+
+	video.open(video_filename, fourcc, framerate, S, true);
+	if (!video.isOpened()) {
+		logError("Video opening error.");
+		return;
+	}
+
+	// buffers
+	UINT64 time_start;
+	UINT64 prev_frame_id;
+	char buf_c[MY_CHARBUF_SIZE];
+	bool first_frame = true;
+	while (!terminate) {
+		if (!q.empty()) {
+			Frame ff(q.dequeue());
+
+			if (first_frame) {
+				first_frame = false;
+				time_start = ff.get_time_stamp();
+				prev_frame_id = ff.get_frame_id() - 1;  // overflow, but followed by ++ anyway
+			}
+
+			while (++prev_frame_id < ff.get_frame_id())
+				video << ff.get_image();
 
 			// add to video
 			video << ff.get_image();

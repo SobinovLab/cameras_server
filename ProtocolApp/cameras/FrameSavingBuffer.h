@@ -54,6 +54,7 @@ private:
 	// internal loops
 	void saving_loop_images();
 	void saving_loop_videos();
+	void saving_loop_videos_fill_in();
 
 	// deprecated
 	//void saving_loop_videos_spinnaker();
