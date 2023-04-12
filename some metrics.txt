@@ -29,3 +29,40 @@ Recording and saving 100.000 seconds took 100.193 seconds.
 
 100% 451 mb
 5% 451 mb
+
+2023-04-10
+using spinview
+1 camera record for 10 seconds at 120 fps:
+    626 images recorded into video
+    661 images recorded into images
+2 cameras record for 10 seconds at 120 fps:
+    803 and 798 images
+
+using camera server
+1 camera record for 10 seconds at 120 fps:
+    1200 images
+
+add +1
+same PCIe:
+2 cameras record for 10 seconds at 120 fps:
+    1166 and 1138 images
+2 cameras record for 10 seconds at 110 fps:
+    1068 and 1063 images
+2 cameras record for 10 seconds at 100 fps:
+    973 and 967 images
+2 cameras record for 10 seconds at 90 fps:
+    898 and 893 images
+2 cameras record for 10 seconds at 80 fps:
+    799 and 793 images
+
+different PCIes:
+2 cameras record for 10 seconds at 120 fps:
+    1163 and 1134 images
+2 cameras record for 10 seconds at 80 fps:
+    798 and 793 images
+
+different PCIes:
+3 cameras record for 10 seconds at 120 fps:
+    1156, 1128, 1130 images
+3 cameras record for 10 seconds at 50 fps:
+    499, 499, 498 images

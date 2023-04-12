@@ -49,6 +49,11 @@ int Protocol::releaseCameras()
 	return 0;
 }
 
+void Protocol::powercycleCameras()
+{
+	_cameras.init_reset_cameras();
+}
+
 vector<string> Protocol::getCameraNames()
 {
 	vector<string> serials = {

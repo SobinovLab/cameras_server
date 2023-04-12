@@ -143,6 +143,9 @@ class FlirCameras
 		void set_pixelformat_rg8();
 
 		void set_performance_parameters();
+
+		void init_reset_cameras();
+		void reset_cameras();
 	private:
 		std::atomic<bool> _bIsInitialized = false;
 		// control variables set through functions

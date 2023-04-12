@@ -83,6 +83,7 @@ BEGIN_MESSAGE_MAP(CProtocolAppDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BREAK_BTN, OnBreakCaptureBtnClicked)
 	ON_BN_CLICKED(IDC_CAPTURE_ONE_CAMERA_BTN, OnCaptureOneCameraBtnClicked)
 	ON_BN_CLICKED(IDC_CHECK_USB3_BTN, OnCheckUsb3BtnClicked)
+	ON_BN_CLICKED(IDC_POWERCYCLE_BTN, &CProtocolAppDlg::OnBnClickedPowercycleBtn)
 END_MESSAGE_MAP()
 
 // CProtocolAppDlg message handlers
@@ -239,6 +240,7 @@ void CProtocolAppDlg::enableProtocolCtrls(bool enable)
 void CProtocolAppDlg::enableSystemFields(bool enable)
 {
 	GetDlgItem(IDC_INIT_SYSTEM_BTN)->EnableWindow(!enable);
+	GetDlgItem(IDC_POWERCYCLE_BTN)->EnableWindow(!enable);
 
 	GetDlgItem(IDC_RELEASE_SYSTEM_BTN)->EnableWindow(enable);
 	GetDlgItem(IDC_SELECT_ALL_BTN)->EnableWindow(enable);
@@ -262,7 +264,9 @@ void CProtocolAppDlg::OnInitSystemBtnClicked()
 
 	if (res == -1) {
 		// error
-		AfxMessageBox("Error during cameras initialization! Recommend powercycling them.");
+		AfxMessageBox("Error during cameras initialization!"
+			" Press powercycle button, wait for 10 seconds, and try to init again."
+			" If the error persists, physically powercycle them by unplugging and plugging back in.");
 		return;
 	}
 
@@ -431,4 +435,15 @@ void CProtocolAppDlg::OnCheckUsb3BtnClicked()
 	else {
 		AfxMessageBox(_T("All cameras initialized as USB3."));
 	}
+}
+
+
+void CProtocolAppDlg::OnBnClickedPowercycleBtn()
+{
+	GetDlgItem(IDC_POWERCYCLE_BTN)->EnableWindow(false);
+
+	m_protocol.powercycleCameras();
+	Sleep(1000);
+
+	GetDlgItem(IDC_POWERCYCLE_BTN)->EnableWindow(true);
 }

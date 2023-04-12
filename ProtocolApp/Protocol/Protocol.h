@@ -32,6 +32,8 @@ class Protocol
 		int releaseCameras();
 		std::atomic<bool> capturing = false;
 
+		void powercycleCameras();
+
 		//-------- GUI
 		std::vector<std::string> getCameraNames();
 		void setRecordingControls(std::vector<CWnd*>* start, std::vector<CWnd*>* stop, std::vector<CEdit*>* parameters);

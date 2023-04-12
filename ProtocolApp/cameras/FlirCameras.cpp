@@ -208,7 +208,7 @@ void FlirCameras::_stop_acquisition_all_cameras()
 {
 	string buf;
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++) {
-		if (spkr_camera_list[i]->IsStreaming()) {
+		if (spkr_camera_list[i]->IsInitialized() && spkr_camera_list[i]->IsStreaming()) {
 			try
 			{
 				spkr_camera_list[i]->EndAcquisition();
@@ -270,6 +270,7 @@ int FlirCameras::init(string config_dir)
 	_camera_gain_configured.resize(spkr_camera_list.GetSize(), false);
 	// FIX hard to replicate:
 	// Sometimes it breaks randomly on setting the RGB parameters after wrong release last time, only powercycle helps
+	// bool try_reset = false;
 	try
 	{
 		this->set_default_settings();
@@ -277,10 +278,30 @@ int FlirCameras::init(string config_dir)
 	catch (const Spinnaker::Exception& me) {
 		logError(me.what());
 
+		// try_reset = true;
+
+		logError(me.what());
+
 		release();
 
 		return -1;
 	}
+
+	//if (try_reset) {
+	//	try
+	//	{
+	//		this->reset_cameras();
+	//		Sleep(5000);  // TODO: MAKE POWERCYCLE BUTTON
+	//		this->set_default_settings();
+	//	}
+	//	catch (const Spinnaker::Exception& me) {
+	//		logError(me.what());
+
+	//		release();
+
+	//		return -1;
+	//	}
+	//}
 
 	readConfigDir(config_dir);
 
@@ -1404,8 +1425,44 @@ void FlirCameras::set_performance_parameters()
 		logInfo("Performance parameters set.");
 }
 
+void FlirCameras::init_reset_cameras()
+{
+	if (isInitialized()) {
+		logError("Cameras initialized, cannot init-reset.");
+		return;
+	}
+
+	spkr_system = Spinnaker::System::GetInstance();
+	spkr_camera_list = spkr_system->GetCameras();
+
+	this->_init_all_cameras();
+	_bIsInitialized.store(true);
+
+	this->reset_cameras();
+
+	this->release();
+}
+
+void FlirCameras::reset_cameras()
+{
+	if (!isInitialized()) {
+		logError("Cameras not initialized, cannot reset.");
+		return;
+	}
+
+	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++)
+	{
+		spkr_camera_list[i]->DeviceReset();
+	}
+
+	if (MY_DEBUG_VERBOSITY)
+		logInfo("Cameras reset.");
+}
+
 void FlirCameras::set_default_settings()
 {
+	this->_stop_acquisition_all_cameras();
+
 	this->set_framerate(30.0);
 	this->set_exposure_time(2500.0);
 	this->set_gain(10.0);
