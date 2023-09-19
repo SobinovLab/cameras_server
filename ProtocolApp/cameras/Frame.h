@@ -24,6 +24,7 @@ public:
 	// full filename
 	void save_image_cv2(const std::string filename);
 	void save_image(const std::string filename);
+	//void save_image_with_quality(const std::string filename, int quality = 95);
 	
 	// deprecated
 	//void save_image_spinnaker(const std::string filename);

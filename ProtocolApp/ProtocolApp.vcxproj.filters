@@ -160,6 +160,7 @@
       <Filter>Configuration</Filter>
     </None>
     <None Include="configuration\protocol_parameters.json" />
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\ProtocolApp.ico">

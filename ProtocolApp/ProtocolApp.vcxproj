@@ -121,7 +121,7 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;HMI_API_DYNAMIC;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>.\;.\Protocol\;.\libSpinnaker\include;.\cameras;.\utilities\;.\CameraServer</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\libSpinnaker\lib_x64;.\;.\Protocol\;.\libSpinnaker\include;.\cameras;.\utilities\;.\CameraServer</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>stdafx.h</ForcedIncludeFiles>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <WholeProgramOptimization>false</WholeProgramOptimization>
@@ -203,6 +203,7 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
   <ItemGroup>
     <None Include="configuration\config.ini" />
     <None Include="configuration\protocol_parameters.json" />
+    <None Include="packages.config" />
     <None Include="res\ProtocolApp.rc2" />
   </ItemGroup>
   <ItemGroup>
@@ -210,5 +211,12 @@ copy /B /V /Y "$(ProjectDir)libSpinnaker\lib_x64\*.dll" "$(OutDir)" &gt; NUL</Co
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\nlohmann.json.3.9.0\build\native\nlohmann.json.targets" Condition="Exists('..\packages\nlohmann.json.3.9.0\build\native\nlohmann.json.targets')" />
   </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\nlohmann.json.3.9.0\build\native\nlohmann.json.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\nlohmann.json.3.9.0\build\native\nlohmann.json.targets'))" />
+  </Target>
 </Project>

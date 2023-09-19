@@ -382,6 +382,7 @@ void CProtocolAppDlg::OnStopServerBtnClicked()
 
 void CProtocolAppDlg::OnCaptureBtnClicked()
 {
+	//AfxMessageBox("About to capture video with compression quality = 95");
 	if (!updateProtocolParameters()) {
 		m_protocol.launchTrial();
 	}

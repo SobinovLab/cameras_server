@@ -6,19 +6,19 @@
 #include "cameras_messages.grpc.pb.h"
 
 #include <functional>
-#include <grpcpp/impl/codegen/async_stream.h>
-#include <grpcpp/impl/codegen/async_unary_call.h>
-#include <grpcpp/impl/codegen/channel_interface.h>
-#include <grpcpp/impl/codegen/client_unary_call.h>
-#include <grpcpp/impl/codegen/client_callback.h>
-#include <grpcpp/impl/codegen/message_allocator.h>
-#include <grpcpp/impl/codegen/method_handler.h>
-#include <grpcpp/impl/codegen/rpc_service_method.h>
-#include <grpcpp/impl/codegen/server_callback.h>
+#include <grpcpp/support/async_stream.h>
+#include <grpcpp/support/async_unary_call.h>
+#include <grpcpp/impl/channel_interface.h>
+#include <grpcpp/impl/client_unary_call.h>
+#include <grpcpp/support/client_callback.h>
+#include <grpcpp/support/message_allocator.h>
+#include <grpcpp/support/method_handler.h>
+#include <grpcpp/impl/rpc_service_method.h>
+#include <grpcpp/support/server_callback.h>
 #include <grpcpp/impl/codegen/server_callback_handlers.h>
-#include <grpcpp/impl/codegen/server_context.h>
-#include <grpcpp/impl/codegen/service_type.h>
-#include <grpcpp/impl/codegen/sync_stream.h>
+#include <grpcpp/server_context.h>
+#include <grpcpp/impl/service_type.h>
+#include <grpcpp/support/sync_stream.h>
 
 static const char* CameraCommunicatorS_method_names[] = {
   "/CameraCommunicatorS/SetFramerate",
@@ -38,40 +38,40 @@ static const char* CameraCommunicatorS_method_names[] = {
 
 std::unique_ptr< CameraCommunicatorS::Stub> CameraCommunicatorS::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
   (void)options;
-  std::unique_ptr< CameraCommunicatorS::Stub> stub(new CameraCommunicatorS::Stub(channel));
+  std::unique_ptr< CameraCommunicatorS::Stub> stub(new CameraCommunicatorS::Stub(channel, options));
   return stub;
 }
 
-CameraCommunicatorS::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel)
-  : channel_(channel), rpcmethod_SetFramerate_(CameraCommunicatorS_method_names[0], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_SetRecordingPeriod_(CameraCommunicatorS_method_names[1], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_SetReferenceCamera_(CameraCommunicatorS_method_names[2], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_PrepareRecording_(CameraCommunicatorS_method_names[3], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_StartRecording_(CameraCommunicatorS_method_names[4], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_CaptureSingleImage_(CameraCommunicatorS_method_names[5], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_SetDirectory_(CameraCommunicatorS_method_names[6], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_SetGain_(CameraCommunicatorS_method_names[7], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_SetExposure_(CameraCommunicatorS_method_names[8], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_BreakRecording_(CameraCommunicatorS_method_names[9], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_AreYouDoneSaving_(CameraCommunicatorS_method_names[10], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_SyncMessageTrialStart_(CameraCommunicatorS_method_names[11], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_SyncMessageTrialEnd_(CameraCommunicatorS_method_names[12], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+CameraCommunicatorS::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options)
+  : channel_(channel), rpcmethod_SetFramerate_(CameraCommunicatorS_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SetRecordingPeriod_(CameraCommunicatorS_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SetReferenceCamera_(CameraCommunicatorS_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrepareRecording_(CameraCommunicatorS_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_StartRecording_(CameraCommunicatorS_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_CaptureSingleImage_(CameraCommunicatorS_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SetDirectory_(CameraCommunicatorS_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SetGain_(CameraCommunicatorS_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SetExposure_(CameraCommunicatorS_method_names[8], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_BreakRecording_(CameraCommunicatorS_method_names[9], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_AreYouDoneSaving_(CameraCommunicatorS_method_names[10], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SyncMessageTrialStart_(CameraCommunicatorS_method_names[11], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SyncMessageTrialEnd_(CameraCommunicatorS_method_names[12], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status CameraCommunicatorS::Stub::SetFramerate(::grpc::ClientContext* context, const ::SetFramerateRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SetFramerate_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SetFramerateRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetFramerate_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetFramerate(::grpc::ClientContext* context, const ::SetFramerateRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SetFramerate_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SetFramerate(::grpc::ClientContext* context, const ::SetFramerateRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SetFramerateRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetFramerate_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetFramerate(::grpc::ClientContext* context, const ::SetFramerateRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SetFramerate_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SetFramerate(::grpc::ClientContext* context, const ::SetFramerateRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetFramerate_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncSetFramerateRaw(::grpc::ClientContext* context, const ::SetFramerateRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_SetFramerate_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SetFramerateRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetFramerate_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncSetFramerateRaw(::grpc::ClientContext* context, const ::SetFramerateRequest& request, ::grpc::CompletionQueue* cq) {
@@ -82,19 +82,19 @@ void CameraCommunicatorS::Stub::experimental_async::SetFramerate(::grpc::ClientC
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::SetRecordingPeriod(::grpc::ClientContext* context, const ::SetRecordingPeriodRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SetRecordingPeriod_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SetRecordingPeriodRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetRecordingPeriod_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetRecordingPeriod(::grpc::ClientContext* context, const ::SetRecordingPeriodRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SetRecordingPeriod_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SetRecordingPeriod(::grpc::ClientContext* context, const ::SetRecordingPeriodRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SetRecordingPeriodRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetRecordingPeriod_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetRecordingPeriod(::grpc::ClientContext* context, const ::SetRecordingPeriodRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SetRecordingPeriod_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SetRecordingPeriod(::grpc::ClientContext* context, const ::SetRecordingPeriodRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetRecordingPeriod_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncSetRecordingPeriodRaw(::grpc::ClientContext* context, const ::SetRecordingPeriodRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_SetRecordingPeriod_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SetRecordingPeriodRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetRecordingPeriod_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncSetRecordingPeriodRaw(::grpc::ClientContext* context, const ::SetRecordingPeriodRequest& request, ::grpc::CompletionQueue* cq) {
@@ -105,19 +105,19 @@ void CameraCommunicatorS::Stub::experimental_async::SetRecordingPeriod(::grpc::C
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::SetReferenceCamera(::grpc::ClientContext* context, const ::SetReferenceCameraRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SetReferenceCamera_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SetReferenceCameraRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetReferenceCamera_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetReferenceCamera(::grpc::ClientContext* context, const ::SetReferenceCameraRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SetReferenceCamera_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SetReferenceCamera(::grpc::ClientContext* context, const ::SetReferenceCameraRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SetReferenceCameraRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetReferenceCamera_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetReferenceCamera(::grpc::ClientContext* context, const ::SetReferenceCameraRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SetReferenceCamera_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SetReferenceCamera(::grpc::ClientContext* context, const ::SetReferenceCameraRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetReferenceCamera_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncSetReferenceCameraRaw(::grpc::ClientContext* context, const ::SetReferenceCameraRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_SetReferenceCamera_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SetReferenceCameraRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetReferenceCamera_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncSetReferenceCameraRaw(::grpc::ClientContext* context, const ::SetReferenceCameraRequest& request, ::grpc::CompletionQueue* cq) {
@@ -128,19 +128,19 @@ void CameraCommunicatorS::Stub::experimental_async::SetReferenceCamera(::grpc::C
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::PrepareRecording(::grpc::ClientContext* context, const ::SimpleRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_PrepareRecording_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PrepareRecording_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::PrepareRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_PrepareRecording_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::PrepareRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrepareRecording_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::PrepareRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_PrepareRecording_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::PrepareRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrepareRecording_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncPrepareRecordingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_PrepareRecording_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SimpleRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PrepareRecording_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncPrepareRecordingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
@@ -151,19 +151,19 @@ void CameraCommunicatorS::Stub::experimental_async::PrepareRecording(::grpc::Cli
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::StartRecording(::grpc::ClientContext* context, const ::SimpleRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_StartRecording_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_StartRecording_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::StartRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_StartRecording_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::StartRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_StartRecording_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::StartRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_StartRecording_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::StartRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_StartRecording_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncStartRecordingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_StartRecording_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SimpleRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_StartRecording_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncStartRecordingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
@@ -174,19 +174,19 @@ void CameraCommunicatorS::Stub::experimental_async::StartRecording(::grpc::Clien
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::CaptureSingleImage(::grpc::ClientContext* context, const ::SimpleRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_CaptureSingleImage_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_CaptureSingleImage_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::CaptureSingleImage(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_CaptureSingleImage_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::CaptureSingleImage(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_CaptureSingleImage_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::CaptureSingleImage(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_CaptureSingleImage_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::CaptureSingleImage(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_CaptureSingleImage_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncCaptureSingleImageRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_CaptureSingleImage_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SimpleRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_CaptureSingleImage_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncCaptureSingleImageRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
@@ -197,19 +197,19 @@ void CameraCommunicatorS::Stub::experimental_async::CaptureSingleImage(::grpc::C
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::SetDirectory(::grpc::ClientContext* context, const ::SetDirectoryRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SetDirectory_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SetDirectoryRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetDirectory_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetDirectory(::grpc::ClientContext* context, const ::SetDirectoryRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SetDirectory_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SetDirectory(::grpc::ClientContext* context, const ::SetDirectoryRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SetDirectoryRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetDirectory_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetDirectory(::grpc::ClientContext* context, const ::SetDirectoryRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SetDirectory_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SetDirectory(::grpc::ClientContext* context, const ::SetDirectoryRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetDirectory_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncSetDirectoryRaw(::grpc::ClientContext* context, const ::SetDirectoryRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_SetDirectory_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SetDirectoryRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetDirectory_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncSetDirectoryRaw(::grpc::ClientContext* context, const ::SetDirectoryRequest& request, ::grpc::CompletionQueue* cq) {
@@ -220,19 +220,19 @@ void CameraCommunicatorS::Stub::experimental_async::SetDirectory(::grpc::ClientC
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::SetGain(::grpc::ClientContext* context, const ::SetGainRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SetGain_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SetGainRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetGain_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetGain(::grpc::ClientContext* context, const ::SetGainRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SetGain_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SetGain(::grpc::ClientContext* context, const ::SetGainRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SetGainRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetGain_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetGain(::grpc::ClientContext* context, const ::SetGainRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SetGain_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SetGain(::grpc::ClientContext* context, const ::SetGainRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetGain_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncSetGainRaw(::grpc::ClientContext* context, const ::SetGainRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_SetGain_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SetGainRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetGain_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncSetGainRaw(::grpc::ClientContext* context, const ::SetGainRequest& request, ::grpc::CompletionQueue* cq) {
@@ -243,19 +243,19 @@ void CameraCommunicatorS::Stub::experimental_async::SetGain(::grpc::ClientContex
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::SetExposure(::grpc::ClientContext* context, const ::SetExposureRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SetExposure_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SetExposureRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetExposure_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetExposure(::grpc::ClientContext* context, const ::SetExposureRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SetExposure_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SetExposure(::grpc::ClientContext* context, const ::SetExposureRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SetExposureRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetExposure_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SetExposure(::grpc::ClientContext* context, const ::SetExposureRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SetExposure_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SetExposure(::grpc::ClientContext* context, const ::SetExposureRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetExposure_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncSetExposureRaw(::grpc::ClientContext* context, const ::SetExposureRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_SetExposure_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SetExposureRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetExposure_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncSetExposureRaw(::grpc::ClientContext* context, const ::SetExposureRequest& request, ::grpc::CompletionQueue* cq) {
@@ -266,19 +266,19 @@ void CameraCommunicatorS::Stub::experimental_async::SetExposure(::grpc::ClientCo
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::BreakRecording(::grpc::ClientContext* context, const ::SimpleRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_BreakRecording_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_BreakRecording_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::BreakRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_BreakRecording_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::BreakRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_BreakRecording_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::BreakRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_BreakRecording_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::BreakRecording(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_BreakRecording_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncBreakRecordingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_BreakRecording_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SimpleRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_BreakRecording_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncBreakRecordingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
@@ -289,19 +289,19 @@ void CameraCommunicatorS::Stub::experimental_async::BreakRecording(::grpc::Clien
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::AreYouDoneSaving(::grpc::ClientContext* context, const ::SimpleRequest& request, ::SimpleResponse* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_AreYouDoneSaving_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_AreYouDoneSaving_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::AreYouDoneSaving(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_AreYouDoneSaving_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::AreYouDoneSaving(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_AreYouDoneSaving_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::AreYouDoneSaving(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_AreYouDoneSaving_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::AreYouDoneSaving(::grpc::ClientContext* context, const ::SimpleRequest* request, ::SimpleResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_AreYouDoneSaving_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::PrepareAsyncAreYouDoneSavingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::SimpleResponse>::Create(channel_.get(), cq, rpcmethod_AreYouDoneSaving_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::SimpleResponse, ::SimpleRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_AreYouDoneSaving_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::SimpleResponse>* CameraCommunicatorS::Stub::AsyncAreYouDoneSavingRaw(::grpc::ClientContext* context, const ::SimpleRequest& request, ::grpc::CompletionQueue* cq) {
@@ -312,19 +312,19 @@ void CameraCommunicatorS::Stub::experimental_async::AreYouDoneSaving(::grpc::Cli
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::SyncMessageTrialStart(::grpc::ClientContext* context, const ::Empty& request, ::Empty* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SyncMessageTrialStart_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SyncMessageTrialStart_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SyncMessageTrialStart(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialStart_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SyncMessageTrialStart(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialStart_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SyncMessageTrialStart(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialStart_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SyncMessageTrialStart(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialStart_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::Empty>* CameraCommunicatorS::Stub::PrepareAsyncSyncMessageTrialStartRaw(::grpc::ClientContext* context, const ::Empty& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::Empty>::Create(channel_.get(), cq, rpcmethod_SyncMessageTrialStart_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SyncMessageTrialStart_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::Empty>* CameraCommunicatorS::Stub::AsyncSyncMessageTrialStartRaw(::grpc::ClientContext* context, const ::Empty& request, ::grpc::CompletionQueue* cq) {
@@ -335,19 +335,19 @@ void CameraCommunicatorS::Stub::experimental_async::SyncMessageTrialStart(::grpc
 }
 
 ::grpc::Status CameraCommunicatorS::Stub::SyncMessageTrialEnd(::grpc::ClientContext* context, const ::Empty& request, ::Empty* response) {
-  return ::grpc::internal::BlockingUnaryCall(channel_.get(), rpcmethod_SyncMessageTrialEnd_, context, request, response);
+  return ::grpc::internal::BlockingUnaryCall< ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SyncMessageTrialEnd_, context, request, response);
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SyncMessageTrialEnd(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialEnd_, context, request, response, std::move(f));
+void CameraCommunicatorS::Stub::async::SyncMessageTrialEnd(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialEnd_, context, request, response, std::move(f));
 }
 
-void CameraCommunicatorS::Stub::experimental_async::SyncMessageTrialEnd(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialEnd_, context, request, response, reactor);
+void CameraCommunicatorS::Stub::async::SyncMessageTrialEnd(::grpc::ClientContext* context, const ::Empty* request, ::Empty* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SyncMessageTrialEnd_, context, request, response, reactor);
 }
 
 ::grpc::ClientAsyncResponseReader< ::Empty>* CameraCommunicatorS::Stub::PrepareAsyncSyncMessageTrialEndRaw(::grpc::ClientContext* context, const ::Empty& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderFactory< ::Empty>::Create(channel_.get(), cq, rpcmethod_SyncMessageTrialEnd_, context, request, false);
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SyncMessageTrialEnd_, context, request);
 }
 
 ::grpc::ClientAsyncResponseReader< ::Empty>* CameraCommunicatorS::Stub::AsyncSyncMessageTrialEndRaw(::grpc::ClientContext* context, const ::Empty& request, ::grpc::CompletionQueue* cq) {
@@ -361,7 +361,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[0],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetFramerateRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetFramerateRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SetFramerateRequest* req,
@@ -371,7 +371,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[1],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetRecordingPeriodRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetRecordingPeriodRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SetRecordingPeriodRequest* req,
@@ -381,7 +381,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[2],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetReferenceCameraRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetReferenceCameraRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SetReferenceCameraRequest* req,
@@ -391,7 +391,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[3],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SimpleRequest* req,
@@ -401,7 +401,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[4],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SimpleRequest* req,
@@ -411,7 +411,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[5],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SimpleRequest* req,
@@ -421,7 +421,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[6],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetDirectoryRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetDirectoryRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SetDirectoryRequest* req,
@@ -431,7 +431,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[7],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetGainRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetGainRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SetGainRequest* req,
@@ -441,7 +441,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[8],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetExposureRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SetExposureRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SetExposureRequest* req,
@@ -451,7 +451,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[9],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SimpleRequest* req,
@@ -461,7 +461,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[10],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::SimpleRequest, ::SimpleResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::SimpleRequest* req,
@@ -471,7 +471,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[11],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::Empty, ::Empty>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::Empty* req,
@@ -481,7 +481,7 @@ CameraCommunicatorS::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CameraCommunicatorS_method_names[12],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::Empty, ::Empty>(
+      new ::grpc::internal::RpcMethodHandler< CameraCommunicatorS::Service, ::Empty, ::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](CameraCommunicatorS::Service* service,
              ::grpc::ServerContext* ctx,
              const ::Empty* req,

@@ -9,6 +9,7 @@
 #include "Frame.h"
 
 
+
 /* Deprecated
 #include "SpinGenApi/SpinnakerGenApi.h"
 #include "SpinVideo.h"
@@ -48,7 +49,7 @@ private:
 	const float framerate;
 	const int image_width;
 	const int image_heigth;
-
+	
 	void start();  // runs at creation
 
 	// internal loops

@@ -1,10 +1,23 @@
 #include "FrameSavingBuffer.h"
 
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+}
+
+#include <string>
+#include <iostream>
+#include <fstream>
+#include <queue>
+#include <opencv2/opencv.hpp>
+
+
 #ifndef MY_CHARBUF_SIZE
 #define MY_CHARBUF_SIZE 2000
 #endif // !MY_CHARBUF_SIZE
 
 using namespace std;
+
 
 FrameSavingBuffer::FrameSavingBuffer(
 	const std::string cn, const std::string dn,
@@ -104,8 +117,12 @@ void FrameSavingBuffer::saving_loop_images()
 	release_clear_queue();
 }
 
+
+// Another option:
+// https://stackoverflow.com/questions/61260182/how-to-output-x265-compressed-video-with-cv2-videowriter
 void FrameSavingBuffer::saving_loop_videos()
 {
+
 	// timestamps file
 	string timestamps_filename = dirname + camera_name + ".csv";
 	ofstream fo(timestamps_filename);
@@ -126,6 +143,9 @@ void FrameSavingBuffer::saving_loop_videos()
 		logError("Video opening error.");
 		return;
 	}
+
+	// Change compression quality
+	//video.set(cv::VIDEOWRITER_PROP_QUALITY, 95);
 
 	// buffers
 	UINT64 time_start;
@@ -173,17 +193,23 @@ void FrameSavingBuffer::saving_loop_videos_fill_in()
 	string video_filename = dirname + camera_name + ".mp4";
 	cv::VideoWriter video;
 	//int fourcc = cv::VideoWriter::fourcc('m', 'p', '4', 'v');     // Get Codec Type- Int form
-	int fourcc = cv::VideoWriter::fourcc('h', '2', '6', '4');     // Get Codec Type- Int form
-	// int fourcc = cv::VideoWriter::fourcc('h', '2', '6', '5');     // Get Codec Type- Int form -- not supported
+	//int fourcc = cv::VideoWriter::fourcc('h', '2', '6', '4');     // Get Codec Type- Int form
+	//int fourcc = cv::VideoWriter::fourcc('h', '2', '6', '5');     // Get Codec Type- Int form -- not supported
+	int fourcc = cv::VideoWriter::fourcc('F', 'M', 'P', '4');     
 
 	// cv::Size S(2048, 1536);
 	cv::Size S(image_width, image_heigth);
+
+	int quality = 5;
+	video.set(cv::VIDEOWRITER_PROP_QUALITY, quality);
 
 	video.open(video_filename, fourcc, framerate, S, true);
 	if (!video.isOpened()) {
 		logError("Video opening error.");
 		return;
 	}
+
+
 
 	// buffers
 	UINT64 time_start;
@@ -223,6 +249,7 @@ void FrameSavingBuffer::saving_loop_videos_fill_in()
 	// clear up residual
 	release_clear_queue();
 }
+
 
 //
 //void FrameSavingBuffer::saving_loop_videos_spinnaker()

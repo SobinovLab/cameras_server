@@ -731,6 +731,7 @@ void FlirCameras::synced_capture_bq(const unsigned long long numimages, const do
 		return;
 	}
 
+
 	logInfo("Starting continuous synced capture using buffered capture queue.");
 
 	// atomic state variables
@@ -864,6 +865,19 @@ void FlirCameras::synced_capture_bq_cp_thread(
 		pCam->Width.GetValue(),
 		pCam->Height.GetValue()
 	);
+
+	// -- TEST -- //
+	std::string build_info = cv::getBuildInformation();
+	// Find codec information in the build information
+	size_t codecs_start = build_info.find("Video I/O:");
+	if (codecs_start != std::string::npos) {
+		size_t codecs_end = build_info.find("\n\n", codecs_start);
+		if (codecs_end != std::string::npos) {
+			std::string codecs_section = build_info.substr(codecs_start, codecs_end - codecs_start);
+			std::cout << "Available Codecs:\n" << codecs_section << std::endl;
+		}
+	}
+	// -- TEST -- //
 
 	// image transfer buffer
 	cv::Mat cvmat;
