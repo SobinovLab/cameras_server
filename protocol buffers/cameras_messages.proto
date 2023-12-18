@@ -9,7 +9,7 @@ service CameraCommunicatorS {
   rpc SetRecordingPeriod (SetRecordingPeriodRequest) returns (SimpleResponse) {}
   rpc SetReferenceCamera (SetReferenceCameraRequest) returns (SimpleResponse) {}
   rpc PrepareRecording (SimpleRequest) returns (SimpleResponse) {}
-  rpc StartRecording (SimpleRequest) returns (SimpleResponse) {}
+  rpc StartRecording (StartRecordingRequest) returns (SimpleResponse) {}
   rpc CaptureSingleImage (SimpleRequest) returns (SimpleResponse) {}
   rpc SetDirectory (SetDirectoryRequest) returns (SimpleResponse) {}  // does not do anything
   rpc SetGain (SetGainRequest) returns (SimpleResponse) {}
@@ -19,6 +19,12 @@ service CameraCommunicatorS {
   rpc SyncMessageTrialStart (Empty) returns (Empty) {}
   rpc SyncMessageTrialEnd (Empty) returns (Empty) {}
 }
+
+message StartRecordingRequest {
+    int32 trialNumber = 1;
+    int32 timestamp = 2;
+}
+
 
 message SimpleRequest {
     int32 code = 1;

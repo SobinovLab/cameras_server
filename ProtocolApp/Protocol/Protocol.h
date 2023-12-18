@@ -26,6 +26,10 @@ class Protocol
 		Protocol();
 		virtual ~Protocol();
 
+		void setTimecodedDirname(int timestamp);
+
+		void setTimecodedDirname(const std::string& newName);
+
 		//-------- camera buttons interface
 		// init-release
 		int initCameras();

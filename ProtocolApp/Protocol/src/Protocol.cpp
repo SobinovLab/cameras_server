@@ -6,13 +6,29 @@ constexpr auto DATA_FOLDER = "./data";
 
 Protocol::Protocol()
 {
-	timecodedDirname = string("experiment_") + Times::getFormattedDateTime();
+	timecodedDirname = "experiment_NO_TIMESTAMP";
 }
 
 Protocol::~Protocol()
 {
 
 }
+
+void Protocol::setTimecodedDirname(int timestamp)
+{
+	// Convert double timestamp to std::time_t
+	std::time_t ts = static_cast<std::time_t>(timestamp);
+
+	// Create a folder name based on the timestamp
+	std::tm* tm_info = std::localtime(&ts);
+	std::stringstream datetime_ss;
+	datetime_ss << std::put_time(tm_info, "%Y_%m_%d_%H%M%S");
+	std::string experiment_datetime = datetime_ss.str();
+
+	// Append the timecoded experimental folder to the vector
+	timecodedDirname = "experiment_" + experiment_datetime;
+}
+
 
 int Protocol::initCameras()
 {
@@ -257,6 +273,8 @@ void Protocol::runTrial(const int trialNum)
 {
 	// time it
 	auto time_start = Times::getCurrentTime();
+
+	setTimecodedDirname(params.timestamp);
 
 	// lock
 	capturing = true;
@@ -523,6 +541,7 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 		if (csu->startRecording.load()) {
 			csu->startRecording.store(false);
 			params.trialNum = csu->trialNumber;
+			params.timestamp = csu->timestamp;
 			// Tell the master if the launch was successfull. trial runs in a separate thread
 			int answ = launchTrial();
 			csu->success = answ;

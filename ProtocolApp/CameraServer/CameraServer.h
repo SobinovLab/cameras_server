@@ -54,6 +54,7 @@ public:
 
 	std::atomic<bool> startRecording = false;
 	std::atomic<int> trialNumber;
+	std::atomic<int> timestamp; //standard strings are not available for atomic
 
 	std::atomic<bool> captureSingleImage = false;
 	std::atomic<bool> breakRecording = false;
@@ -84,7 +85,7 @@ public:
 	Status SetExposure(ServerContext* context, const SetExposureRequest* sexpr, SimpleResponse* sr);
 
 	Status PrepareRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
-	Status StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
+	Status StartRecording(ServerContext* context, const StartRecordingRequest* srq, SimpleResponse* sr);
 	Status CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status BreakRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status AreYouDoneSaving(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);

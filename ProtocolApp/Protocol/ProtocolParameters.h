@@ -66,6 +66,7 @@ public:
 	std::string camera_configs_dir = "./configuration/";
 
 	int trialNum = 0;
+	int timestamp = 0;
 
 	std::vector<ProtocolParametersPreset> presets;
 

@@ -161,11 +161,14 @@ Status CameraCommunicatorSImpl::PrepareRecording(ServerContext* context, const S
 	return Status::OK;
 }
 
-Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
+Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const StartRecordingRequest* srrq, SimpleResponse* sr)
 {
 	// Request the main thread to process the command
 	csu->successUpdate = false;
-	csu->trialNumber.store(srq->code());
+	
+	csu->trialNumber.store(srrq->trialnumber());
+	csu->timestamp.store(srrq->timestamp());
+
 	csu->startRecording.store(true);
 	appendServerLog(_T("Start recording command\n"));
 

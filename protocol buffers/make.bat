@@ -1,7 +1,7 @@
 Rem System-specific variables, specify for your system
-if exist C:/Repositories/vcpkg/ (
-set protoc=C:/Repositories/vcpkg/installed/x64-windows/tools/protobuf/protoc.exe
-set grpc_cpp_plugin=C:/Repositories/vcpkg/installed/x64-windows/tools/grpc/grpc_cpp_plugin.exe
+if exist C:/repos/vcpkg/ (
+set protoc=C:/repos/vcpkg/installed/x64-windows/tools/protobuf/protoc.exe
+set grpc_cpp_plugin=C:/repos/vcpkg/installed/x64-windows/tools/grpc/grpc_cpp_plugin.exe
 ) else (
 if exist C:/Repositories/vcpkg-master/ (
 set protoc=C:/Repositories/vcpkg-master/installed/x64-windows/tools/protobuf/protoc.exe
@@ -17,7 +17,7 @@ set output_for_client=../../stereognosis_protocol_main/ProtocolApp/cameras
 set output_for_server=../ProtocolApp/CameraServer
 set output_local=.
 
-if exist C:/Repositories/vcpkg/ (
+if exist C:/repos/vcpkg/ (
 Rem Builds message definitions
 %protoc% cameras_messages.proto --cpp_out=%output_for_client% --cpp_out=%output_for_server%
 Rem Builds the service
