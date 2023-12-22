@@ -22,7 +22,7 @@ void Protocol::setTimecodedDirname(int timestamp)
 	// Create a folder name based on the timestamp
 	std::tm* tm_info = std::localtime(&ts);
 	std::stringstream datetime_ss;
-	datetime_ss << std::put_time(tm_info, "%Y_%m_%d_%H%M%S");
+	datetime_ss << std::put_time(tm_info, "%Y_%m_%d_%H_%M_%S");
 	std::string experiment_datetime = datetime_ss.str();
 
 	// Append the timecoded experimental folder to the vector
