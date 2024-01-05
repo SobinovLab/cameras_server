@@ -5,6 +5,7 @@
 syntax = "proto3";
 
 service CameraCommunicatorS {
+  rpc SetTimestamp(SetTimestampRequest) returns (SimpleResponse) {}
   rpc SetFramerate (SetFramerateRequest) returns (SimpleResponse) {}
   rpc SetRecordingPeriod (SetRecordingPeriodRequest) returns (SimpleResponse) {}
   rpc SetReferenceCamera (SetReferenceCameraRequest) returns (SimpleResponse) {}
@@ -22,9 +23,11 @@ service CameraCommunicatorS {
 
 message StartRecordingRequest {
     int32 trialNumber = 1;
-    int32 timestamp = 2;
 }
 
+message SetTimestampRequest {
+    int32 timestamp = 1;
+}
 
 message SimpleRequest {
     int32 code = 1;

@@ -54,7 +54,9 @@ public:
 
 	std::atomic<bool> startRecording = false;
 	std::atomic<int> trialNumber;
-	std::atomic<int> timestamp; //standard strings are not available for atomic
+
+	std::atomic<int> timestamp;
+	std::atomic<bool> timestampUpdate = false;
 
 	std::atomic<bool> captureSingleImage = false;
 	std::atomic<bool> breakRecording = false;
@@ -76,6 +78,8 @@ class CameraCommunicatorSImpl final : public CameraCommunicatorS::Service
 {
 public:
 	explicit CameraCommunicatorSImpl(CameraServerUpdates* csu_, CEdit* serverStatusGuiEdt, CEdit* serverLogGuiEdt);
+
+	Status SetTimestamp(ServerContext* context, const SetTimestampRequest* setTimestampRequest, SimpleResponse* sr);
 
 	Status SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SimpleResponse* sr);
 	Status SetRecordingPeriod(ServerContext* context, const SetRecordingPeriodRequest* setRecordingPeriodRequest, SimpleResponse* sr);

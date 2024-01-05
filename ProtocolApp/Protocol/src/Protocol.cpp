@@ -29,7 +29,6 @@ void Protocol::setTimecodedDirname(int timestamp)
 	timecodedDirname = "experiment_" + experiment_datetime;
 }
 
-
 int Protocol::initCameras()
 {
 	if (_cameras.isInitialized()) {  // should not be happening
@@ -476,6 +475,16 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 				updateParamsOnGui();
 			}
 		}
+
+		if (csu->timestampUpdate.load()) {
+			csu->timestampUpdate.store(false);
+			if (!capturing) {
+				// params.timestamp = csu->timestamp.load();
+				setTimecodedDirname(csu->timestamp.load());
+				// Nothing to update on gui
+			}
+		}
+
 
 		if (csu->recordingPeriodUpdate.load()) {
 			csu->recordingPeriodUpdate.store(false);
