@@ -71,13 +71,16 @@ CameraCommunicatorSImpl::CameraCommunicatorSImpl(CameraServerUpdates* csu_, CEdi
 
 Status CameraCommunicatorSImpl::SetTimestamp(ServerContext* context, const SetTimestampRequest* setTimestampRequest, SimpleResponse* sr)
 {
-	csu->timestamp.store(setTimestampRequest->timestamp());
+	int ts = setTimestampRequest->timestamp();
+	csu->timestamp.store(ts);
 	csu->timestampUpdate.store(true);
 
 	sr->set_code(0);
 	sr->set_description("OK");
 
-	appendServerLog(_T("Timestamp arrived\n"));
+	CString ts_str;
+	ts_str.Format("%d", ts);
+	appendServerLog(_T("Timestamp arrived: " + ts_str + "\n"));
 
 	return Status::OK;
  }
