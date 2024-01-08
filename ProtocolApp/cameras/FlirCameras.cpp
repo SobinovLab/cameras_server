@@ -241,7 +241,7 @@ vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directo
 	fs::path trial_directory = fs::path(path_parts[0]) / path_parts[1] / path_parts[2];
 
 	// Check if the directory already exists
-	int trial_number = 1;
+	int trial_number = 1; // This is the suffix to be added (trial_name_trial_number)
 	while (fs::exists(trial_directory) && trial_number <= 9)
 	{
 		// Append (trial_number) to trial_name
@@ -251,7 +251,7 @@ vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directo
 	}
 
 	// If trial_number is greater than 9, throw an error
-	if (trial_number > 9 && fs::exists(trial_directory))
+	if (trial_number > 99 && fs::exists(trial_directory))
 	{
 		throw runtime_error("Error: Unable to create a unique trial directory.");
 	}
