@@ -256,7 +256,8 @@ int Protocol::launchTrial()
 		}
 
 		int trialNum = params.trialNum;
-		capturingThread = new thread(&Protocol::runTrial, this, trialNum);
+		int trialSubNum = params.trialSubNum;
+		capturingThread = new thread(&Protocol::runTrial, this, trialNum, trialSubNum);
 		params.trialNum++;
 	}
 	else {
@@ -268,7 +269,7 @@ int Protocol::launchTrial()
 }
 
 // Assumes cameras are initialized - for parallel threading
-void Protocol::runTrial(const int trialNum)
+void Protocol::runTrial(const int trialNum, const int trialSubNum)
 {
 	// time it
 	auto time_start = Times::getCurrentTime();
@@ -297,6 +298,7 @@ void Protocol::runTrial(const int trialNum)
 	string trial_name = "trial" + to_string(trialNum);
 
 	log_trialNum = trialNum;
+	log_trialSubNum = trialSubNum;
 	log_startedRecording = Times::getCurrentTimeInMilliSecs();
 
 	enableStopRecordingButtons(true);
@@ -440,6 +442,7 @@ void Protocol::addLineToCsvLog()
 	else {
 		trialLogCsv.open(filename, ofstream::out);
 		trialLogCsv << "trial_num,";
+		trialLogCsv << "trial_sub_num,";
 		trialLogCsv << "startedRecording(ms),";
 		trialLogCsv << "syncTrialStartTime(ms),";
 		trialLogCsv << "syncTrialEndTime(ms),";
@@ -448,6 +451,7 @@ void Protocol::addLineToCsvLog()
 	}
 
 	trialLogCsv << log_trialNum << ",";          // "trial_num,";
+	trialLogCsv << log_trialSubNum << ",";
 	trialLogCsv << log_startedRecording << ",";		// "startedRecording(ms),";
 	trialLogCsv << log_syncTrialStartTime << ",";   // "syncTrialStartTime(ms),";
 	trialLogCsv << log_syncTrialEndTime << ",";     // "syncTrialEndTime(ms),";
@@ -550,6 +554,7 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 		if (csu->startRecording.load()) {
 			csu->startRecording.store(false);
 			params.trialNum = csu->trialNumber;
+			params.trialSubNum = csu->trialSubNumber;
 			params.timestamp = csu->timestamp;
 			// Tell the master if the launch was successfull. trial runs in a separate thread
 			int answ = launchTrial();

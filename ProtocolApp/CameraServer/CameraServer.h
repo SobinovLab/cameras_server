@@ -53,6 +53,7 @@ public:
 	std::atomic<bool> prepareRecording = false;
 
 	std::atomic<bool> startRecording = false;
+	std::atomic<int> trialSubNumber;
 	std::atomic<int> trialNumber;
 
 	std::atomic<int> timestamp;

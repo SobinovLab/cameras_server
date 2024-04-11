@@ -68,7 +68,6 @@ CameraCommunicatorSImpl::CameraCommunicatorSImpl(CameraServerUpdates* csu_, CEdi
 	this->serverLogGuiEdt = serverLogGuiEdt;
 }
 
-
 Status CameraCommunicatorSImpl::SetTimestamp(ServerContext* context, const SetTimestampRequest* setTimestampRequest, SimpleResponse* sr)
 {
 	int ts = setTimestampRequest->timestamp();
@@ -84,7 +83,6 @@ Status CameraCommunicatorSImpl::SetTimestamp(ServerContext* context, const SetTi
 
 	return Status::OK;
  }
-
 
 Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SimpleResponse* sr)
 {
@@ -183,10 +181,10 @@ Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const Sta
 {
 	// Request the main thread to process the command
 	csu->successUpdate = false;
-	
+	csu->trialSubNumber.store(srrq->trialsubnumber());
 	csu->trialNumber.store(srrq->trialnumber());
-
 	csu->startRecording.store(true);
+
 	appendServerLog(_T("Start recording command\n"));
 
 	// wait if it was successfull

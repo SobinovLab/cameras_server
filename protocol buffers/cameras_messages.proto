@@ -23,6 +23,7 @@ service CameraCommunicatorS {
 
 message StartRecordingRequest {
     int32 trialNumber = 1;
+    int32 trialSubNumber = 2;
 }
 
 message SetTimestampRequest {
