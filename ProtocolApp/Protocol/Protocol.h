@@ -62,7 +62,7 @@ class Protocol
 		void captureSingleFrame();
 		// attempts to run a trial in a separate process and checks if one is already running
 		int launchTrial();
-		void runTrial(const int trialNum, const int trialSubNum);
+		void runTrial(const int trialNum);
 
 		int launchCaptureSingleCamera(const int camnum);
 		void captureSingleCamera(const int camnum);
@@ -86,7 +86,6 @@ class Protocol
 		//-------- timestamps log
 		void addLineToCsvLog();
 		int log_trialNum;
-		int log_trialSubNum;
 		long long log_startedRecording;
 		std::atomic<long long> log_syncTrialStartTime;
 		std::atomic<long long> log_syncTrialEndTime;

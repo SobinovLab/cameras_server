@@ -181,7 +181,6 @@ Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const Sta
 {
 	// Request the main thread to process the command
 	csu->successUpdate = false;
-	csu->trialSubNumber.store(srrq->trialsubnumber());
 	csu->trialNumber.store(srrq->trialnumber());
 	csu->startRecording.store(true);
 
