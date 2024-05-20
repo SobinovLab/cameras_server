@@ -10,6 +10,7 @@ using namespace Spinnaker;
 using namespace Spinnaker::GenApi; 
 using namespace Spinnaker::GenICam;
 using json = nlohmann::json;
+namespace fs = experimental::filesystem;
 
 
 FlirCameras::FlirCameras()
@@ -223,10 +224,41 @@ void FlirCameras::_stop_acquisition_all_cameras()
 	}
 }
 
+
+/*
 vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directory, const string camera_name, const string trial_name)
 {
 	return vector<string> {base_directory, camera_name, trial_name};
 }
+*/
+
+
+vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directory, const string camera_name, const string trial_name)
+{
+	vector<string> path_parts = { base_directory, camera_name, trial_name };
+
+	// Join path parts
+	fs::path trial_directory = fs::path(path_parts[0]) / path_parts[1] / path_parts[2];
+
+	// Check if the directory already exists
+	int trial_number = 1; // This is the suffix to be added (trial_name_trial_number)
+	while (fs::exists(trial_directory) && trial_number <= 9)
+	{
+		// Append (trial_number) to trial_name
+		path_parts[2] = trial_name + "_" + to_string(trial_number);
+		trial_directory = fs::path(path_parts[0]) / path_parts[1] / path_parts[2];
+		trial_number++;
+	}
+
+	// If trial_number is greater than 9, throw an error
+	if (trial_number > 99 && fs::exists(trial_directory))
+	{
+		throw runtime_error("Error: Unable to create a unique trial directory.");
+	}
+
+	return path_parts;
+}
+
 
 string FlirCameras::_imageFilename(const string camera_name, const double time, const uint64_t id, const string ext)
 {
@@ -934,7 +966,10 @@ void FlirCameras::synced_capture_bq_cp(const double period, const double framera
 	for (size_t camera_i = 0; camera_i < camera_list_size; camera_i++) {
 		vector<string> nested_dirnames = _trialCameraDirectoryOrder(base_directory, camera_names[camera_i], trial_name);
 		string dirname = Directories::nestedDirnamesToString(nested_dirnames);
-		if (Directories::createDirectory(nested_dirnames, false) < 0) {
+
+		int res = Directories::createDirectory(nested_dirnames, false);
+
+		if (res < 0) {
 			// could not make the directory
 			string reply = "Could not make directory " + dirname + ". Aborting capture.";
 			logError(reply.c_str());

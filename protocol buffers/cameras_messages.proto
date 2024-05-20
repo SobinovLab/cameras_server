@@ -5,11 +5,12 @@
 syntax = "proto3";
 
 service CameraCommunicatorS {
+  rpc SetTimestamp(SetTimestampRequest) returns (SimpleResponse) {}
   rpc SetFramerate (SetFramerateRequest) returns (SimpleResponse) {}
   rpc SetRecordingPeriod (SetRecordingPeriodRequest) returns (SimpleResponse) {}
   rpc SetReferenceCamera (SetReferenceCameraRequest) returns (SimpleResponse) {}
   rpc PrepareRecording (SimpleRequest) returns (SimpleResponse) {}
-  rpc StartRecording (SimpleRequest) returns (SimpleResponse) {}
+  rpc StartRecording (StartRecordingRequest) returns (SimpleResponse) {}
   rpc CaptureSingleImage (SimpleRequest) returns (SimpleResponse) {}
   rpc SetDirectory (SetDirectoryRequest) returns (SimpleResponse) {}  // does not do anything
   rpc SetGain (SetGainRequest) returns (SimpleResponse) {}
@@ -18,6 +19,14 @@ service CameraCommunicatorS {
   rpc AreYouDoneSaving (SimpleRequest) returns (SimpleResponse) {}
   rpc SyncMessageTrialStart (Empty) returns (Empty) {}
   rpc SyncMessageTrialEnd (Empty) returns (Empty) {}
+}
+
+message StartRecordingRequest {
+    int32 trialNumber = 1;
+}
+
+message SetTimestampRequest {
+    int32 timestamp = 1;
 }
 
 message SimpleRequest {

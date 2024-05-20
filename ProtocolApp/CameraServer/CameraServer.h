@@ -55,6 +55,9 @@ public:
 	std::atomic<bool> startRecording = false;
 	std::atomic<int> trialNumber;
 
+	std::atomic<int> timestamp;
+	std::atomic<bool> timestampUpdate = false;
+
 	std::atomic<bool> captureSingleImage = false;
 	std::atomic<bool> breakRecording = false;
 	std::atomic<bool> doneSavingRequest = false;
@@ -76,6 +79,8 @@ class CameraCommunicatorSImpl final : public CameraCommunicatorS::Service
 public:
 	explicit CameraCommunicatorSImpl(CameraServerUpdates* csu_, CEdit* serverStatusGuiEdt, CEdit* serverLogGuiEdt);
 
+	Status SetTimestamp(ServerContext* context, const SetTimestampRequest* setTimestampRequest, SimpleResponse* sr);
+
 	Status SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SimpleResponse* sr);
 	Status SetRecordingPeriod(ServerContext* context, const SetRecordingPeriodRequest* setRecordingPeriodRequest, SimpleResponse* sr);
 	Status SetReferenceCamera(ServerContext* context, const SetReferenceCameraRequest* setReferenceCameraRequest, SimpleResponse* sr);
@@ -84,7 +89,7 @@ public:
 	Status SetExposure(ServerContext* context, const SetExposureRequest* sexpr, SimpleResponse* sr);
 
 	Status PrepareRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
-	Status StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
+	Status StartRecording(ServerContext* context, const StartRecordingRequest* srq, SimpleResponse* sr);
 	Status CaptureSingleImage(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status BreakRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);
 	Status AreYouDoneSaving(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr);

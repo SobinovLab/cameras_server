@@ -68,6 +68,22 @@ CameraCommunicatorSImpl::CameraCommunicatorSImpl(CameraServerUpdates* csu_, CEdi
 	this->serverLogGuiEdt = serverLogGuiEdt;
 }
 
+Status CameraCommunicatorSImpl::SetTimestamp(ServerContext* context, const SetTimestampRequest* setTimestampRequest, SimpleResponse* sr)
+{
+	int ts = setTimestampRequest->timestamp();
+	csu->timestamp.store(ts);
+	csu->timestampUpdate.store(true);
+
+	sr->set_code(0);
+	sr->set_description("OK");
+
+	CString ts_str;
+	ts_str.Format("%d", ts);
+	appendServerLog(_T("Timestamp arrived: " + ts_str + "\n"));
+
+	return Status::OK;
+ }
+
 Status CameraCommunicatorSImpl::SetFramerate(ServerContext* context, const SetFramerateRequest* setFramerateRequest, SimpleResponse* sr)
 {
 	// set the framerate in the gui
@@ -161,12 +177,13 @@ Status CameraCommunicatorSImpl::PrepareRecording(ServerContext* context, const S
 	return Status::OK;
 }
 
-Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const SimpleRequest* srq, SimpleResponse* sr)
+Status CameraCommunicatorSImpl::StartRecording(ServerContext* context, const StartRecordingRequest* srrq, SimpleResponse* sr)
 {
 	// Request the main thread to process the command
 	csu->successUpdate = false;
-	csu->trialNumber.store(srq->code());
+	csu->trialNumber.store(srrq->trialnumber());
 	csu->startRecording.store(true);
+
 	appendServerLog(_T("Start recording command\n"));
 
 	// wait if it was successfull
@@ -260,7 +277,7 @@ Status CameraCommunicatorSImpl::AreYouDoneSaving(ServerContext* context, const S
 		sr->set_code(-1);
 		sr->set_description("Main thread not responding.");
 	}
-
+	
 	return Status::OK;
 }
 
