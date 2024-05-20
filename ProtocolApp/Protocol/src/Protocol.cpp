@@ -6,7 +6,9 @@ constexpr auto DATA_FOLDER = "./data";
 
 Protocol::Protocol()
 {
-	timecodedDirname = "experiment_NO_TIMESTAMP";
+	// Set the timecodedDirname based on the current time
+	int currentTime = static_cast<int>(std::chrono::system_clock::to_time_t(std::chrono::system_clock::now()));
+	setTimecodedDirname(currentTime);
 }
 
 Protocol::~Protocol()
