@@ -8,13 +8,21 @@
   "recordingPeriod": 10,
   "camera_configs_dir":  "./configuration/",
   "presets": {
+    "PC1": {
+      "ip": "205.208.63.131",
+      "outputFolder": "D:/camera_data/"
+    },
     "PC2": {
       "ip": "205.208.87.108",
       "outputFolder": "D:/camera_data/"
     },
     "PC3": {
-      "ip": "205.208.63.128",
-      "outputFolder": "D:/camera_data/"
+      "ip": "205.208.63.172",
+      "outputFolder": "E:/camera_data/"
+    },
+    "PC4": {
+      "ip": "205.208.63.60",
+      "outputFolder": "E:/camera_data/"
     },
     "Anton": {
       "ip": "localhost",
