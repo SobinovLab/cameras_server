@@ -228,6 +228,9 @@ int Protocol::launchCaptureSingleFrame()
 // assumes cameras are initialized
 void Protocol::captureSingleFrame()
 {
+	// Need this to set the output dir based on timestamp
+	setTimecodedDirname(params.timestamp);
+
 	capturing = true;
 	enableStartRecordingButtons(false);
 	enableParameterButtons(false);
