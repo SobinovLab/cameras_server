@@ -229,12 +229,11 @@ int Protocol::launchCaptureSingleFrame()
 void Protocol::captureSingleFrame()
 {
 	// Need this to set the output dir based on timestamp
-	setTimecodedDirname(params.timestamp);
+	//setTimecodedDirname(params.timestamp);
 
 	capturing = true;
 	enableStartRecordingButtons(false);
 	enableParameterButtons(false);
-
 	// make and set the base storage directory
 	vector<string> nested_dirnames = processWorkingDirectory();
 	Directories::createDirectory(nested_dirnames);
