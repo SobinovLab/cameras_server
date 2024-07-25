@@ -23,6 +23,14 @@
     "PC4": {
       "ip": "205.208.63.60",
       "outputFolder": "E:/camera_data/"
+    },
+    "Anton": {
+      "ip": "localhost",
+      "outputFolder": "E:/camera_data/"
+    },
+    "Caleb": {
+      "ip": "localhost",
+      "outputFolder": "C:/camera_data/"
     }
   }
 }
