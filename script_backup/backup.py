@@ -26,6 +26,7 @@ import glob
 import filecmp
 import pdb
 from datetime import datetime, timedelta
+import time
 
 
 from dataclasses import dataclass
@@ -47,7 +48,7 @@ DELETE_BEFORE_DATETIME = datetime.now() - timedelta(days=10)
 
 
 # Recursive comparision of file contents using filecmp
-def compare_directories(dir1, dir2):
+def directories_are_equal(dir1, dir2):
     # Get the comparison object
     dir_comp = filecmp.dircmp(dir1, dir2)
 
@@ -63,7 +64,7 @@ def compare_directories(dir1, dir2):
     for sub_dir in dir_comp.common_dirs:
         new_dir1 = os.path.join(dir1, sub_dir)
         new_dir2 = os.path.join(dir2, sub_dir)
-        if not compare_directories(new_dir1, new_dir2):
+        if not directories_are_equal(new_dir1, new_dir2):
             return False
 
     return True
@@ -73,7 +74,7 @@ def compare_directories(dir1, dir2):
 class DirInfo():
     full_path: str
     date_string: str
-    recording_type:str
+    recording_type: str
 
 
 def full_datestring_from_folder(startstring, foldername):
@@ -88,7 +89,54 @@ def full_datestring_from_folder(startstring, foldername):
         return match.groups()[0]
     else:
         return None
-        #raise ValueError(f'Could not parse date from input {foldername}')
+        # raise ValueError(f'Could not parse date from input {foldername}')
+
+
+# @https://stackoverflow.com/questions/12523586/python-format-size-application-converting-b-to-kb-mb-gb-tb
+def humanbytes(B):
+    """Return the given bytes as a human friendly KB, MB, GB, or TB string."""
+    B = float(B)
+    KB = float(1024)
+    MB = float(KB ** 2)  # 1,048,576
+    GB = float(KB ** 3)  # 1,073,741,824
+    TB = float(KB ** 4)  # 1,099,511,627,776
+
+    if B < KB:
+        return '{0} {1}'.format(B, 'Bytes' if 0 == B > 1 else 'Byte')
+    elif KB <= B < MB:
+        return '{0:.2f} KB'.format(B / KB)
+    elif MB <= B < GB:
+        return '{0:.2f} MB'.format(B / MB)
+    elif GB <= B < TB:
+        return '{0:.2f} GB'.format(B / GB)
+    elif TB <= B:
+        return '{0:.2f} TB'.format(B / TB)
+    else:
+        return '{0:.2f} TB'.format(B / TB)
+
+
+def print_copy(*args, **kwargs):
+    """Simulates shutil.copy, but only prints out the targets."""
+    print('{} -> {}'.format(args[0], args[1]))
+
+
+class PrintCopyAccumulateSize():
+    """Calculates the sum of sizes of files passed as  """
+
+    def __init__(self, dry_run, verbose):
+        self.size = 0
+        self.dry_run = dry_run
+        self.verbose = verbose
+
+    def __call__(self, *args, **kwargs):
+        if self.verbose > 0:
+            print_copy(*args, **kwargs)
+        self.size += os.path.getsize(args[0])
+        if not self.dry_run:
+            shutil.copy2(*args, **kwargs)
+
+    def __str__(self):
+        return humanbytes(self.size)
 
 
 def copytree(src, dst, symlinks=False, ignore=None, copy_function=shutil.copy2,
@@ -210,10 +258,12 @@ def copytree(src, dst, symlinks=False, ignore=None, copy_function=shutil.copy2,
     return dst
 
 
-def main(src, dst, ask_delete=False):
+def overwrite_existing_new(srcname, dstname):
+    return os.path.getmtime(srcname) > os.path.getmtime(dstname)
 
-    r'''For each experiment_
-    folder in src (usually E:\\camera_data or D:\\camera_data)
+
+def main(src, dst, ask_delete=False):
+    '''For each experiment folder in src (usually E:\\camera_data or D:\\camera_data)
     parse datestring full.
 
     In dst (something like
@@ -231,7 +281,7 @@ def main(src, dst, ask_delete=False):
 
     ### 1. Gather experiment folders to upload
     # Get list of folders and dates for each candidate cam folder
-    exp_dirs = []  ## fill with dirs to backup
+    exp_dirs = []  # fill with dirs to backup
     for dname in os.listdir(src):
         exp_dir_full = os.path.join(src, dname)
         if not os.path.isdir(exp_dir_full):
@@ -259,7 +309,7 @@ def main(src, dst, ask_delete=False):
         else:
             print('Warning: could not determine recording type (session/single_cal/video_cal)'
                   f'for\n{exp_dir_full}')
-            continue # continue since we don't want to add this
+            continue  # continue since we don't want to add this
 
         exp_dirs.append(DirInfo(exp_dir_full, exp_dir_ds, recording_type))
 
@@ -277,7 +327,7 @@ def main(src, dst, ask_delete=False):
             continue
 
         elif len(logs) > 1:
-            raise ValueError(f'multiple candidate session files in behavior!'
+            raise ValueError('multiple candidate session files in behavior!'
                              "\n".join(logs))
 
         cand_ds = full_datestring_from_folder(SESSION_LOG_PREFIX, logs[0])
@@ -291,18 +341,18 @@ def main(src, dst, ask_delete=False):
     def get_expected_calibration_dir_helper(dir_info, additional_path=None):
         # Expected target dir for calibration,
         # only use if recording_type is 'one_shot' or 'videos'
-        folder =  os.path.join(CALIBRATIONS_PARENT_DIR,
-                                        f'Calibrations_{dir_info.date_string[:4]}',
-                                        f'{dir_info.recording_type}_{dir_info.date_string}')
+        folder =  os.path.join(
+            CALIBRATIONS_PARENT_DIR,
+            f'Calibrations_{dir_info.date_string[:4]}',
+            f'{dir_info.recording_type}_{dir_info.date_string}')
         if additional_path:
             folder = os.path.join(folder, additional_path)
         os.makedirs(folder, exist_ok=True)
         return folder
 
     session_pairs = []
-    cal_pairs = [] ## single and video calibration pairs
-    for exp_dir in tqdm.tqdm(exp_dirs, ncols=100, desc=f'matching dirs'):
-
+    cal_pairs = []  # single and video calibration pairs
+    for exp_dir in tqdm.tqdm(exp_dirs, ncols=100, desc='matching dirs'):
         if exp_dir.recording_type == 'session':
             # Keep track of if we find match, only for recording_type == 'session'
             matched = False
@@ -327,42 +377,40 @@ def main(src, dst, ask_delete=False):
                       f" folder for {exp_dir.full_path} in {dst}")
 
         elif exp_dir.recording_type == 'one_shot':
-            
             # Put this in:
             # CALIBRATIONS_PARENT_DIR/Calibrations_YYYY/one_shot_<exp_datestring>/8 jpegs
             # Go one layer in, throw error if more than one singleframe_capture folder
             single_frame_subdirs = glob.glob(
-                os.path.join(exp_dir.full_path,
-                SINGLE_FRAME_CAPTURE_SUBFOLDER+"*")
+                os.path.join(exp_dir.full_path, SINGLE_FRAME_CAPTURE_SUBFOLDER+"*")
             )
 
             # Sanity checks
             if len(single_frame_subdirs) > 1:
                 raise ValueError('More than one subfolder found in single_frame_capture dir:'
-                                    f' {single_frame_subdirs}')
+                                 f' {single_frame_subdirs}')
 
             if not os.path.isdir(single_frame_subdirs[0]):
                 raise ValueError(f'Dir {single_frame_subdirs[0]} is not a directory')
             ## Set the dir to copy to the single_frame_capture* directory,
             # which is a child of exp_dir.
-            cal_pairs.append((single_frame_subdirs[0], get_expected_calibration_dir_helper(exp_dir)))
+            cal_pairs.append((single_frame_subdirs[0],
+                              get_expected_calibration_dir_helper(exp_dir)))
 
         elif exp_dir.recording_type == 'videos':
-
             # Put this in:
             # CALIBRATIONS_PARENT_DIR/Calibrations_YYYY/videos/trial999_<N>/8 mp4s and csvs
             # STD video calibration structure is: exp_dir.full_path/'cam*'/'trial999*'/('*.mp4', '*.csv')
-            
+
             # Get all trial 999_N folders in each cam folder
             trial999_folders = [d for d in
                                 glob.glob(os.path.join(exp_dir.full_path, 'cam*', 'trial999*'))
                                 if os.path.isdir(d)]
             # Now for each of those add a (src, dst) upload pair
-            for trial999_folder in trial999_folders:
+            for trial999_folder in sorted(trial999_folders):
                 # copy from trial999_folder ...
                 # to this folder (should be videos/trial999_folder)
-                cpy_to = get_expected_calibration_dir_helper(exp_dir,
-                                                              os.path.basename(trial999_folder))
+                cpy_to = get_expected_calibration_dir_helper(
+                    exp_dir, os.path.basename(trial999_folder))
                 cal_pairs.append((trial999_folder, cpy_to))
 
         else:
@@ -372,29 +420,34 @@ def main(src, dst, ask_delete=False):
     all_pairs = session_pairs + cal_pairs
     for i, pair in enumerate(all_pairs):
         # Upload
-        copytree(*pair, dir_exist_ok=True)
-        print('\n{}: copied {} -> {}'.format(i+1, *pair))
+        start_time = time.time()
+        copy_function = PrintCopyAccumulateSize(False, 0)
+        copytree(*pair, overwrite_existing=overwrite_existing_new, dir_exist_ok=True,
+                 copy_function=copy_function)
+        timedelta = str(datetime.timedelta(seconds=time.time() - start_time))
+        print('\n{}: copied {} {} -> {} during {}.'.format(
+            i+1, copy_function, pair[0], pair[1], timedelta))
     print()
 
-    #print(f'Copied {len(all_pairs)} dirs, checking upload integrity')
+    # print(f'Copied {len(all_pairs)} dirs, checking upload integrity')
 
-    ### 5. Do cleanup if completed uploads
+    # ## 5. Do cleanup if completed uploads
     # delete_candidates = []
-    # for exp_dir_path, cand_dir_path in tqdm.tqdm(all_pairs, ncols=100, desc=f'Checking integrity'):
-    #     are_equal = compare_directories(*pair)
-    #     if are_equal:
-    #         ctime_exp_dir = datetime.fromtimestamp(os.path.getctime(exp_dir_path))
-    #         if ctime_exp_dir < DELETE_BEFORE_DATETIME:
+    # for exp_dir_path, cand_dir_path in tqdm.tqdm(all_pairs, ncols=100, desc='Checking integrity'):
+    #     ctime_exp_dir = datetime.fromtimestamp(os.path.getctime(exp_dir_path))
+    #     if ctime_exp_dir < DELETE_BEFORE_DATETIME:
+    #         if directories_are_equal(*pair):
     #             delete_candidates.append(exp_dir_path)
 
-    #     else:
-    #         # Handle incorrect or partial upload ...
-    #         print(f'Warning: dirs not equal {exp_dir_path}/{cand_dir_path}, continuing')
+    #         else:
+    #             # Handle incorrect or partial upload ...
+    #             print(f'Warning: dirs not equal {exp_dir_path}/{cand_dir_path}, continuing')
 
     # if ask_delete:
     #     print(f'Found {len(delete_candidates)} candidates to delete')
-    #     usr_input = input('Would you like to delete the following? y/N' + '\n'.join(delete_candidates))
-    #     if usr_input.lower().strip() == 'y':
+    #     usr_input = input('Would you like to delete the following? y/N' + '\n'.join(
+    #         delete_candidates))
+    #     if usr_input.lower().strip()[0] == 'y':
     #         for to_delete in delete_candidates:
     #             shutil.rmtree(to_delete)
 
