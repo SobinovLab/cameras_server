@@ -69,6 +69,7 @@ int ProtocolParameters::load_json(std::string filename)
 	cs_framerate = pp_json.value("framerate", cs_framerate);
 	cs_recordingPeriod = pp_json.value("recordingPeriod", cs_recordingPeriod);
     camera_configs_dir = pp_json.value("camera_configs_dir", camera_configs_dir);
+	autostart = pp_json.value("autostart", autostart);
 
     // presets
 	presets.clear();

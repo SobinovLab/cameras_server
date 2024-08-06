@@ -65,6 +65,8 @@ public:
 
 	std::string camera_configs_dir = "./configuration/";
 
+	bool autostart = false;
+
 	int trialNum = 0;
 	int timestamp = 0;
 

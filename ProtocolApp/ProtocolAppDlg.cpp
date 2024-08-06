@@ -159,9 +159,21 @@ BOOL CProtocolAppDlg::OnInitDialog()
 	m_protocol.enableParameterButtons(true);
 	m_protocol.enableStartRecordingButtons(false);
 	m_protocol.enableStopRecordingButtons(false);
+
+	TryAutoStart();
 	
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
+
+
+void CProtocolAppDlg::TryAutoStart() {
+	if (m_protocol.shouldAutoStart()) {
+		OnInitSystemBtnClicked();
+		OnStartServerBtnClicked();
+	}
+}
+
+
 
 void CProtocolAppDlg::OnSysCommand(UINT nID, LPARAM lParam)
 {

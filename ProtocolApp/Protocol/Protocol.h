@@ -26,6 +26,8 @@ class Protocol
 		Protocol();
 		virtual ~Protocol();
 
+		bool shouldAutoStart();
+
 		void setTimecodedDirname(int timestamp);
 
 		//-------- camera buttons interface

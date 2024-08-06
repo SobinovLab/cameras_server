@@ -6,7 +6,8 @@
   "port": 63874,
   "framerate": 50,
   "recordingPeriod": 10,
-  "camera_configs_dir":  "./configuration/",
+  "autostart": true,
+  "camera_configs_dir": "./configuration/",
   "presets": {
     "PC1": {
       "ip": "205.208.63.131",

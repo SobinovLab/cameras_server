@@ -4,17 +4,27 @@ using namespace std;
 
 constexpr auto DATA_FOLDER = "./data";
 
+
 Protocol::Protocol()
 {
 	// Set the timecodedDirname based on the current time
 	int currentTime = static_cast<int>(std::chrono::system_clock::to_time_t(std::chrono::system_clock::now()));
 	setTimecodedDirname(currentTime);
+
 }
+
 
 Protocol::~Protocol()
 {
 
 }
+
+
+bool Protocol::shouldAutoStart() {
+	return params.autostart;
+}
+
+
 
 void Protocol::setTimecodedDirname(int timestamp)
 {
@@ -30,6 +40,7 @@ void Protocol::setTimecodedDirname(int timestamp)
 	// Append the timecoded experimental folder to the vector
 	timecodedDirname = "experiment_" + experiment_datetime;
 }
+
 
 int Protocol::initCameras()
 {
@@ -53,6 +64,7 @@ int Protocol::initCameras()
 	return 0;
 }
 
+
 int Protocol::releaseCameras()
 {
 	breakTrial();
@@ -66,10 +78,12 @@ int Protocol::releaseCameras()
 	return 0;
 }
 
+
 void Protocol::powercycleCameras()
 {
 	_cameras.init_reset_cameras();
 }
+
 
 vector<string> Protocol::getCameraNames()
 {
@@ -98,12 +112,14 @@ vector<string> Protocol::getCameraNames()
 	return cameraNames;
 }
 
+
 void Protocol::setRecordingControls(vector<CWnd*>* start, vector<CWnd*>* stop, std::vector<CEdit*>* parameters)
 {
 	_startRecordingControls = start;
 	_stopRecordingControls = stop;
 	_parameterControls = parameters;
 }
+
 
 void Protocol::enableStartRecordingButtons(bool enable)
 {
@@ -112,12 +128,14 @@ void Protocol::enableStartRecordingButtons(bool enable)
 	}
 }
 
+
 void Protocol::enableStopRecordingButtons(bool enable)
 {
 	for (auto e : (*_stopRecordingControls)) {
 		e->EnableWindow(enable);
 	}
 }
+
 
 void Protocol::enableParameterButtons(bool enable)
 {
@@ -135,20 +153,24 @@ void Protocol::enableParameterButtons(bool enable)
 	}
 }
 
+
 int Protocol::setReferenceCameraIndex(const int ind)
 {
 	return _cameras.set_reference_camera_by_index(ind);
 }
+
 
 int Protocol::setReferenceCamera(const int serial)
 {
 	return _cameras.set_reference_camera(serial);
 }
 
+
 int Protocol::getReferenceCameraIndex()
 {
 	return _cameras.get_reference_camera_index();
 }
+
 
 void Protocol::fillCameraList(std::vector<std::string> cameraNames)
 {
@@ -157,6 +179,7 @@ void Protocol::fillCameraList(std::vector<std::string> cameraNames)
 		cameraLstCtrl->AddString(cameraNames[i].c_str());
 }
 
+
 void Protocol::setReferenceCameraText(int ind)
 {
 	vector<string> cameraNames = getCameraNames();
@@ -164,6 +187,7 @@ void Protocol::setReferenceCameraText(int ind)
 		cameraNames[ind] += " <-- ref";
 	fillCameraList(cameraNames);
 }
+
 
 std::vector<std::string> Protocol::processWorkingDirectory()
 {
@@ -178,6 +202,7 @@ std::vector<std::string> Protocol::processWorkingDirectory()
 
 	return nested_dirnames;
 }
+
 
 int Protocol::setCameraParameters()
 {
@@ -196,6 +221,7 @@ int Protocol::setCameraParameters()
 	return 0;
 }
 
+
 vector<int> Protocol::checkUsb3()
 {
 	// stereognosis 1 cameras went up to 200
@@ -206,6 +232,7 @@ vector<int> Protocol::checkUsb3()
 
 	return answ;
 }
+
 
 int Protocol::launchCaptureSingleFrame()
 {
@@ -248,6 +275,7 @@ void Protocol::captureSingleFrame()
 	enableStartRecordingButtons(true);
 	enableParameterButtons(true);
 }
+
 
 int Protocol::launchTrial()
 {
@@ -325,10 +353,12 @@ void Protocol::runTrial(const int trialNum)
 	logInfo(buf_c);
 }
 
+
 void Protocol::breakTrial()
 {
 	_cameras.stop_continuous_capture();
 }
+
 
 int Protocol::launchCaptureSingleCamera(const int camnum)
 {
@@ -382,11 +412,13 @@ void Protocol::captureSingleCamera(const int camnum)
 	capturing = false;
 }
 
+
 void Protocol::setServerGui(CEdit* statusCtrl, CEdit* logCtrl)
 {
 	m_cameraServer.serverStatusGuiEdt = statusCtrl;
 	m_cameraServer.serverLogGuiEdt = logCtrl;
 }
+
 
 void Protocol::startServer()
 {
@@ -399,6 +431,7 @@ void Protocol::startServer()
 
 	cameraServerThread = new thread(&CameraServer::run, &m_cameraServer);
 }
+
 
 void Protocol::stopServer()
 {
@@ -415,11 +448,13 @@ void Protocol::stopServer()
 	}
 }
 
+
 void Protocol::updateParamsOnGui()
 {
 	if (mainWindow)
 		mainWindow->UpdateData(FALSE);
 }
+
 
 void Protocol::addLineToCsvLog()
 {
@@ -594,6 +629,7 @@ void Protocol::cameraServerMonitor(CameraServerUpdates* csu)
 
 	}
 }
+
 
 bool Protocol::isCameraServerRunning()
 {
