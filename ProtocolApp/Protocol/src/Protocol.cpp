@@ -304,6 +304,7 @@ void Protocol::runTrial(const int trialNum)
 	auto time_start = Times::getCurrentTime();
 
 	setTimecodedDirname(params.timestamp);
+	logInfo("Running trial and setting timestamp");
 
 	// lock
 	capturing = true;

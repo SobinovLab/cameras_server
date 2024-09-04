@@ -225,13 +225,6 @@ void FlirCameras::_stop_acquisition_all_cameras()
 }
 
 
-/*
-vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directory, const string camera_name, const string trial_name)
-{
-	return vector<string> {base_directory, camera_name, trial_name};
-}
-*/
-
 
 vector<string> FlirCameras::_trialCameraDirectoryOrder(const string base_directory, const string camera_name, const string trial_name)
 {
