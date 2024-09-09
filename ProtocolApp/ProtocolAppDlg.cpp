@@ -444,9 +444,10 @@ void CProtocolAppDlg::OnCheckUsb3BtnClicked()
 			AfxMessageBox(buf.c_str());
 		}
 	}
+	/*
 	else {
 		AfxMessageBox(_T("All cameras initialized as USB3."));
-	}
+	}*/
 }
 
 
