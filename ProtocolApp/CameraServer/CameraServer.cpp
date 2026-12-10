@@ -29,6 +29,12 @@ void CameraServer::run()
 	builder.AddListeningPort(std::string(serverAddress), grpc::InsecureServerCredentials());
 	builder.RegisterService(&service);
 	server = builder.BuildAndStart();
+	// null if the address cannot be bound, e.g. ip of another PC or port in use
+	if (!server) {
+		setServerStatusGui(_T("Failed"));
+		appendServerLog(_T("Server failed to start. Check the ip and port.\n"));
+		return;
+	}
 
 	CString buf;
 	buf.Format(_T("Server is listening at %s\n"), serverAddress.GetString());
@@ -40,7 +46,8 @@ void CameraServer::run()
 
 void CameraServer::stop()
 {
-	server->Shutdown();
+	if (server)
+		server->Shutdown();
 	setServerStatusGui(_T("Stopped"));
 	appendServerLog(_T("Server stopped.\n"));
 }

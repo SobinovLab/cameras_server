@@ -511,19 +511,31 @@ void FlirCameras::capture_image(const unsigned int camnum, const string filename
 	// get a hold of camera
 	Spinnaker::CameraPtr camera = spkr_camera_list[camnum];
 
-	// change the acquisition mode
-	if (camera->IsStreaming())
+	// runs in a capturing thread, an uncaught exception terminates the program
+	try
+	{
+		// change the acquisition mode
+		if (camera->IsStreaming())
+			camera->EndAcquisition();
+		// synced capture leaves the cameras waiting for the hardware trigger, the image would never arrive
+		camera->TriggerMode.SetValue(Spinnaker::TriggerMode_Off);
+		camera->AcquisitionMode.SetValue(Spinnaker::AcquisitionMode_SingleFrame);
+
+		// capture image
+		camera->BeginAcquisition();
+		Spinnaker::ImagePtr image = camera->GetNextImage(estimate_best_next_image_grab_timeout());
+
+		// save image
+		_save_image(filename, image, nested_dirnames);
+
 		camera->EndAcquisition();
-	camera->AcquisitionMode.SetValue(Spinnaker::AcquisitionMode_SingleFrame);
-
-	// capture image
-	camera->BeginAcquisition();
-	Spinnaker::ImagePtr image = camera->GetNextImage(estimate_best_next_image_grab_timeout());
-
-	// save image
-	_save_image(filename, image, nested_dirnames);
-
-	camera->EndAcquisition();
+	}
+	catch (const Spinnaker::Exception& me)
+	{
+		// a camera left streaming is stopped by the next capture
+		string buf = "Could not capture an image from " + camera_names[camnum] + ". Error: " + me.what();
+		logError(buf.c_str());
+	}
 }
 
 void FlirCameras::capture_images()
@@ -1138,18 +1150,27 @@ vector<int> FlirCameras::set_framerate(const double fr)
 	double buf;
 	char bufs[MY_CHARBUF_SIZE];
 	for (unsigned int i = 0; i < spkr_camera_list.GetSize(); i++) {
-		// check against the max
-		buf = spkr_camera_list[i]->AcquisitionFrameRate.GetMax();
-		if (fr > buf) {
-			answ.push_back(i);
-		}
-		else {
-			buf = fr;
-		}
+		// called from the server monitor thread, an uncaught exception terminates the program
+		try
+		{
+			// check against the max
+			buf = spkr_camera_list[i]->AcquisitionFrameRate.GetMax();
+			if (fr > buf) {
+				answ.push_back(i);
+			}
+			else {
+				buf = fr;
+			}
 
-		// set
-		spkr_camera_list[i]->AcquisitionFrameRateEnable.SetValue(true);
-		spkr_camera_list[i]->AcquisitionFrameRate.SetValue(buf);
+			// set
+			spkr_camera_list[i]->AcquisitionFrameRateEnable.SetValue(true);
+			spkr_camera_list[i]->AcquisitionFrameRate.SetValue(buf);
+		}
+		catch (const Spinnaker::Exception& me)
+		{
+			logError(me.what());
+			continue;
+		}
 
 		// log
 		if (MY_DEBUG_VERBOSITY) {
@@ -1210,7 +1231,16 @@ int FlirCameras::set_exposure(const string exposure)
 			return -1; // either 0 exposure or not a number
 		}
 		else {
-			this->set_exposure_time(dexposure);
+			// out of range throws, e.g. exposure longer than the frame period
+			try
+			{
+				this->set_exposure_time(dexposure);
+			}
+			catch (const Spinnaker::Exception& me)
+			{
+				logError(me.what());
+				return -1;
+			}
 		}
 	}
 	return 0;
@@ -1284,7 +1314,16 @@ int FlirCameras::set_gain(const string gain)
 			return -1; // either 0 gain or not a number
 		}
 		else {
-			this->set_gain(dgain);
+			// out of range throws
+			try
+			{
+				this->set_gain(dgain);
+			}
+			catch (const Spinnaker::Exception& me)
+			{
+				logError(me.what());
+				return -1;
+			}
 		}
 	}
 	return 0;
@@ -1528,7 +1567,13 @@ int FlirCameras::set_synced_capture_settings(const double framerate)
 			spkr_camera_list[i]->LineMode.SetValue(Spinnaker::LineMode_Output);
 			spkr_camera_list[i]->TriggerSource.SetValue(Spinnaker::TriggerSource_Software);
 			spkr_camera_list[i]->AcquisitionFrameRateEnable.SetValue(true);
-			spkr_camera_list[i]->AcquisitionFrameRate.SetValue(framerate);
+			// clamp as in set_framerate, above the max throws (USB2 connection, long exposure)
+			double fr = spkr_camera_list[i]->AcquisitionFrameRate.GetMax();
+			if (framerate <= fr)
+				fr = framerate;
+			else
+				logWarning("Reference camera cannot reach the framerate, setting its max.");
+			spkr_camera_list[i]->AcquisitionFrameRate.SetValue(fr);
 			if (MY_DEBUG_VERBOSITY) {
 				char buf[MY_CHARBUF_SIZE];
 				sprintf_s(buf, "Reference camera framerate set to %f", framerate);
